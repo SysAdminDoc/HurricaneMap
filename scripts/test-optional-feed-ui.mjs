@@ -95,7 +95,7 @@ assert.match(
 assert.equal(getOptionalFeedState('tides').state, 'error');
 
 // A card over the map speaks up for trouble only. One that is up when Retry is
-// pressed stays until the answer is in, so the button never vanishes mid-press.
+// pressed stays until the answer is in.
 const mapCard = fakeHost();
 mountOptionalFeedStatus(mapCard, 'marine', { troubleOnly: true });
 const shown = [];
@@ -120,5 +120,14 @@ assert.deepEqual(shown, [
   ['retry pressed', true],
   ['recovered', false],
 ]);
+
+// Half a feed is on the map and half is missing: neither quiet nor a failure.
+beginOptionalFeed('marine');
+completeOptionalFeed('marine', { itemCount: 2, partial: true });
+for (const handler of documentListeners.get('hm-optional-feed:change')) handler({ detail: { id: 'marine' } });
+assert.equal(getOptionalFeedState('marine').state, 'partial');
+assert.equal(mapCard.hidden, false, 'a feed that half loaded must say so');
+assert.match(mapCard.innerHTML, /Partly loaded/);
+assert.match(mapCard.innerHTML, /data-optional-feed-retry="marine">/);
 
 console.log('optional feed status host ok (one listener pair per feed across re-renders, independent feeds, stale cleanup ignored)');

@@ -14,7 +14,7 @@ All notable changes to HurricaneMap.
 - The El Niño record runs through 2026. This year's Pacific warmth over the peak months averaged about 4.5 °F above normal, a strong El Niño and warmer than the same months of 1997 or 2015.
 - Rain totals and storm damage were matched against the new tracks. Damage reports use NCEI's latest files, which cover 159 storms (up from 155). Agnes has four tornadoes listed instead of three.
 - The seasonal outlook says when the season is over, keeps the last forecast labeled as the last one, and tells you NOAA's next outlook is due in May. An old forecast is never marked Current.
-- On a quiet day the map is clear. The Active storms, Tropical outlook and marine warning cards only appear when a feed fails or falls behind, and they line up in one column that never covers the header or the timeline. Settings still lists every feed with its last check.
+- On a quiet day the map is clear. The Active storms, Tropical outlook and marine warning cards only appear when a feed fails, falls behind or loads in part. Settings still lists every feed with its last check.
 - What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.
 
 ### Added
@@ -34,7 +34,11 @@ All notable changes to HurricaneMap.
 - About no longer promises one HURDAT2 revision each spring. NHC corrected older years in September 2026, and the map now checks for new files every week.
 - The years under the timeline line up with their bars. On a laptop, 1950 used to sit under 1911. The color key is shown whole next to an open panel and on phones, and picking 2025 alone outlines it.
 - The keys for the tropical outlook and marine warning layers show up on the map. They used to be drawn below the bottom of the page.
-- The glossary's Retry button is inside the glossary, not behind it.
+- The storm count, the feed cards and the map keys share one area between the header and the timeline, so they no longer land on top of each other, the zoom buttons or the radar player at any screen size.
+- Minimizing a panel leaves a tab. The storm panel used to stay behind as a blank box, and its tab sat on the zoom button while a track played.
+- The radar player fits on phones. It stretched over most of the map in portrait and ran off the top of the screen in landscape.
+- When only part of the tropical outlook or the marine warnings loads, the map says so and asks again next time. It used to look like a quiet ocean for up to six hours.
+- The glossary's Retry button is inside the glossary, not behind it, and pressing it keeps the keyboard there.
 - The outlook reads fully in Spanish and Haitian Creole. The forecast, the chance and the El Niño label used to stay in English. Opening the definitions no longer hides the link to NOAA.
 - Header buttons no longer run past the edge of the header on tablets, or under the title when the app is in Spanish. No label breaks in the middle of a word.
 - Closing a tool you opened from More actions puts the keyboard focus back on that button. If the tool was slow to load, focus used to be lost.

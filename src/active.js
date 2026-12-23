@@ -42,7 +42,7 @@ import {
   isOptionalFeedRequestCurrent,
   reportOptionalFeedResult,
 } from './optional-feeds.js';
-import { mountFloatingFeedStatus } from './optional-feed-ui.js';
+import { feedStatusColumn, mountFloatingFeedStatus } from './optional-feed-ui.js';
 import { isMissingProxyRoute, nhcProxyUrl, reportNhcProxyAvailability } from './nhc-proxy.js';
 import { fetchSummaryActiveStorms } from './nhc-summary.js';
 
@@ -79,7 +79,9 @@ function ensureBadgeElement() {
   badgeEl.className = 'active-badge glass';
   badgeEl.setAttribute('role', 'status');
   badgeEl.setAttribute('aria-live', 'polite');
-  document.body.appendChild(badgeEl);
+  // Empty until a poll finds a storm to name.
+  badgeEl.hidden = true;
+  feedStatusColumn().prepend(badgeEl);
   return badgeEl;
 }
 

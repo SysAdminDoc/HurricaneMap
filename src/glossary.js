@@ -149,6 +149,7 @@ export async function initGlossary() {
   mountOptionalFeedStatus(statusHost, 'glossary', {
     troubleOnly: true,
     busyTarget: () => document.getElementById('glossary-list'),
+    focusAfter: () => document.getElementById('glossary-search'),
     onRetry: async () => {
       const data = await loadGlossary();
       renderList(data);

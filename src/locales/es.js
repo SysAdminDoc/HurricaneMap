@@ -135,6 +135,7 @@ export default {
   'feeds.state.loading': 'Cargando',
   'feeds.state.success': 'Actual',
   'feeds.state.empty': 'Actual · sin registros',
+  'feeds.state.partial': 'Cargado en parte',
   'feeds.state.stale': 'Últimos datos válidos',
   'feeds.state.expired': 'Último disponible',
   'feeds.state.offline': 'Sin conexión',

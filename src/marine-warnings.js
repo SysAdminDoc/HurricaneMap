@@ -148,15 +148,18 @@ function cachedFeatures(horizon) {
 async function fetchWarnings(horizon, force) {
   if (!force) {
     const fresh = cachedFeatures(horizon);
-    if (fresh) return fresh;
+    if (fresh) return { features: fresh, partial: false };
   }
   const useProxy = await nhcProxyAvailable();
   const feeds = marineFeedsFor(horizon);
   const results = await Promise.allSettled(feeds.map(feed => fetchMarineFeed(feed, { useProxy })));
   const features = results.flatMap(result => result.status === 'fulfilled' ? result.value : []);
   if (!features.length && results.every(result => result.status === 'rejected')) throw new Error('NHC marine warning feeds unavailable');
-  cache.set(horizon, { fetchedAt: Date.now(), features });
-  return features;
+  // Half an ocean is worth drawing but not worth keeping: cached, it would read
+  // as the whole one until the cache expires.
+  const partial = results.some(result => result.status === 'rejected');
+  if (!partial) cache.set(horizon, { fetchedAt: Date.now(), features });
+  return { features, partial };
 }
 
 function ensureLayer(map) {
@@ -208,7 +211,7 @@ export async function renderMarineWarnings({
   ensureStatus(map, band);
   try {
     const cacheOrigin = !force && cachedFeatures(band) ? 'memory' : 'network';
-    const features = await fetchWarnings(band, force);
+    const { features, partial } = await fetchWarnings(band, force);
     if (generation !== renderGeneration) return { status: 'stale', polygonCount: 0, horizon: band, requestId: request.requestId };
     layerGroup.clearLayers();
     const risks = new Set(features.map(feature => feature.properties.risk));
@@ -222,6 +225,7 @@ export async function renderMarineWarnings({
     const result = { status: features.length ? 'rendered' : 'empty', polygonCount: features.length, horizon: band, cacheOrigin };
     completeOptionalFeed('marine', {
       empty: result.status === 'empty',
+      partial,
       itemCount: features.length,
       cacheOrigin,
       requestId: request.requestId,

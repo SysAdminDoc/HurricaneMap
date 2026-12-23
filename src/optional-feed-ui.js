@@ -18,7 +18,7 @@ const mounts = new Map();
 // The states a reader can act on or has to know about. Anything else is either
 // drawn on the map already or is nothing at all, and is still listed under
 // Settings with the time of its last check.
-const TROUBLE_STATES = new Set(['stale', 'expired', 'offline', 'rate-limited', 'malformed', 'timeout', 'error']);
+const TROUBLE_STATES = new Set(['partial', 'stale', 'expired', 'offline', 'rate-limited', 'malformed', 'timeout', 'error']);
 
 function formatTimestamp(value) {
   if (!Number.isFinite(value)) return t('feeds.never');
@@ -33,11 +33,15 @@ function stateText(feed) {
   return feed.detail ? `${base} · ${t(`feeds.state.${feed.detail}`)}` : base;
 }
 
-function renderOptionalFeedStatus(host, feedId, { busyTarget = null, troubleOnly = false } = {}) {
+function renderOptionalFeedStatus(host, feedId, { busyTarget = null, troubleOnly = false, focusAfter = null } = {}) {
   if (!host) return '';
+  const hadFocus = Boolean(document.activeElement && host.contains?.(document.activeElement));
   const feed = getOptionalFeedState(feedId);
   const definition = getOptionalFeedDefinition(feedId);
-  const showRetry = feed.state !== 'loading' && feed.state !== 'idle' && feed.state !== 'unsupported';
+  // A Retry that was just pressed keeps its place, and the keyboard's, while
+  // the answer is on its way.
+  const waiting = feed.state === 'loading' && hadFocus;
+  const showRetry = waiting || !['loading', 'idle', 'unsupported'].includes(feed.state);
   const itemText = Number.isFinite(feed.itemCount) ? t('feeds.items', feed.itemCount) : t('feeds.itemsUnknown');
   const wasShown = host.dataset.state !== undefined && !host.hidden;
   const lastGood = Number.isFinite(feed.lastSuccessAt)
@@ -64,13 +68,17 @@ function renderOptionalFeedStatus(host, feedId, { busyTarget = null, troubleOnly
       <span>${escapeHtml(lastGood)}${escapeHtml(retryAt)}${escapeHtml(response)}</span>
     </div>
     ${feed.state === 'stale' ? `<p class="optional-feed-last-good">${escapeHtml(t('feeds.showingLastGood'))}</p>` : ''}
-    ${showRetry ? `<button class="text-btn optional-feed-retry" type="button" data-optional-feed-retry="${escapeHtml(feedId)}">${escapeHtml(t('feeds.retry'))}</button>` : ''}`;
+    ${showRetry ? `<button class="text-btn optional-feed-retry" type="button" data-optional-feed-retry="${escapeHtml(feedId)}"${waiting ? ' aria-disabled="true"' : ''}>${escapeHtml(t('feeds.retry'))}</button>` : ''}`;
   // An unsupported feed is reported in the diagnostics panel, not as a card
   // over the map: there is no action a reader could take about it. A card that
   // is up when its Retry is pressed stays up until the answer is in.
   host.hidden = troubleOnly
     ? !(TROUBLE_STATES.has(feed.state) || (feed.state === 'loading' && wasShown))
     : feed.state === 'idle' || feed.state === 'unsupported';
+  if (hadFocus) {
+    const retry = host.hidden ? null : host.querySelector('[data-optional-feed-retry]');
+    (retry || focusAfter?.() || document.getElementById('map'))?.focus({ preventScroll: true });
+  }
   markRegionBusy(host, busyTarget?.() || null);
   return host.innerHTML;
 }
@@ -122,20 +130,23 @@ function markRegionBusy(host, namedTarget) {
  * on each render because those elements are created lazily and replaced.
  * @param troubleOnly Show the card only while the feed has failed, gone stale or
  * expired.
+ * @param focusAfter A function returning where the keyboard goes when a Retry
+ * works and takes the card away with it. The map, unless the card is in a dialog.
  */
-export function mountOptionalFeedStatus(host, feedId, { onRetry = null, busyTarget = null, troubleOnly = false } = {}) {
+export function mountOptionalFeedStatus(host, feedId, { onRetry = null, busyTarget = null, troubleOnly = false, focusAfter = null } = {}) {
   if (!host) return () => {};
   mounts.get(feedId)?.();
   const unregister = onRetry ? registerOptionalFeedRetry(feedId, onRetry) : null;
-  const render = () => renderOptionalFeedStatus(host, feedId, { busyTarget, troubleOnly });
+  const render = () => renderOptionalFeedStatus(host, feedId, { busyTarget, troubleOnly, focusAfter });
   const onChange = event => {
     if (event.detail?.id === feedId) render();
   };
   const onLocale = () => render();
   const onClick = async event => {
     const button = event.target.closest('[data-optional-feed-retry]');
-    if (!button) return;
-    button.disabled = true;
+    if (!button || button.getAttribute('aria-disabled') === 'true') return;
+    // Not disabled, which would drop the focus it holds.
+    button.setAttribute('aria-disabled', 'true');
     await retryOptionalFeed(feedId);
     render();
   };
@@ -156,26 +167,34 @@ export function mountOptionalFeedStatus(host, feedId, { onRetry = null, busyTarg
   return cleanup;
 }
 
-/** A column over the map, made the first time something is put in it. */
-function mapColumn(className) {
-  let column = document.querySelector(`.${className}`);
-  if (!column) {
-    column = document.createElement('div');
-    column.className = className;
-    document.body.appendChild(column);
+/** A box over the map, made the first time something is put in it. */
+function mapBox(className, parent) {
+  let box = document.querySelector(`.${className}`);
+  if (!box) {
+    box = document.createElement('div');
+    box.className = className;
+    parent().appendChild(box);
   }
+  return box;
+}
+
+const mapLiveArea = () => mapBox('map-live-area', () => document.body);
+
+/**
+ * The column of everything live over the map: the storm count, then the card of
+ * each feed in trouble. The column is the live region: a card that was hidden is not
+ * reliably announced when it appears, but an addition to a region already on the
+ * page is.
+ */
+export function feedStatusColumn() {
+  const column = mapBox('feed-status-stack', mapLiveArea);
+  column.setAttribute('aria-live', 'polite');
   return column;
 }
 
-/**
- * The status card of a feed that draws on the map. The cards share one column,
- * so two failures never cover each other, the header or the timeline. The
- * column is the live region: a card that was hidden is not reliably announced
- * when it appears, but an addition to a region already on the page is.
- */
+/** The status card of a feed that draws on the map. */
 export function mountFloatingFeedStatus(id, feedId, options = {}) {
-  const column = mapColumn('feed-status-stack');
-  column.setAttribute('aria-live', 'polite');
+  const column = feedStatusColumn();
   let host = document.getElementById(id);
   if (!host) {
     host = document.createElement('div');
@@ -200,7 +219,7 @@ export function ensureMapLegend(id) {
     legend.className = `${id} glass`;
     legend.setAttribute('role', 'group');
     legend.hidden = true;
-    mapColumn('map-legend-stack').appendChild(legend);
+    mapBox('map-legend-stack', mapLiveArea).appendChild(legend);
   }
   return legend;
 }

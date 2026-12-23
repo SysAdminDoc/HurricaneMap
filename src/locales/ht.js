@@ -132,6 +132,7 @@ export default {
   'feeds.state.loading': 'Ap chaje',
   'feeds.state.success': 'Aktyèl',
   'feeds.state.empty': 'Aktyèl · pa gen done',
+  'feeds.state.partial': 'Chaje an pati',
   'feeds.state.stale': 'Dènye bon done',
   'feeds.state.expired': 'Dènye ki disponib',
   'feeds.state.offline': 'San entènèt',

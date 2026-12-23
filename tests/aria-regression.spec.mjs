@@ -1235,7 +1235,7 @@ for (const width of [390, 1366, 1920]) {
 }
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 844 }]) {
-  test(`map feed cards report trouble only and cover nothing at ${viewport.width}px`, async ({ page }) => {
+  test(`map feed cards report trouble only at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await prepareLocalizedPage(page, 'en');
     await page.evaluate(async () => {
@@ -1267,30 +1267,6 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 844 
     await expect(cards).toHaveCount(3);
     for (const card of await cards.all()) await expect(card).toBeVisible();
 
-    // The legends too: each is also a .glass, whose later position: relative
-    // left two of them below the bottom of the page.
-    const collisions = await page.evaluate(() => {
-      const legends = [...document.querySelectorAll('.map-legend-stack > *')];
-      for (const legend of legends) {
-        legend.hidden = false;
-        legend.innerHTML ||= '<strong>Legend</strong><span>Row</span><span>Row</span>';
-      }
-      const boxes = [...document.querySelectorAll('.optional-feed-status-overlay'), ...legends,
-        ...['.app-header', '#timeline', '.leaflet-control-zoom'].map(selector => document.querySelector(selector))]
-        .map(element => ({ name: element.id || element.className, rect: element.getBoundingClientRect() }));
-      const found = boxes
-        .filter(({ rect }) => rect.top < 0 || rect.left < 0 || rect.bottom > innerHeight || rect.right > innerWidth)
-        .map(({ name }) => `${name} is off screen`);
-      boxes.forEach((a, index) => boxes.slice(index + 1).forEach(b => {
-        if (a.rect.left < b.rect.right && b.rect.left < a.rect.right && a.rect.top < b.rect.bottom && b.rect.top < a.rect.bottom) {
-          found.push(`${a.name} covers ${b.name}`);
-        }
-      }));
-      for (const legend of legends) legend.hidden = true;
-      return found;
-    });
-    expect(collisions).toEqual([]);
-
     // Loaded with nothing to show, and loaded with something the map now draws.
     for (const outcome of ['quiet', 'live']) {
       await settle(outcome);
@@ -1302,6 +1278,135 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 844 
     await expect(diagnostics).toContainText('Last success');
   });
 }
+
+for (const [width, height] of [[360, 640], [390, 844], [667, 375], [844, 390], [915, 412], [1124, 800], [1280, 720], [1600, 900]]) {
+  test(`nothing live over the map covers anything else at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await prepareLocalizedPage(page, 'es');
+    await page.evaluate(async () => {
+      const { getMap } = await import('/src/map.js');
+      const { ensureMapLegend, feedStatusColumn } = await import('/src/optional-feed-ui.js');
+      const { RadarOverlay } = await import('/src/radar.js');
+      const { renderTropicalOutlook } = await import('/src/outlook.js');
+      const { renderMarineWarnings } = await import('/src/marine-warnings.js');
+      const { startActiveStormPolling } = await import('/src/active.js');
+      const feeds = await import('/src/optional-feeds.js');
+      await Promise.allSettled([
+        startActiveStormPolling(),
+        renderTropicalOutlook({ map: getMap(), enabled: true, force: true }),
+        renderMarineWarnings({ map: getMap(), enabled: true, force: true }),
+      ]);
+      window.__hmCrowd = radar => {
+        for (const id of ['active', 'outlook', 'marine']) {
+          const { requestId } = feeds.beginOptionalFeed(id);
+          feeds.failOptionalFeed(id, { responseStatus: 503, requestId });
+        }
+        for (const id of ['nhc-outlook-legend', 'marine-warning-legend', 'surge-inundation-legend']) {
+          const legend = ensureMapLegend(id);
+          legend.hidden = false;
+          legend.innerHTML = '<strong>Legend</strong><span>Row</span><span>Row</span>';
+        }
+        const badge = feedStatusColumn().querySelector('.active-badge');
+        badge.hidden = false;
+        badge.innerHTML = '<span class="ab-main"><span class="ab-text">2 active storms</span></span><a class="ab-link" href="#">models</a>';
+        if (radar) {
+          window.__hmRadar ||= new RadarOverlay(getMap());
+          window.__hmRadar.buildControls({ state: 'Louisiana' });
+        }
+      };
+    });
+    // What the scrolling box shows of each thing inside it, not its full extent.
+    const collisions = () => page.evaluate(() => {
+      const area = document.querySelector('.map-live-area').getBoundingClientRect();
+      const boxes = [...document.querySelectorAll('.app-header, .atlas-context-rail, #timeline, .leaflet-top.leaflet-right > *, .active-badge, .optional-feed-status-overlay, .map-legend-stack > *, .radar-controls, .side-panel:not([hidden])')]
+        .filter(element => element.checkVisibility({ visibilityProperty: true }))
+        .map(element => {
+          const { left, top, right, bottom } = element.getBoundingClientRect();
+          const inside = element.closest('.map-live-area');
+          return {
+            name: element.id || element.className,
+            left,
+            right,
+            top: inside ? Math.max(top, area.top) : top,
+            bottom: inside ? Math.min(bottom, area.bottom) : bottom,
+          };
+        })
+        .filter(box => box.bottom - box.top > 1);
+      const found = boxes
+        .filter(box => box.top < 0 || box.left < 0 || box.bottom > innerHeight || box.right > innerWidth)
+        .map(({ name }) => `${name} is off screen`);
+      boxes.forEach((a, index) => boxes.slice(index + 1).forEach(b => {
+        // A phone's open panel covers the whole map, the dataset strip included.
+        if (innerWidth <= 860 && `${a.name} ${b.name}`.includes('atlas-context-rail') && document.body.classList.contains('side-panel-open')) return;
+        if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) found.push(`${a.name} covers ${b.name}`);
+      }));
+      return { found, badge: boxes.some(({ name }) => name === 'active-storm-badge') };
+    });
+    const crowd = radar => page.evaluate(withRadar => window.__hmCrowd(withRadar), radar);
+
+    await crowd(false);
+    await expect.poll(collisions, { message: 'map alone' }).toEqual({ found: [], badge: true });
+    await page.evaluate(() => { location.hash = '#v=1&storm=AL122005'; });
+    await expect(page.locator('#storm-panel .panel-min-btn')).toBeVisible();
+    await crowd(false);
+    await expect.poll(collisions, { message: 'panel open' }).toEqual({ found: [], badge: width > 860 });
+    await page.locator('#storm-panel .panel-min-btn').click();
+    await crowd(false);
+    await expect.poll(collisions, { message: 'panel minimized' }).toEqual({ found: [], badge: true });
+    await crowd(true);
+    await expect.poll(async () => (await collisions()).found, { message: 'radar player' }).toEqual([]);
+  });
+}
+
+test('Retry in the glossary keeps the keyboard inside the dialog', async ({ page }) => {
+  let answer = 503;
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route('**/data/glossary.json', async route => {
+    if (answer === 503) return route.fulfill({ status: 503, body: '' });
+    await held;
+    return route.continue();
+  });
+  await prepareLocalizedPage(page, 'en');
+  await page.locator('#toggle-glossary').click();
+  const retry = page.locator('#glossary-feed-status [data-optional-feed-retry]');
+  await retry.focus();
+  answer = 200;
+  await retry.press('Enter');
+  // While the answer is on its way the button keeps its place and the keyboard.
+  await expect(retry).toHaveAttribute('aria-disabled', 'true');
+  await expect(retry).toBeFocused();
+  release();
+  await expect(page.locator('#glossary-feed-status')).toBeHidden();
+  await expect(page.locator('#glossary-search')).toBeFocused();
+});
+
+test('a marine feed that half loads says so and is asked again', async ({ page }) => {
+  await prepareLocalizedPage(page, 'en');
+  let requests = 0;
+  await page.route('https://www.nhc.noaa.gov/gis/**', route => {
+    requests += 1;
+    if (requests === 1) return route.fulfill({ status: 503, body: '' });
+    return route.fulfill({
+      status: 200,
+      headers: { 'access-control-allow-origin': '*' },
+      contentType: 'application/vnd.google-earth.kml+xml',
+      body: '<kml xmlns="http://www.opengis.net/kml/2.2"><Document></Document></kml>',
+    });
+  });
+  const render = () => page.evaluate(async () => {
+    const { getMap } = await import('/src/map.js');
+    const { renderMarineWarnings } = await import('/src/marine-warnings.js');
+    const { getOptionalFeedState } = await import('/src/optional-feeds.js');
+    await renderMarineWarnings({ map: getMap(), enabled: true });
+    return getOptionalFeedState('marine').state;
+  });
+  expect(await render()).toBe('partial');
+  await expect(page.locator('#marine-warning-status')).toBeVisible();
+  // Not from the cache, which would have kept the gap for hours.
+  expect(await render()).toBe('empty');
+  await expect(page.locator('#marine-warning-status')).toBeHidden();
+});
 
 test('the radar card marks the timestamp, not the controls around it', async ({ page }) => {
   await prepareLocalizedPage(page, 'en');

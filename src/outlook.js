@@ -178,6 +178,7 @@ async function loadOutlookPoints(force) {
         points: results.flatMap(result => result.status === 'fulfilled' ? result.value : []),
         source: KMZ_SOURCE,
         cacheOrigin,
+        partial: results.some(result => result.status === 'rejected'),
       };
     }
     relayFailure = results.find(result => result.status === 'rejected')?.reason || null;
@@ -241,7 +242,7 @@ export async function renderTropicalOutlook({ map, enabled = true, force = false
     failOptionalFeed('outlook', { ...result, requestId: request.requestId });
     return result;
   }
-  const { points, source, cacheOrigin } = loaded;
+  const { points, source, cacheOrigin, partial = false } = loaded;
   layerGroup.clearLayers();
   for (const point of points) {
     const marker = window.L.marker([point.lat, point.lon], {
@@ -267,6 +268,7 @@ export async function renderTropicalOutlook({ map, enabled = true, force = false
   };
   completeOptionalFeed('outlook', {
     empty: result.status === 'empty',
+    partial,
     itemCount: points.length,
     cacheOrigin,
     source,

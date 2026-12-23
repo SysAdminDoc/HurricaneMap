@@ -6,6 +6,7 @@
 import { escapeHtml } from './html-utils.js';
 import { t } from './i18n.js';
 import { getMapOverlayColor } from './map-colors.js';
+import { ensureMapLegend } from './optional-feed-ui.js';
 import {
   destinationPointNmi,
   initialBearingDeg,
@@ -182,13 +183,7 @@ function ensureLayer(map) {
 }
 
 function updateLegend({ era, ellipse, sampleYears }) {
-  if (!legendEl) {
-    legendEl = document.createElement('div');
-    legendEl.id = 'cone-retro-legend';
-    legendEl.className = 'cone-retro-legend glass';
-    legendEl.setAttribute('role', 'group');
-    document.body.appendChild(legendEl);
-  }
+  legendEl = ensureMapLegend('cone-retro-legend');
   const mode = ellipse ? t('coneRetro.ellipse') : t('coneRetro.circle');
   legendEl.setAttribute('aria-label', t('coneRetro.legend'));
   legendEl.innerHTML = `<strong>${escapeHtml(t('coneRetro.legend'))}</strong><span>${escapeHtml(`${era} · ${mode}`)}</span><small>${escapeHtml(t('coneRetro.sample', sampleYears))}</small>`;

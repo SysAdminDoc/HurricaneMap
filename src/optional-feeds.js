@@ -38,6 +38,8 @@ export function getBundledDatasetState(status, available) {
 
 const VALID_STATES = new Set([
   'idle', 'loading', 'success', 'empty', 'stale',
+  // Some of its sources answered and some did not.
+  'partial',
   // Loaded, but a dated snapshot past its own end date.
   'expired',
   'offline', 'rate-limited', 'malformed', 'timeout', 'error',
@@ -143,6 +145,7 @@ export function beginOptionalFeed(id, {
 export function completeOptionalFeed(id, {
   empty = false,
   expired = false,
+  partial = false,
   source,
   cacheOrigin = 'network',
   itemCount = null,
@@ -151,7 +154,7 @@ export function completeOptionalFeed(id, {
   requestId,
 } = {}) {
   return publish(id, {
-    state: empty ? 'empty' : expired ? 'expired' : 'success',
+    state: partial ? 'partial' : empty ? 'empty' : expired ? 'expired' : 'success',
     detail: null,
     responseStatus: 0,
     source,

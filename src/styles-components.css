@@ -23,18 +23,14 @@
 
 .nhc-outlook-x--high { color: #f38ba8; }
 
-/* One column for every layer's legend, so two layers never explain themselves
-   on top of each other. The column is positioned rather than the legends: each
-   legend is also a .glass, whose position: relative would win over theirs. */
+/* One column for every layer's legend, on the left of .map-live-area. */
 .map-legend-stack {
-  position: absolute;
-  z-index: 998;
-  top: 148px;
-  left: 12px;
   display: grid;
+  order: 1;
   justify-items: start;
   gap: 8px;
   max-width: 260px;
+  margin-inline-end: auto;
 }
 
 .nhc-outlook-legend,
@@ -1452,32 +1448,23 @@ label > input[type="checkbox"] {
   font-size: 10px;
 }
 
-/* Active storm badge (top-right, only shown during hurricane season when
-   NHC is tracking storms). */
-/* .glass is declared later at equal specificity and sets position: relative,
-   which laid the badge out in normal flow after a full-viewport <main>, i.e.
-   entirely below the fold. The badge carries role="status", so it was
-   announced to screen readers and visible to nobody. */
-/* Qualified, because .glass sets position: relative. Only the position is: the
-   per-width rules further down move the badge and must not have to match it. */
-.active-badge.glass { position: absolute; }
-
+/* The storm count, first in the .feed-status-stack column and only shown while
+   NHC is tracking storms. */
 .active-badge {
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1000;
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  max-width: calc(100vw - 32px);
+  gap: 4px 8px;
   padding: 6px 12px;
   font-size: 12px;
   font-weight: 600;
   color: var(--text);
+  pointer-events: auto;
 }
 
 .ab-main {
   display: grid;
+  flex: 1 1 160px;
   gap: 1px;
   min-width: 0;
 }
@@ -2760,10 +2747,6 @@ label > input[type="checkbox"] {
 
 .radar-close { color: var(--subtext); }
 
-@media (max-width: 720px) {
-  .radar-controls { bottom: auto; top: 140px; }
-}
-
 /* Responsive */
 @media (max-width: 720px) {
   .filters { width: calc(100% - 32px); top: auto; bottom: 16px; }
@@ -3944,52 +3927,79 @@ select {
   min-height: 44px;
 }
 
+.optional-feed-retry[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .feed-retry {
   min-height: 44px;
 }
 
-/* Between the header and the timeline, clear of the zoom control. */
-.feed-status-stack {
+/* Everything live over the map: the storm count, the cards of feeds in trouble,
+   and the legends of the layers drawn. They share one box between the header and
+   the timeline, so they sit side by side or wrap and scroll together, and none
+   can cover another. */
+:root { --map-strip-room: 40px; }
+
+.map-live-area {
   position: fixed;
-  z-index: 1200;
-  top: var(--side-panel-top);
+  z-index: 998;
+  top: calc(var(--side-panel-top) + var(--panel-tab-drop, var(--map-strip-room)));
   right: 64px;
-  display: grid;
-  gap: 0.5rem;
-  width: min(310px, calc(100vw - 74px));
-  max-height: calc(100dvh - var(--side-panel-top) - var(--side-panel-bottom));
+  bottom: var(--map-live-bottom, var(--side-panel-bottom));
+  left: 12px;
+  display: flex;
+  flex-flow: row-reverse wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: 8px;
   overflow-y: auto;
   pointer-events: none;
 }
 
-body.side-panel-open .feed-status-stack {
-  right: calc(var(--side-panel-width) + 80px);
+.map-live-area .glass { pointer-events: auto; }
+
+.feed-status-stack {
+  display: grid;
+  flex: 0 1 310px;
+  gap: 8px;
 }
 
-/* Centered on what is left of the map, not under the panel. */
-body.side-panel-open .active-badge {
-  left: calc((100vw - var(--side-panel-width) - 16px) / 2);
-}
+/* A minimized panel leaves its tab in the corner the zoom control starts from. */
+body:has(.side-panel.minimized:not([hidden])) { --panel-tab-drop: 54px; }
 
-/* Too narrow to sit beside the dataset strip and the storm count. */
-@media (max-width: 1500px) {
-  body.side-panel-open .feed-status-stack { top: calc(var(--side-panel-top) + 40px); }
+/* The radar player at its tallest. */
+body:has(.radar-controls:not([hidden])) { --map-live-bottom: calc(var(--radar-bottom) + 298px); }
 
-  body.side-panel-open:has(.active-badge:not([hidden])) .feed-status-stack {
-    top: calc(var(--side-panel-top) + 92px);
-  }
-}
+body.side-panel-open .map-live-area { right: calc(var(--side-panel-width) + 80px); }
 
+/* The panel leaves a strip of map, and the cards would fill it. */
 @media (max-width: 1100px) {
-  .map-legend-stack { top: 184px; }
+  body.side-panel-open .optional-feed-status-overlay { display: none; }
+}
 
-  .feed-status-stack { top: calc(var(--side-panel-top) + 40px); }
+@media (max-width: 860px) {
+  body.side-panel-open .map-live-area { display: none; }
+}
 
-  body:has(.active-badge:not([hidden])) .feed-status-stack {
-    top: calc(var(--side-panel-top) + 92px);
+/* Too narrow for two columns: the cards at the top and the legends within
+   reach of a thumb at the bottom. */
+@media (max-width: 560px) {
+  .map-live-area {
+    flex-flow: column nowrap;
+    bottom: var(--map-live-bottom, 158px);
   }
 
-  body.side-panel-open .feed-status-stack { display: none; }
+  .feed-status-stack {
+    flex: none;
+    width: 100%;
+  }
+
+  .map-legend-stack {
+    flex: none;
+    margin-block-start: auto;
+  }
 }
 
 /* The name and state, then the detail, with Retry beside both. */
@@ -5846,8 +5856,24 @@ body.timeline-collapsed {
   bottom: var(--overlay-bottom-reserve);
 }
 
+/* The player stands on the compare tray, and never reaches the header. */
+body {
+  --radar-bottom: calc(var(--overlay-bottom-reserve) + 64px);
+}
+
 .radar-controls {
-  bottom: calc(var(--overlay-bottom-reserve) + 64px);
+  bottom: var(--radar-bottom);
+  max-height: min(290px, calc(100dvh - var(--side-panel-top) - var(--map-strip-room) - var(--radar-bottom)));
+  overflow-y: auto;
+}
+
+/* No room to keep off the filter column as well as the panel. */
+@media (max-width: 1250px) {
+  body.side-panel-open .compare-tray,
+  body.side-panel-open .radar-controls {
+    left: 16px;
+    max-width: calc(100vw - var(--overlay-right-reserve) - 32px);
+  }
 }
 
 @media (max-width: 1120px) {
@@ -5880,14 +5906,33 @@ body.timeline-collapsed {
     margin-inline: 0;
   }
 
-  .radar-controls {
-    bottom: calc(var(--overlay-bottom-reserve) + 76px);
+  /* Clear of the zoom control, which a short screen puts beside it. */
+  .radar-controls { right: 52px; }
+
+  body {
+    --radar-bottom: calc(var(--overlay-bottom-reserve) + 76px);
   }
 
   body.side-panel-open .compare-tray,
   body.side-panel-open .radar-controls {
     display: none;
   }
+}
+
+/* A phone on its side has no height to spare for the tray's row. */
+@media (max-height: 500px) {
+  body {
+    --radar-bottom: var(--overlay-bottom-reserve);
+  }
+
+  /* Nor for the zoom control to drop below a panel's tab: they share a row. */
+  .leaflet-top.leaflet-right { --panel-tab-drop: 0px; }
+
+  .side-panel.minimized { margin-inline-end: 48px; }
+
+  body:has(.side-panel.minimized:not([hidden])) .radar-controls { right: 270px; }
+
+  body:has(.side-panel.minimized:not([hidden])) .atlas-context-source { display: none; }
 }
 
 /* Playback contrast fix v1.3.5 */
@@ -6067,7 +6112,7 @@ select:disabled,
 
 /* Overlay cleanup v1.3.7 */
 .leaflet-top.leaflet-right {
-  top: var(--side-panel-top);
+  top: calc(var(--side-panel-top) + var(--panel-tab-drop, 0px));
   right: 16px;
   z-index: 1250;
 }
@@ -6092,7 +6137,7 @@ body.side-panel-open .leaflet-top.leaflet-right {
 
 @media (max-width: 860px) {
   .leaflet-top.leaflet-right {
-    top: calc(var(--side-panel-top) + 4px);
+    top: calc(var(--side-panel-top) + var(--panel-tab-drop, 4px));
     right: 10px;
   }
 
@@ -6436,23 +6481,11 @@ body.side-panel-open .leaflet-top.leaflet-right {
   :root {
     --side-panel-top: calc(138px + var(--safe-top));
     --side-panel-bottom: calc(112px + var(--safe-bottom));
+    /* The dataset strip isn't shown here. */
+    --map-strip-room: 0px;
     --map-left-reserve: 8px;
     --overlay-right-reserve: 8px;
     --overlay-bottom-reserve: 124px;
-  }
-
-  .active-badge {
-    top: calc(var(--side-panel-top) + 8px);
-    left: 8px;
-    right: auto;
-    transform: none;
-    max-width: calc(100vw - 72px);
-  }
-
-  body.filters-open .active-badge,
-  body.side-panel-open .active-badge,
-  body.track-playback-active .active-badge {
-    display: none;
   }
 
   /* A phone has no room for both. The outlook card sat over the storm panel's
@@ -6462,23 +6495,9 @@ body.side-panel-open .leaflet-top.leaflet-right {
     display: none;
   }
 
-  .feed-status-stack {
-    top: var(--side-panel-top);
+  .map-live-area {
     right: 52px;
     left: 8px;
-    width: auto;
-  }
-
-  .map-legend-stack {
-    top: auto;
-    bottom: 158px;
-    left: 8px;
-    max-width: min(60vw, 240px);
-  }
-
-  /* The storm count keeps its place at the top and the cards follow it. */
-  body:has(.active-badge:not([hidden])) .feed-status-stack {
-    top: calc(var(--side-panel-top) + 84px);
   }
 
   .optional-feed-status-overlay .optional-feed-status-meta {
@@ -6630,7 +6649,7 @@ body.side-panel-open .leaflet-top.leaflet-right {
   }
 
   .leaflet-top.leaflet-right {
-    top: calc(var(--side-panel-top) + 2px);
+    top: calc(var(--side-panel-top) + var(--panel-tab-drop, 2px));
     right: 8px;
   }
 
@@ -7986,7 +8005,9 @@ body.side-panel-open .leaflet-top.leaflet-right {
   display: none;
 }
 
-.side-panel.minimized {
+/* The hidden test is there for its weight: section.storm-panel.glass sets the
+   storm panel's open size, and its tab kept that size as a blank panel. */
+.side-panel.minimized:not([hidden]) {
   inset: var(--side-panel-top) var(--side-panel-gap) auto auto;
   /* Panels are container-query containers (inline-size), which zeroes their
      intrinsic width — reset containment so the tab can shrink-wrap its label. */
@@ -9793,13 +9814,8 @@ body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar
 }
 
 .cone-retro-legend {
-  position: absolute;
-  z-index: 998;
-  left: 12px;
-  bottom: var(--overlay-bottom-reserve, 156px);
   display: grid;
   gap: 3px;
-  max-width: 220px;
   padding: 9px 11px;
   color: var(--text);
   font-size: 0.74rem;
@@ -9834,11 +9850,6 @@ body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar
 }
 
 @media (max-width: 720px) {
-  .cone-retro-legend {
-    left: 8px;
-    bottom: 124px;
-    max-width: min(52vw, 210px);
-  }
   .art-mode-legend {
     right: 8px;
     bottom: 124px;
@@ -10357,8 +10368,18 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   color: var(--atlas-cyan);
 }
 
-.active-badge {
-  top: 134px;
+/* Beside an open panel there is room for the years and the count, not the rest:
+   the strip ran under the zoom control and the panel. */
+@media (max-width: 1250px) {
+  body.side-panel-open .atlas-context-state,
+  body.side-panel-open .atlas-context-divider,
+  body.side-panel-open .atlas-context-source {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  body.side-panel-open .atlas-context-divider + span { display: none; }
 }
 
 .timeline-inner {
@@ -10634,10 +10655,6 @@ html:not(.light-theme) #map .leaflet-tile-pane {
 
   .atlas-context-rail {
     display: none;
-  }
-
-  .active-badge {
-    top: calc(var(--side-panel-top) + 8px);
   }
 
   .mobile-actions-menu {
