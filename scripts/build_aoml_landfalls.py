@@ -10,6 +10,7 @@ explicit ``--fetch`` flag.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import html
 import json
@@ -24,8 +25,16 @@ from preprocess_hurdat2 import haversine_km as shared_haversine_km
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-SOURCE_URL = "https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html"
+# AOML took both pages down after revising them in September 2026, so what is
+# cited and fetched is the archived copy of that revision.
+ORIGINAL_URL = "https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html"
+SOURCE_URL = f"https://web.archive.org/web/20261006170214/{ORIGINAL_URL}"
 SOURCE_PATH = DATA / "aoml-us-landfalls.html"
+# AOML's other table: a category for every state a hurricane reached, with no
+# positions. It covers the years the detailed table skips.
+STATE_ORIGINAL_URL = "https://www.aoml.noaa.gov/hrd/hurdat/All_U.S._Hurricanes.html"
+STATE_SOURCE_URL = f"https://web.archive.org/web/20261014113457/{STATE_ORIGINAL_URL}"
+STATE_SOURCE_PATH = DATA / "aoml-all-us-hurricanes.html"
 OUTPUT_PATH = DATA / "aoml-landfalls.json"
 ENCODING = "iso-8859-1"
 MATCH_TIME_HOURS = 12
@@ -44,6 +53,14 @@ NON_CONTINENTAL_STATES = {
     "Northern Mariana Islands",
     "Puerto Rico",
     "U.S. Virgin Islands",
+}
+
+
+STATE_NAMES = {
+    "AL": "Alabama", "CT": "Connecticut", "DE": "Delaware", "FL": "Florida", "GA": "Georgia",
+    "LA": "Louisiana", "MA": "Massachusetts", "MD": "Maryland", "ME": "Maine", "MS": "Mississippi",
+    "NC": "North Carolina", "NH": "New Hampshire", "NJ": "New Jersey", "NY": "New York",
+    "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "TX": "Texas", "VA": "Virginia",
 }
 
 
@@ -111,21 +128,26 @@ def normalize_generated_at(value: str) -> str:
     return parsed.astimezone(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def fetch_source() -> bytes:
-    request = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "HurricaneMap-build"})
+def fetch_source(url: str, path: Path) -> None:
+    # The id_ form is the page as AOML served it, without the archive's toolbar.
+    raw_url = re.sub(r"(/web/\d+)/", r"\1id_/", url)
+    request = urllib.request.Request(raw_url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(request, timeout=60) as response:
         raw = response.read()
-    SOURCE_PATH.write_bytes(raw)
-    print(f"fetched {SOURCE_URL} ({len(raw):,} bytes)")
-    return raw
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    path.write_bytes(raw)
+    print(f"fetched {raw_url} ({len(raw):,} bytes)")
 
 
-def load_source(fetch: bool = False) -> bytes:
-    if fetch:
-        return fetch_source()
-    if not SOURCE_PATH.is_file():
-        raise FileNotFoundError(f"{SOURCE_PATH.relative_to(ROOT)} is missing; rerun with --fetch")
-    return SOURCE_PATH.read_bytes()
+def load_sources(fetch: bool = False) -> tuple[bytes, bytes]:
+    pages = ((SOURCE_URL, SOURCE_PATH), (STATE_SOURCE_URL, STATE_SOURCE_PATH))
+    for url, path in pages:
+        if fetch:
+            fetch_source(url, path)
+        if not path.is_file():
+            raise FileNotFoundError(f"{path.relative_to(ROOT)} is missing; rerun with --fetch")
+    return tuple(path.read_bytes() for _, path in pages)
 
 
 def parse_number(value: str, *, integer: bool = False):
@@ -184,11 +206,9 @@ def normalize_name(value: str):
     return text
 
 
-def source_metadata(text: str, raw: bytes) -> dict:
-    coverage_match = re.search(r"(\d{4})-(\d{4}),\s*(\d{4})-(\d{4})", text)
-    if not coverage_match:
-        raise ValueError("AOML page did not declare its coverage ranges")
-    revision_match = re.search(r"Revised in\s+([^<.]+)", text, flags=re.IGNORECASE)
+def page_revision(text: str) -> tuple[str, str]:
+    """The revision a page declares, and the first of that month as a date."""
+    revision_match = re.search(r"Revised in\s+([^<.)]+)", text, flags=re.IGNORECASE)
     revision = " ".join((revision_match.group(1) if revision_match else "").split())
     if not revision:
         raise ValueError("AOML page did not declare a revision")
@@ -197,8 +217,17 @@ def source_metadata(text: str, raw: bytes) -> dict:
         source_date = datetime.strptime(f"{month_match.group(1)} {month_match.group(2)}", "%B %Y").date().replace(day=1).isoformat()
     else:
         source_date = f"{datetime.now(timezone.utc).year:04d}-01-01"
+    return revision, source_date
+
+
+def source_metadata(text: str, raw: bytes) -> dict:
+    coverage_match = re.search(r"(\d{4})-(\d{4}),\s*(\d{4})-(\d{4})", text)
+    if not coverage_match:
+        raise ValueError("AOML page did not declare its coverage ranges")
+    revision, source_date = page_revision(text)
     return {
         "url": SOURCE_URL,
+        "original_url": ORIGINAL_URL,
         "local_path": SOURCE_PATH.relative_to(ROOT).as_posix(),
         "source_date": source_date,
         "revision": revision,
@@ -267,6 +296,67 @@ def parse_records(text: str) -> list[dict]:
     return records
 
 
+def parse_state_ratings(value: str) -> list[dict]:
+    """``FL, SE2, NE2; I-GA, 2`` as one rating per state, the highest in it."""
+    ratings = []
+    for part in value.split(";"):
+        match = re.fullmatch(r"[*&#]?\s*(I-)?([A-Z]{2})\s*,?\s*(.+)", part.strip())
+        if not match or match.group(2) not in STATE_NAMES:
+            raise ValueError(f"invalid AOML state list {value!r}")
+        categories = re.findall(r"[1-5]", match.group(3))
+        if not categories:
+            raise ValueError(f"no category for {match.group(2)} in {value!r}")
+        ratings.append({
+            "state": STATE_NAMES[match.group(2)],
+            "category": max(map(int, categories)),
+            "inland": bool(match.group(1)),
+        })
+    return ratings
+
+
+def build_state_reference(raw: bytes, coverage_year_ranges: list[list[int]]) -> dict:
+    """AOML's rating per state for the years its detailed table leaves out."""
+    text = raw.decode(ENCODING)
+    revision, source_date = page_revision(text)
+    first_year, last_year = coverage_year_ranges[0][1] + 1, coverage_year_ranges[1][0] - 1
+    parser = TableParser()
+    parser.feed(text)
+    records, years_without = [], []
+    for cells in parser.rows:
+        if not cells or not re.fullmatch(r"\d{4}", cells[0]) or not first_year <= int(cells[0]) <= last_year:
+            continue
+        year = int(cells[0])
+        if len(cells) == 2 and cells[1] == "None":
+            years_without.append(year)
+            continue
+        if len(cells) != 7:
+            raise ValueError(f"unexpected AOML state row {cells!r}")
+        records.append({
+            "year": year,
+            "name": cells[6].upper(),
+            "category": parse_number(cells[3], integer=True),
+            "central_pressure_mb": parse_number(cells[4], integer=True),
+            "states": parse_state_ratings(cells[2]),
+        })
+    if {row["year"] for row in records} | set(years_without) != set(range(first_year, last_year + 1)):
+        raise ValueError(f"AOML state table does not cover every year from {first_year} to {last_year}")
+    return {
+        "source": {
+            "url": STATE_SOURCE_URL,
+            "original_url": STATE_ORIGINAL_URL,
+            "local_path": STATE_SOURCE_PATH.relative_to(ROOT).as_posix(),
+            "source_date": source_date,
+            "revision": revision,
+            "sha256": sha256_bytes(raw),
+            "bytes": len(raw),
+            "encoding": "ISO-8859-1",
+        },
+        "year_range": [first_year, last_year],
+        "years_without_hurricane": years_without,
+        "records": records,
+    }
+
+
 def haversine_km(a: dict, b: dict) -> float:
     """Distance between two positioned records.
 
@@ -321,7 +411,7 @@ def scored_year_span(records: list[dict]) -> tuple[int, int]:
     return min(row["year"] for row in positioned), max(row["year"] for row in positioned)
 
 
-def build_validation(records: list[dict]) -> dict:
+def build_validation(records: list[dict], state_reference: dict) -> dict:
     try:
         landfalls = json.loads((DATA / "landfalls.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -349,15 +439,22 @@ def build_validation(records: list[dict]) -> dict:
     inferred = [row for row in landfalls if in_scope(row) and row.get("inferred") is True]
     inferred_hurricane = [row for row in inferred if row.get("category", 0) >= GROUND_TRUTH_MIN_CATEGORY and row.get("state") not in NON_CONTINENTAL_STATES]
 
-    # AOML's table skips 1971-1982, and that is most of HURDAT2's own
-    # 1971-1990 marking gap, which is the window the inferred pass exists to
-    # recover. Scoring an inferred landfall against a year the reference does
-    # not cover counts an absent row as a wrong answer, so those are reported
-    # separately as unscoreable rather than folded into the precision.
+    # HURDAT2 marks no landfalls for 1976-1982, which is what the inferred pass
+    # exists to recover, and the detailed table skips the same years. AOML's
+    # state table does not, so an inferred landfall there is right when AOML
+    # gives that storm the same category in that state.
+    first_year, last_year = state_reference["year_range"]
+    ratings = {
+        (row["year"], row["name"], rating["state"]): rating["category"]
+        for row in state_reference["records"] for rating in row["states"]
+    }
     covered_years = {row["year"] for row in records if row.get("lat") is not None and row.get("lon") is not None}
-    inferred_scoreable = [row for row in inferred_hurricane if row.get("year") in covered_years]
-    inferred_unscoreable = [row for row in inferred_hurricane if row.get("year") not in covered_years]
-    inferred_matches = match_records(truth, inferred_scoreable)
+    by_state = [row for row in inferred_hurricane if first_year <= row["year"] <= last_year]
+    by_position = [row for row in inferred_hurricane if row["year"] in covered_years]
+    inferred_unscoreable = len(inferred_hurricane) - len(by_state) - len(by_position)
+    state_matches = [row for row in by_state if ratings.get((row["year"], row["name"], row["state"])) == row["category"]]
+    inferred_matched = len(state_matches) + len(match_records(truth, by_position))
+    rated_states_matched = {(row["year"], row["name"], row["state"]) for row in state_matches}
 
     # Which reference rows went unmatched, named well enough for someone to go
     # and look. A miss here is not automatically a detection failure: several
@@ -419,27 +516,30 @@ def build_validation(records: list[dict]) -> dict:
         "inferred": {
             "candidate_count": len(inferred),
             "hurricane_strength_candidate_count": len(inferred_hurricane),
-            "scoreable_candidate_count": len(inferred_scoreable),
-            "unscoreable_candidate_count": len(inferred_unscoreable),
-            "matched_count": len(inferred_matches),
-            "precision": ratio(len(inferred_matches), len(inferred_scoreable)),
-            "recall": ratio(len(inferred_matches), len(truth)),
-            "unscoreable_years": sorted({row["year"] for row in inferred_unscoreable}),
+            "scoreable_candidate_count": len(by_state) + len(by_position),
+            "unscoreable_candidate_count": inferred_unscoreable,
+            "matched_count": inferred_matched,
+            "precision": ratio(inferred_matched, len(by_state) + len(by_position)),
+            "recall": ratio(len(rated_states_matched), len(ratings)),
+            "unmatched_state_ratings": [
+                {"year": year, "name": name, "state": state, "category": category}
+                for (year, name, state), category in ratings.items()
+                if (year, name, state) not in rated_states_matched
+            ],
             "scope_note": (
-                "AOML's reference rows are hurricane-strength continental impacts; tropical-storm "
-                "inferred candidates are reported but not scored as hurricane matches. The table "
-                "skips 1971-1982, which is most of HURDAT2's own 1971-1990 marking gap and the "
-                "window the inferred pass exists to recover, so candidates in years the reference "
-                "does not cover are counted as unscoreable rather than as wrong answers."
+                "Inferred hurricane landfalls in 1976-1982 are scored against the category AOML gives "
+                "each state. Where the track alone reads higher the build holds the landfall to that category, which happens once (Frederic 1979). Recall is the share of those state ratings the atlas has a landfall for; "
+                "AOML also rates states a hurricane reached overland, where there is no landfall to find."
             ),
         },
     }
 
 
-def build_payload(raw: bytes, generated_at: str) -> dict:
+def build_payload(raw: bytes, state_raw: bytes, generated_at: str) -> dict:
     text = raw.decode(ENCODING)
     source = source_metadata(text, raw)
     records = parse_records(text)
+    state_reference = build_state_reference(state_raw, source["coverage_year_ranges"])
     return {
         "schema_version": 1,
         "generated_at_utc": generated_at,
@@ -457,14 +557,14 @@ def build_payload(raw: bytes, generated_at: str) -> dict:
             "storm_id_rule": "AL plus the two-digit storm number and four-digit calendar year, matching HURDAT2 identifiers.",
         },
         "records": records,
-        "validation": build_validation(records),
+        "state_reference": state_reference,
+        "validation": build_validation(records, state_reference),
     }
 
 
 def check_payload(payload: dict) -> None:
-    raw = load_source()
-    expected = build_payload(raw, payload.get("generated_at_utc", ""))
-    for key in ("schema_version", "source", "methodology", "records", "validation"):
+    expected = build_payload(*load_sources(), payload.get("generated_at_utc", ""))
+    for key in ("schema_version", "source", "methodology", "records", "state_reference", "validation"):
         if payload.get(key) != expected[key]:
             raise ValueError(f"{OUTPUT_PATH.relative_to(ROOT)} is stale in {key}; rebuild from the checked-in AOML source")
     if not payload.get("generated_at_utc"):
@@ -479,21 +579,20 @@ def format_metric(value, numerator: int, denominator: int) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fetch", action="store_true", help="download the AOML HTML source before building/checking")
+    parser.add_argument("--fetch", action="store_true", help="download both AOML pages before building/checking")
     parser.add_argument("--check", action="store_true", help="verify the checked-in source and normalized JSON without writing")
     parser.add_argument("--generated-at", help="explicit UTC generation timestamp, for example 2026-08-03T00:00:00Z")
     args = parser.parse_args()
 
     if args.check:
         if args.fetch:
-            fetch_source()
+            load_sources(fetch=True)
         payload = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
         check_payload(payload)
         print(f"AOML source/artifact ok ({len(payload['records'])} rows, {payload['source']['revision']})")
     else:
         generated_at = normalize_generated_at(args.generated_at)
-        raw = load_source(fetch=args.fetch)
-        payload = build_payload(raw, generated_at)
+        payload = build_payload(*load_sources(fetch=args.fetch), generated_at)
         OUTPUT_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
         validation = payload["validation"]
         detected = validation["detected"]
@@ -508,7 +607,7 @@ def main() -> int:
             + (f", weakest {worst['decade']}s at {format_metric(worst['recall'], worst['matched_count'], worst['ground_truth_count'])}" if worst else "")
             + f"; {len(validation['missed_reference_rows'])} reference rows unmatched; "
             f"inferred hurricane candidates={inferred['hurricane_strength_candidate_count']} "
-            f"({inferred['unscoreable_candidate_count']} in years AOML does not cover), "
+            f"({inferred['unscoreable_candidate_count']} AOML cannot score), "
             f"precision={format_metric(inferred['precision'], inferred['matched_count'], inferred['scoreable_candidate_count'])}",
         )
         print(f"wrote {OUTPUT_PATH.relative_to(ROOT)} ({len(payload['records'])} rows)")

@@ -414,7 +414,7 @@ if (metadata.schema_version !== DATA_SCHEMA_VERSION) {
 }
 if (!validIsoDate(metadata.generated_at_utc)) fail('metadata.generated_at_utc must be an ISO timestamp.');
 const bundledDataPaths = new Set([
-  'data/advisories.json', 'data/aoml-landfalls.json', 'data/aoml-us-landfalls.html',
+  'data/advisories.json', 'data/aoml-landfalls.json', 'data/aoml-us-landfalls.html', 'data/aoml-all-us-hurricanes.html',
   'data/billions.json', 'data/cone-radii.json', 'data/enso.json', 'data/forecast-skill.json',
   'data/glossary.json', 'data/hurdat2-atlantic.txt', 'data/hurdat2-nepac.txt',
   'data/hurdat2-sources.json', 'data/impacts.json', 'data/landfalls.json',
@@ -609,8 +609,8 @@ if (!validIsoDate(aoml.generated_at_utc)) fail('aoml-landfalls.generated_at_utc 
 if (!isObject(aoml.source)) {
   fail('aoml-landfalls.source must be an object.');
 } else {
-  if (aoml.source.url !== 'https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html') {
-    fail('aoml-landfalls.source.url must identify the current AOML detailed table.');
+  if (aoml.source.original_url !== 'https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html' || !aoml.source.url?.endsWith(aoml.source.original_url)) {
+    fail('aoml-landfalls.source.url must be a copy of the AOML detailed table.');
   }
   if (aoml.source.local_path !== 'data/aoml-us-landfalls.html') fail('aoml-landfalls.source.local_path must identify the checked-in HTML source.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(aoml.source.source_date || '')) fail('aoml-landfalls.source.source_date must be an absolute date.');
@@ -621,13 +621,15 @@ if (!isObject(aoml.source)) {
   if (!Array.isArray(aoml.source.coverage_year_ranges) || aoml.source.coverage_year_ranges.length !== 2) {
     fail('aoml-landfalls.source.coverage_year_ranges must contain two declared year ranges.');
   }
-  try {
-    const digest = await sha256File(aoml.source.local_path);
-    if (digest.bytes !== aoml.source.bytes || digest.sha256 !== aoml.source.sha256) {
-      fail('aoml-landfalls.source does not match the checked-in HTML source bytes.');
+  for (const source of [aoml.source, aoml.state_reference?.source]) {
+    try {
+      const digest = await sha256File(source.local_path);
+      if (digest.bytes !== source.bytes || digest.sha256 !== source.sha256) {
+        fail(`aoml-landfalls: ${source.local_path} does not match its recorded bytes.`);
+      }
+    } catch (error) {
+      fail(`aoml-landfalls source page could not be read: ${error.message}`);
     }
-  } catch (error) {
-    fail(`aoml-landfalls.source.local_path could not be read: ${error.message}`);
   }
 }
 
@@ -692,13 +694,21 @@ if (!isObject(aoml.validation)) {
   const inferredHurricane = inferred.filter(record => (
     record.category >= AOML_MIN_CATEGORY && !NON_CONTINENTAL_STATES.has(record.state)
   ));
-  // AOML skips 1971-1982, most of HURDAT2's own marking gap, so an inferred
-  // landfall there has no reference to be scored against and is not a miss.
+  // The detailed table skips 1976-1982, HURDAT2's own marking gap, so an
+  // inferred landfall there is scored against AOML's category for the state.
   const coveredYears = new Set(positioned.map(record => record.year));
-  const inferredScoreable = inferredHurricane.filter(record => coveredYears.has(record.year));
-  const inferredUnscoreable = inferredHurricane.filter(record => !coveredYears.has(record.year));
+  const [stateFirstYear, stateLastYear] = aoml.state_reference?.year_range || [];
+  const stateRatings = new Map((aoml.state_reference?.records || []).flatMap(record => (
+    record.states.map(rating => [`${record.year}|${record.name}|${rating.state}`, rating.category])
+  )));
+  const ratingKey = record => `${record.year}|${record.name}|${record.state}`;
+  const inferredByState = inferredHurricane.filter(record => record.year >= stateFirstYear && record.year <= stateLastYear);
+  const inferredByPosition = inferredHurricane.filter(record => coveredYears.has(record.year));
+  const inferredScoreable = [...inferredByState, ...inferredByPosition];
+  const inferredUnscoreable = inferredHurricane.filter(record => !inferredScoreable.includes(record));
   const matched = matchAomlRecords(truth, predictions);
-  const inferredMatched = matchAomlRecords(truth, inferredScoreable);
+  const stateMatches = inferredByState.filter(record => stateRatings.get(ratingKey(record)) === record.category);
+  const inferredMatched = stateMatches.length + matchAomlRecords(truth, inferredByPosition);
   const expectedScope = {
     start_year: startYear,
     end_year: endYear,
@@ -720,7 +730,7 @@ if (!isObject(aoml.validation)) {
     unscoreable_candidate_count: inferredUnscoreable.length,
     matched_count: inferredMatched,
     precision: ratio(inferredMatched, inferredScoreable.length),
-    recall: ratio(inferredMatched, truth.length),
+    recall: ratio(new Set(stateMatches.map(ratingKey)).size, stateRatings.size),
   };
   if (JSON.stringify(aoml.validation.scope) !== JSON.stringify(expectedScope)) fail('aoml validation scope does not match the build gate.');
   if (aoml.validation.ground_truth?.record_count !== truth.length || aoml.validation.ground_truth?.direct_landfall_count !== truth.length) {
@@ -751,7 +761,7 @@ if (!isObject(aoml.validation)) {
       }
     }
   }
-  aomlGateSummary = { truth, predictions, matched, inferred, inferredHurricane, inferredScoreable, inferredUnscoreable, inferredMatched, startYear, endYear };
+  aomlGateSummary = { truth, predictions, matched, inferredHurricane, inferredScoreable, inferredUnscoreable, inferredMatched, startYear, endYear };
 }
 
 for (const [stormId, event] of Object.entries(billions)) {
@@ -928,7 +938,7 @@ if (aomlGateSummary) {
     + `recall=${formatMetric(detectedRecall, aomlGateSummary.matched, truthCount)}; `
     + `${truthCount - aomlGateSummary.matched} reference rows unmatched; `
     + `inferred hurricane candidates=${aomlGateSummary.inferredHurricane.length} `
-    + `(${aomlGateSummary.inferredUnscoreable.length} in years AOML does not cover), `
+    + `(${aomlGateSummary.inferredUnscoreable.length} AOML cannot score), `
     + `precision=${formatMetric(inferredPrecision, aomlGateSummary.inferredMatched, aomlGateSummary.inferredScoreable.length)}`,
   );
 }

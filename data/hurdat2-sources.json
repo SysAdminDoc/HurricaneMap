@@ -5,21 +5,21 @@
       "id": "atlantic",
       "basin": "AL",
       "local_path": "data/hurdat2-atlantic.txt",
-      "source_file": "hurdat2-1851-2025-02272026.txt",
-      "source_url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-02272026.txt",
-      "source_date": "2026-02-27",
-      "bytes": 7082381,
-      "sha256": "1b9b0c7beed5b4505838658b1d30e159fc84330c60891a58cfcf43ae55c37202"
+      "source_file": "hurdat2-1851-2025-092326.txt",
+      "source_url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-092326.txt",
+      "source_date": "2026-09-23",
+      "bytes": 7071568,
+      "sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4"
     },
     {
       "id": "nepac",
       "basin": "EP",
       "local_path": "data/hurdat2-nepac.txt",
-      "source_file": "hurdat2-nepac-1949-2025-02272026.txt",
-      "source_url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2025-02272026.txt",
-      "source_date": "2026-02-27",
-      "bytes": 4083231,
-      "sha256": "db65f8bc538d5c05e15f738c96111861d6ce3572c007879de58e44d4d05a9cd6"
+      "source_file": "hurdat2-nepac-1949-2025-092926.txt",
+      "source_url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2025-092926.txt",
+      "source_date": "2026-09-29",
+      "bytes": 4087516,
+      "sha256": "caece626f7038db64a803a73f5985b563693f0130f3ff16b4b0a0a93c7aa0507"
     }
   ]
 }

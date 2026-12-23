@@ -13,9 +13,9 @@ assert.equal(coverage.source_commit, metadata.generator.source_commit);
 assert.deepEqual(coverage.catalog, {
   basins: ['AL', 'EP'],
   year_range: [1851, 2025],
-  storm_count: 587,
-  landfall_event_count: 750,
-  hurricane_landfall_count: 370,
+  storm_count: 590,
+  landfall_event_count: 755,
+  hurricane_landfall_count: 379,
 });
 assert.equal(coverage.datasets.length, 16);
 for (const dataset of coverage.datasets) {
@@ -25,10 +25,10 @@ for (const dataset of coverage.datasets) {
   assert(['final', 'inferred', 'operational', 'stale', 'closed', 'unavailable'].includes(dataset.value_status), `${dataset.id} value status`);
 }
 
-assert.equal(byId.get('hurdat2').availability.storms, 587);
-assert.equal(byId.get('hurdat2').availability.records, 750);
-assert.match(byId.get('hurdat2').availability.detail, /47 inferred/);
-assert.equal(byId.get('aoml-landfalls').availability.records, 386);
+assert.equal(byId.get('hurdat2').availability.storms, 590);
+assert.equal(byId.get('hurdat2').availability.records, 755);
+assert.match(byId.get('hurdat2').availability.detail, /37 inferred/);
+assert.equal(byId.get('aoml-landfalls').availability.records, 394);
 assert.equal(byId.get('storm-impacts').value_status, 'inferred');
 assert.equal(byId.get('storm-impacts').availability.records, 242);
 assert.equal(byId.get('ncei-billions').lifecycle_status, 'closed');

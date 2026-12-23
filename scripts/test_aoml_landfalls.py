@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from build_aoml_landfalls import OUTPUT_PATH, SOURCE_PATH, check_payload, parse_records
-from preprocess_hurdat2 import infer_landfall_candidates
+from preprocess_hurdat2 import hold_to_rating, infer_landfall_candidates
 
 
 payload = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
@@ -30,9 +30,9 @@ assert scope["start_year"] == 1851 and scope["end_year"] == 2024, scope
 assert scope["minimum_category"] == 1
 
 detected = validation["detected"]
-assert detected["record_count"] == 358, detected
-assert validation["ground_truth"]["record_count"] == 352, validation["ground_truth"]
-assert detected["matched_count"] == 337, detected
+assert detected["record_count"] == 366, detected
+assert validation["ground_truth"]["record_count"] == 359, validation["ground_truth"]
+assert detected["matched_count"] == 344, detected
 
 # Floors, not equalities: a HURDAT2 refresh moves the counts, and this has to
 # fail when the atlas gets worse rather than whenever it changes at all.
@@ -50,17 +50,43 @@ missed = validation["missed_reference_rows"]
 assert len(missed) == validation["ground_truth"]["record_count"] - detected["matched_count"] == 15, len(missed)
 assert all(row["storm_id"] and row["year"] and row["t"] for row in missed), missed[:3]
 
-# AOML skips 1971-1982, which is most of HURDAT2's own marking gap and the
-# window the inferred pass exists to recover, so candidates there are not
-# scored as wrong answers.
+# HURDAT2 marks no landfalls for 1976-1982 and the detailed table skips those
+# years, so the inferred ones are scored against AOML's category per state.
+reference = payload["state_reference"]
+assert reference["year_range"] == [1976, 1982] and reference["years_without_hurricane"] == [1978, 1981, 1982]
+ratings = {
+    row["name"]: {rating["state"]: rating["category"] for rating in row["states"]}
+    for row in reference["records"]
+}
+assert ratings == {
+    "BELLE": {"New York": 1},
+    "BABE": {"Louisiana": 1},
+    "BOB": {"Louisiana": 1},
+    "DAVID": {"Florida": 2, "Georgia": 2, "South Carolina": 2},
+    "FREDERIC": {"Alabama": 3, "Mississippi": 3},
+    "ALLEN": {"Texas": 3},
+}, ratings
 inferred = validation["inferred"]
-assert inferred["hurricane_strength_candidate_count"] == 7, inferred
-assert inferred["unscoreable_candidate_count"] == 7, inferred
-# Nothing is left for AOML to score. The three it could adjudicate were
-# the 1880 and 1886 Texas rows, which its own table marks "Mexico
-# landfall first", and it scored all three wrong.
-assert inferred["scoreable_candidate_count"] == 0, inferred
-assert all(1971 <= year <= 1982 for year in inferred["unscoreable_years"]), inferred["unscoreable_years"]
+assert inferred["hurricane_strength_candidate_count"] == inferred["matched_count"] == 8, inferred
+assert inferred["unscoreable_candidate_count"] == 0, inferred
+# The two states with no landfall to find: both hurricanes got there overland.
+assert [(row["name"], row["state"]) for row in inferred["unmatched_state_ratings"]] == [
+    ("DAVID", "South Carolina"), ("FREDERIC", "Mississippi"),
+], inferred["unmatched_state_ratings"]
+
+landfalls = json.loads((OUTPUT_PATH.parent / "landfalls.json").read_text(encoding="utf-8"))
+published = {}
+for row in landfalls:
+    if 1976 <= row["year"] <= 1982 and row["category"] >= 1:
+        published.setdefault(row["name"], {})[row["state"]] = row["category"]
+assert published == {
+    "BELLE": {"New York": 1},
+    "BABE": {"Louisiana": 1},
+    "BOB": {"Louisiana": 1},
+    "DAVID": {"Florida": 2, "Georgia": 2},
+    "FREDERIC": {"Alabama": 3},
+    "ALLEN": {"Texas": 3},
+}, published
 
 states = [{
     "name": "Test",
@@ -143,5 +169,29 @@ assert grazed[0]["lat"] == 19.5 and grazed[0]["lon"] == 16.0, grazed[0]
 assert grazed[0]["t"] == "2026-01-01T12:00:00Z", (
     f"the moment must be interpolated with the position, not copied: {grazed[0]['t']}"
 )
+
+# --- strength at the coast ----------------------------------------------------
+#
+# A storm that is weaker at the next fix lost that strength ashore. Spread evenly
+# along the segment, the loss made Belle 1976 a tropical storm at landfall.
+sea = {**fix(25, 15, 0), "wind": 80, "pres": 977}
+weaker = infer_landfall_candidates([sea, {**fix(15, 15, 1), "wind": 60, "pres": 983}], COASTAL_STATE, "AL", LAND)
+assert [(row["wind"], row["pres"], row["category"]) for row in weaker] == [(80, 977, 1)], weaker
+stronger = infer_landfall_candidates([sea, {**fix(15, 15, 1), "wind": 100, "pres": 957}], COASTAL_STATE, "AL", LAND)
+assert [(row["wind"], row["pres"]) for row in stronger] == [(90, 967)], stronger
+# A pressure HURDAT2 leaves blank is not zero. Averaging it in gave Betsy 1956
+# a landfall at 883 mb.
+blank = infer_landfall_candidates([{**sea, "pres": None}, {**fix(15, 15, 1), "pres": 979}], COASTAL_STATE, "AL", LAND)
+assert blank[0]["pres"] == 979, blank
+# The landfall is on the coast it crossed, not at the inland fix after it.
+assert (weaker[0]["lat"], weaker[0]["lon"], weaker[0]["t"]) == (20.0, 15.0, "2026-01-01T12:00:00Z"), weaker
+
+# An inferred landfall never outranks AOML's category for that state.
+offshore = {"wind": 115, "category": 4}
+hold_to_rating(offshore, 3)
+assert offshore == {"wind": 110, "category": 3}
+hold_to_rating(offshore, 4)
+hold_to_rating(offshore, None)
+assert offshore == {"wind": 110, "category": 3}
 
 print("AOML landfall contracts ok (parser, metrics, marker filtering, C guard, and the crossing rule)")

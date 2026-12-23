@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 
 import {
   extractHurdatLinks,
   buildSourceManifest,
   normalizeHurdatText,
   parseHurdatFilename,
+  refreshHurdat2Files,
   revisionDateFromKey,
   selectLatestHurdatFiles,
 } from './refresh-hurdat2.mjs';
@@ -108,4 +113,35 @@ assert.equal(sameYear.nepac.file, 'hurdat2-nepac-1949-2025-02272026.txt', 'same-
 assert.equal(normalizeHurdatText('a\r\nb\rc\n'), 'a\nb\nc\n', 'normalization should collapse CRLF/CR line endings');
 assert.throws(() => selectLatestHurdatFiles('<a href="hurdat2-1851-2025-02272026.txt">atl only</a>'), /both current HURDAT2 files/, 'missing basin should fail loudly');
 
-console.log('hurdat2 refresh utils ok');
+// The write itself. Selection and parsing were all this file covered, and
+// --apply failed on every run because it joined the repository path twice.
+const sandbox = await mkdtemp(path.join(tmpdir(), 'hurdat2-refresh-'));
+const files = {
+  'hurdat2-1851-2025-092326.txt': 'AL011851,            UNNAMED,      1,\n18510625, 0000,  , HU, 28.0N,  94.8W,  80, -999,\n',
+  'hurdat2-nepac-1949-2025-092926.txt': 'EP011949,            UNNAMED,      1,\n19490611, 0000,  , TS, 20.2N, 106.3W,  45, -999,\n',
+};
+const server = createServer((request, response) => {
+  const name = path.basename(request.url);
+  response.end(files[name] || Object.keys(files).map(file => `<a href="${file}">${file}</a>`).join('\n'));
+});
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+try {
+  await mkdir(path.join(sandbox, 'data'));
+  await writeFile(path.join(sandbox, 'data/hurdat2-atlantic.txt'), 'old atlantic\n');
+  await writeFile(path.join(sandbox, 'data/hurdat2-nepac.txt'), files['hurdat2-nepac-1949-2025-092926.txt']);
+  const applied = await refreshHurdat2Files({
+    root: sandbox,
+    sourceUrl: `http://127.0.0.1:${server.address().port}/`,
+    apply: true,
+    minBytes: 10,
+  });
+  assert.deepEqual(applied.results.map(result => result.changed), [true, false], 'only the Atlantic file differs');
+  assert.equal(await readFile(path.join(sandbox, 'data/hurdat2-atlantic.txt'), 'utf8'), files['hurdat2-1851-2025-092326.txt']);
+  const lock = JSON.parse(await readFile(path.join(sandbox, 'data/hurdat2-sources.json'), 'utf8'));
+  assert.deepEqual(lock.sources.map(source => source.source_date), ['2026-09-23', '2026-09-29']);
+} finally {
+  server.close();
+  await rm(sandbox, { recursive: true, force: true });
+}
+
+console.log('hurdat2 refresh ok');

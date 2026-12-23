@@ -74,7 +74,7 @@ assert(Math.abs(north[0] - 20.9993) < 0.01 && Math.abs(north[1] + 80) < 1e-9, 'n
 const storms = JSON.parse(await readFile(new URL('../data/storms.json', import.meta.url), 'utf8'));
 const catalogueChecks = [
   ['Miami, FL', 53],
-  ['Cape Hatteras, NC', 82],
+  ['Cape Hatteras, NC', 81],
   ['New York, NY', 34],
 ];
 for (const [cityName, expectedCount] of catalogueChecks) {

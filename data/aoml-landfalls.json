@@ -1,18 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-08-03T00:00:00Z",
+  "generated_at_utc": "2026-12-23T00:00:00Z",
   "source": {
-    "url": "https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html",
+    "url": "https://web.archive.org/web/20261006170214/https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html",
+    "original_url": "https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html",
     "local_path": "data/aoml-us-landfalls.html",
-    "source_date": "2026-03-01",
-    "revision": "March 2026 to include the 2025 hurricane season)",
-    "sha256": "5fe60b828f3d9feac7d0650e2c011948cdf4edee05f0d894a529d21e6c89c441",
-    "bytes": 143102,
+    "source_date": "2026-09-01",
+    "revision": "September 2026 to include the 1971-1975 reanalysis revisions",
+    "sha256": "acc362f539e3119c90586f54a5bb26ea4f225406969a81526c1c7758f4deb259",
+    "bytes": 145353,
     "encoding": "ISO-8859-1",
     "coverage_year_ranges": [
       [
         1851,
-        1970
+        1975
       ],
       [
         1983,
@@ -6950,6 +6951,193 @@
       "direct_landfall": true
     },
     {
+      "id": "AL111971-197109110000-27.9--97.0",
+      "storm_id": "AL111971",
+      "storm_number": 11,
+      "name": "Fern",
+      "year": 1971,
+      "t": "1971-09-11T00:00:00Z",
+      "lat": 27.9,
+      "lon": -97.0,
+      "max_wind_kt": 75,
+      "category": 1,
+      "rmw_nm": 15,
+      "central_pressure_mb": 979,
+      "central_pressure_estimated": false,
+      "oci_mb": 1006,
+      "size_nm": 210,
+      "states_raw": "BTX1",
+      "states_affected": [
+        "BTX1"
+      ],
+      "markers": [],
+      "direct_landfall": true
+    },
+    {
+      "id": "AL111971-197109110600-27.7--97.3",
+      "storm_id": "AL111971",
+      "storm_number": 11,
+      "name": "Fern",
+      "year": 1971,
+      "t": "1971-09-11T06:00:00Z",
+      "lat": 27.7,
+      "lon": -97.3,
+      "max_wind_kt": 75,
+      "category": 1,
+      "rmw_nm": 15,
+      "central_pressure_mb": 979,
+      "central_pressure_estimated": false,
+      "oci_mb": 1007,
+      "size_nm": 210,
+      "states_raw": "BTX1",
+      "states_affected": [
+        "BTX1"
+      ],
+      "markers": [],
+      "direct_landfall": true
+    },
+    {
+      "id": "AL131971-197109161300-29.6--92.8",
+      "storm_id": "AL131971",
+      "storm_number": 13,
+      "name": "Edith",
+      "year": 1971,
+      "t": "1971-09-16T13:00:00Z",
+      "lat": 29.6,
+      "lon": -92.8,
+      "max_wind_kt": 80,
+      "category": 1,
+      "rmw_nm": 15,
+      "central_pressure_mb": 978,
+      "central_pressure_estimated": false,
+      "oci_mb": 1009,
+      "size_nm": 450,
+      "states_raw": "LA1",
+      "states_affected": [
+        "LA1"
+      ],
+      "markers": [],
+      "direct_landfall": true
+    },
+    {
+      "id": "AL141971-197109300900-33.8--75.8",
+      "storm_id": "AL141971",
+      "storm_number": 14,
+      "name": "Ginger",
+      "year": 1971,
+      "t": "1971-09-30T09:00:00Z",
+      "lat": 33.8,
+      "lon": -75.8,
+      "max_wind_kt": 65,
+      "category": 1,
+      "rmw_nm": 35,
+      "central_pressure_mb": 985,
+      "central_pressure_estimated": false,
+      "oci_mb": 1014,
+      "size_nm": 270,
+      "states_raw": "NC1",
+      "states_affected": [
+        "NC1"
+      ],
+      "markers": [
+        "*"
+      ],
+      "direct_landfall": false
+    },
+    {
+      "id": "AL021972-197206192100-30.1--85.6",
+      "storm_id": "AL021972",
+      "storm_number": 2,
+      "name": "Agnes",
+      "year": 1972,
+      "t": "1972-06-19T21:00:00Z",
+      "lat": 30.1,
+      "lon": -85.6,
+      "max_wind_kt": 65,
+      "category": 1,
+      "rmw_nm": 20,
+      "central_pressure_mb": 984,
+      "central_pressure_estimated": false,
+      "oci_mb": 1009,
+      "size_nm": 300,
+      "states_raw": "DFL1",
+      "states_affected": [
+        "DFL1"
+      ],
+      "markers": [],
+      "direct_landfall": true
+    },
+    {
+      "id": "AL101974-197409080830-29.6--91.8",
+      "storm_id": "AL101974",
+      "storm_number": 10,
+      "name": "Carmen",
+      "year": 1974,
+      "t": "1974-09-08T08:30:00Z",
+      "lat": 29.6,
+      "lon": -91.8,
+      "max_wind_kt": 100,
+      "category": 3,
+      "rmw_nm": 10,
+      "central_pressure_mb": 952,
+      "central_pressure_estimated": false,
+      "oci_mb": 1009,
+      "size_nm": 300,
+      "states_raw": "LA3",
+      "states_affected": [
+        "LA3"
+      ],
+      "markers": [],
+      "direct_landfall": true
+    },
+    {
+      "id": "AL101974-197409081100-29.8--92.0",
+      "storm_id": "AL101974",
+      "storm_number": 10,
+      "name": "Carmen",
+      "year": 1974,
+      "t": "1974-09-08T11:00:00Z",
+      "lat": 29.8,
+      "lon": -92.0,
+      "max_wind_kt": 105,
+      "category": 3,
+      "rmw_nm": 10,
+      "central_pressure_mb": 948,
+      "central_pressure_estimated": false,
+      "oci_mb": 1009,
+      "size_nm": 300,
+      "states_raw": "LA3",
+      "states_affected": [
+        "LA3"
+      ],
+      "markers": [],
+      "direct_landfall": true
+    },
+    {
+      "id": "AL131975-197509231215-30.4--86.3",
+      "storm_id": "AL131975",
+      "storm_number": 13,
+      "name": "Eloise",
+      "year": 1975,
+      "t": "1975-09-23T12:15:00Z",
+      "lat": 30.4,
+      "lon": -86.3,
+      "max_wind_kt": 110,
+      "category": 3,
+      "rmw_nm": 20,
+      "central_pressure_mb": 950,
+      "central_pressure_estimated": false,
+      "oci_mb": 1009,
+      "size_nm": 330,
+      "states_raw": "LAFL3,I-AL3",
+      "states_affected": [
+        "LAFL3",
+        "I-AL3"
+      ],
+      "markers": [],
+      "direct_landfall": true
+    },
+    {
       "id": "AL031983-198308180700-29.1--95.1",
       "storm_id": "AL031983",
       "storm_number": 3,
@@ -9313,6 +9501,122 @@
       "direct_landfall": true
     }
   ],
+  "state_reference": {
+    "source": {
+      "url": "https://web.archive.org/web/20261014113457/https://www.aoml.noaa.gov/hrd/hurdat/All_U.S._Hurricanes.html",
+      "original_url": "https://www.aoml.noaa.gov/hrd/hurdat/All_U.S._Hurricanes.html",
+      "local_path": "data/aoml-all-us-hurricanes.html",
+      "source_date": "2026-09-01",
+      "revision": "September 2026 to include the ranalized 1971-1975 seasons",
+      "sha256": "de3be079772717403d3b34a64f8f7dcd2299daa44f5bceda6fea2f56982d67c3",
+      "bytes": 73600,
+      "encoding": "ISO-8859-1"
+    },
+    "year_range": [
+      1976,
+      1982
+    ],
+    "years_without_hurricane": [
+      1978,
+      1981,
+      1982
+    ],
+    "records": [
+      {
+        "year": 1976,
+        "name": "BELLE",
+        "category": 1,
+        "central_pressure_mb": 980,
+        "states": [
+          {
+            "state": "New York",
+            "category": 1,
+            "inland": false
+          }
+        ]
+      },
+      {
+        "year": 1977,
+        "name": "BABE",
+        "category": 1,
+        "central_pressure_mb": 995,
+        "states": [
+          {
+            "state": "Louisiana",
+            "category": 1,
+            "inland": false
+          }
+        ]
+      },
+      {
+        "year": 1979,
+        "name": "BOB",
+        "category": 1,
+        "central_pressure_mb": 986,
+        "states": [
+          {
+            "state": "Louisiana",
+            "category": 1,
+            "inland": false
+          }
+        ]
+      },
+      {
+        "year": 1979,
+        "name": "DAVID",
+        "category": 2,
+        "central_pressure_mb": 970,
+        "states": [
+          {
+            "state": "Florida",
+            "category": 2,
+            "inland": false
+          },
+          {
+            "state": "Georgia",
+            "category": 2,
+            "inland": false
+          },
+          {
+            "state": "South Carolina",
+            "category": 2,
+            "inland": false
+          }
+        ]
+      },
+      {
+        "year": 1979,
+        "name": "FREDERIC",
+        "category": 3,
+        "central_pressure_mb": 946,
+        "states": [
+          {
+            "state": "Alabama",
+            "category": 3,
+            "inland": false
+          },
+          {
+            "state": "Mississippi",
+            "category": 3,
+            "inland": false
+          }
+        ]
+      },
+      {
+        "year": 1980,
+        "name": "ALLEN",
+        "category": 3,
+        "central_pressure_mb": 945,
+        "states": [
+          {
+            "state": "Texas",
+            "category": 3,
+            "inland": false
+          }
+        ]
+      }
+    ]
+  },
   "validation": {
     "scope": {
       "start_year": 1851,
@@ -9327,14 +9631,14 @@
       }
     },
     "ground_truth": {
-      "record_count": 352,
-      "direct_landfall_count": 352
+      "record_count": 359,
+      "direct_landfall_count": 359
     },
     "detected": {
-      "record_count": 358,
-      "matched_count": 337,
-      "precision": 0.941341,
-      "recall": 0.957386
+      "record_count": 366,
+      "matched_count": 344,
+      "precision": 0.939891,
+      "recall": 0.958217
     },
     "per_decade": [
       {
@@ -9435,10 +9739,10 @@
       },
       {
         "decade": 1970,
-        "ground_truth_count": 1,
-        "detected_count": 7,
-        "matched_count": 1,
-        "precision": 0.142857,
+        "ground_truth_count": 8,
+        "detected_count": 15,
+        "matched_count": 8,
+        "precision": 0.533333,
         "recall": 1.0
       },
       {
@@ -9640,20 +9944,28 @@
       }
     ],
     "inferred": {
-      "candidate_count": 47,
-      "hurricane_strength_candidate_count": 7,
-      "scoreable_candidate_count": 0,
-      "unscoreable_candidate_count": 7,
-      "matched_count": 0,
-      "precision": null,
-      "recall": 0.0,
-      "unscoreable_years": [
-        1974,
-        1977,
-        1979,
-        1980
+      "candidate_count": 37,
+      "hurricane_strength_candidate_count": 8,
+      "scoreable_candidate_count": 8,
+      "unscoreable_candidate_count": 0,
+      "matched_count": 8,
+      "precision": 1.0,
+      "recall": 0.777778,
+      "unmatched_state_ratings": [
+        {
+          "year": 1979,
+          "name": "DAVID",
+          "state": "South Carolina",
+          "category": 2
+        },
+        {
+          "year": 1979,
+          "name": "FREDERIC",
+          "state": "Mississippi",
+          "category": 3
+        }
       ],
-      "scope_note": "AOML's reference rows are hurricane-strength continental impacts; tropical-storm inferred candidates are reported but not scored as hurricane matches. The table skips 1971-1982, which is most of HURDAT2's own 1971-1990 marking gap and the window the inferred pass exists to recover, so candidates in years the reference does not cover are counted as unscoreable rather than as wrong answers."
+      "scope_note": "Inferred hurricane landfalls in 1976-1982 are scored against the category AOML gives each state. Where the track alone reads higher the build holds the landfall to that category, which happens once (Frederic 1979). Recall is the share of those state ratings the atlas has a landfall for; AOML also rates states a hurricane reached overland, where there is no landfall to find."
     }
   }
 }

@@ -18,7 +18,7 @@
 
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -189,8 +189,10 @@ export async function buildSocialImages({ write = true } = {}) {
     launchOptions.executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   }
   const browser = await chromium.launch(launchOptions);
-  await rm(OUT_DIR, { recursive: true, force: true });
   await mkdir(OUT_DIR, { recursive: true });
+  // A card whose drawing hasn't changed keeps its PNG. Redrawing all of them
+  // rewrote every file whenever Chromium moved a glyph.
+  const previous = await readFile(path.join(OUT_DIR, 'manifest.json'), 'utf8').then(text => JSON.parse(text).cards, () => ({}));
   const manifest = {};
   let written = 0;
   let bytes = 0;
@@ -200,13 +202,22 @@ export async function buildSocialImages({ write = true } = {}) {
       deviceScaleFactor: 1,
     });
     for (const card of cards) {
+      const name = `${stormSlug(card.storm)}.png`;
+      const kept = previous[name];
+      if (kept?.svg_sha256 === sha256(card.svg)) {
+        const png = await readFile(path.join(root, card.file)).catch(() => null);
+        if (png && sha256(png) === kept.png_sha256) {
+          manifest[name] = kept;
+          continue;
+        }
+      }
       await page.setContent(cardDocument(card.svg, fontDataUri), { waitUntil: 'load' });
       // The face is font-display:block, so text is invisible until it loads.
       // Screenshotting before that produced cards with a track and no name.
       await page.evaluate(() => document.fonts.ready);
       const png = await page.screenshot({ type: 'png' });
       await writeFile(path.join(root, card.file), png);
-      manifest[`${stormSlug(card.storm)}.png`] = {
+      manifest[name] = {
         storm_id: card.storm.id,
         svg_sha256: sha256(card.svg),
         png_sha256: sha256(png),
@@ -216,6 +227,9 @@ export async function buildSocialImages({ write = true } = {}) {
     }
   } finally {
     await browser.close();
+  }
+  for (const file of await readdir(OUT_DIR)) {
+    if (file.endsWith('.png') && !manifest[file]) await rm(path.join(OUT_DIR, file));
   }
   // The rasteriser is not reproducible, so nothing can rebuild these and
   // compare. This is what ties each committed card to the storm it was drawn

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "profile": "full",
-  "source_commit": "9e659812f03f3c91d238147d7438bfe1dfe08d01",
+  "source_commit": "275dbf2d8d4b6e9ad22ddf9bccaf51a383620069",
   "capabilities": {
     "historical_offline": true,
     "bundled_radar": true,
@@ -9,11 +9,11 @@
     "source_bundle": true
   },
   "payload": {
-    "file_count": 3616,
-    "bytes": 551646326,
-    "mandatory_bytes": 4876196,
+    "file_count": 3617,
+    "bytes": 551746230,
+    "mandatory_bytes": 4896349,
     "mandatory_file_count": 171,
-    "source_bundle_bytes": 12471611,
+    "source_bundle_bytes": 12465591,
     "source_bundle_file_count": 3,
     "source_bundle_max_bytes": 13631488,
     "radar_file_count": 1697,

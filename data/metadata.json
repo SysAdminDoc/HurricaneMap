@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-08-08T00:00:00Z",
+  "generated_at_utc": "2026-12-23T00:00:00Z",
   "generator": {
     "name": "scripts/preprocess_hurdat2.py",
     "app_version": "1.11.1",
-    "source_commit": "9e659812f03f3c91d238147d7438bfe1dfe08d01",
+    "source_commit": "275dbf2d8d4b6e9ad22ddf9bccaf51a383620069",
     "source_manifest": "data/hurdat2-sources.json",
     "runtime": "Python 3.12.10"
   },
@@ -14,13 +14,13 @@
       "basin": "AL",
       "filename": "hurdat2-atlantic.txt",
       "path": "data/hurdat2-atlantic.txt",
-      "size_bytes": 7082381,
-      "modified_utc": "2026-02-27T00:00:00Z",
-      "source_date": "2026-02-27",
-      "source_file": "hurdat2-1851-2025-02272026.txt",
-      "source_url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-02272026.txt",
-      "sha256": "1b9b0c7beed5b4505838658b1d30e159fc84330c60891a58cfcf43ae55c37202",
-      "storm_count": 2004,
+      "size_bytes": 7071568,
+      "modified_utc": "2026-09-23T00:00:00Z",
+      "source_date": "2026-09-23",
+      "source_file": "hurdat2-1851-2025-092326.txt",
+      "source_url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-092326.txt",
+      "sha256": "75202780ce56c8458f16fbef5fb8a026b99b00878dbb95c458211b3e6ef125b4",
+      "storm_count": 1988,
       "storm_year_range": [
         1851,
         2025
@@ -31,12 +31,12 @@
       "basin": "EP",
       "filename": "hurdat2-nepac.txt",
       "path": "data/hurdat2-nepac.txt",
-      "size_bytes": 4083231,
-      "modified_utc": "2026-02-27T00:00:00Z",
-      "source_date": "2026-02-27",
-      "source_file": "hurdat2-nepac-1949-2025-02272026.txt",
-      "source_url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2025-02272026.txt",
-      "sha256": "db65f8bc538d5c05e15f738c96111861d6ce3572c007879de58e44d4d05a9cd6",
+      "size_bytes": 4087516,
+      "modified_utc": "2026-09-29T00:00:00Z",
+      "source_date": "2026-09-29",
+      "source_file": "hurdat2-nepac-1949-2025-092926.txt",
+      "source_url": "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2025-092926.txt",
+      "sha256": "caece626f7038db64a803a73f5985b563693f0130f3ff16b4b0a0a93c7aa0507",
       "storm_count": 1262,
       "storm_year_range": [
         1949,
@@ -66,7 +66,8 @@
       "label": "AOML detailed U.S. hurricane landfall table",
       "paths": [
         "data/aoml-landfalls.json",
-        "data/aoml-us-landfalls.html"
+        "data/aoml-us-landfalls.html",
+        "data/aoml-all-us-hurricanes.html"
       ],
       "status": "active",
       "end_date": "2025-12-31",
@@ -229,9 +230,9 @@
       1851,
       2025
     ],
-    "storm_count": 587,
-    "landfall_event_count": 750,
-    "hurricane_landfall_count": 370,
+    "storm_count": 590,
+    "landfall_event_count": 755,
+    "hurricane_landfall_count": 379,
     "impact_row_count": 242,
     "basins": [
       "AL",
@@ -241,27 +242,27 @@
   "outputs": {
     "landfalls": {
       "path": "data/landfalls.json",
-      "size_bytes": 141010,
-      "modified_utc": "2026-08-08T00:00:00Z",
-      "sha256": "076eab70fa60825a373e4600380370dc0080c31b1f595d146726a141eaddc8cf"
+      "size_bytes": 141969,
+      "modified_utc": "2026-12-23T00:00:00Z",
+      "sha256": "0d948280b6eb6e106e14eb33ff815ecb73ac567ebca78e7398d0110139d4e0ac"
     },
     "storms": {
       "path": "data/storms.json",
-      "size_bytes": 2269717,
-      "modified_utc": "2026-08-08T00:00:00Z",
-      "sha256": "8a58c8ab04dacd33391c24d5337a813bc68cba8bee876f63e51e904d997d9860"
+      "size_bytes": 2279568,
+      "modified_utc": "2026-12-23T00:00:00Z",
+      "sha256": "c136b794f73ab776f8a3c23d5638ba213ec095275c6c1f605dad8c9c54f893ec"
     },
     "storms_gzip": {
       "path": "data/storms.json.gz",
-      "size_bytes": 231738,
-      "modified_utc": "2026-08-08T00:00:00Z",
-      "sha256": "8e0219136bdaee242aaa35730bee0b76a8e0e2844f843cb539303ef152b8ebc2"
+      "size_bytes": 233289,
+      "modified_utc": "2026-12-23T00:00:00Z",
+      "sha256": "8d924b76fda4a58e98ca18c07b29e265fd96b854881a1e2e860ec0f6b47f1aa8"
     },
     "stats": {
       "path": "data/stats.json",
-      "size_bytes": 8364,
-      "modified_utc": "2026-08-08T00:00:00Z",
-      "sha256": "5a429ce57a1b4dc5e57428dfe6dd2559fe7100ec355cd8c830dcac4f326b4aea"
+      "size_bytes": 8363,
+      "modified_utc": "2026-12-23T00:00:00Z",
+      "sha256": "227145ce664416f5961e0d6f1b541378f56e1acae6fb4fde23856e9faef42b88"
     }
   },
   "methodology": {

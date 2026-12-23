@@ -18,9 +18,9 @@ const accessDate = '2026-08-03';
 const citation = buildCitation({ accessDate });
 assert.equal(citation.schema_version, 1);
 assert.match(citation.apa, /version 1\.11\.1/);
-assert.match(citation.apa, /HURDAT2 revision 2026-02-27/);
-assert.match(citation.apa, /Atlantic SHA-256: 1b9b0c7beed5/);
-assert.match(citation.apa, /Eastern Pacific SHA-256: db65f8bc538/);
+assert.match(citation.apa, /HURDAT2 revision 2026-09-23, 2026-09-29/);
+assert.match(citation.apa, /Atlantic SHA-256: 75202780ce56/);
+assert.match(citation.apa, /Eastern Pacific SHA-256: caece626f70/);
 assert.match(citation.apa, /Retrieved 2026-08-03/);
 assert.match(citation.bibtex, /@software\{hurricanemap_2026/);
 assert.match(citation.bibtex, /accessed 2026-08-03/);
@@ -65,7 +65,7 @@ assert.match(report.markdown, /## Copy-Paste Release Citation/);
 assert.match(report.markdown, /@software\{hurricanemap_2026/);
 
 const qgis = buildQGISGeoJSON({ landfalls, storms, filters: fixtureFilters, exportedAt: `${accessDate}T12:34:56.000Z` });
-assert.match(qgis.metadata.citation.apa, /HURDAT2 revision 2026-02-27/);
+assert.match(qgis.metadata.citation.apa, /HURDAT2 revision 2026-09-23, 2026-09-29/);
 
 const svg = buildTrackSVG(storms[0], { exportedAt: `${accessDate}T12:34:56.000Z` });
 assert.match(svg, /hurricanemap-citation/);

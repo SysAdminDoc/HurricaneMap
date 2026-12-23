@@ -1370,10 +1370,10 @@
         - cell "Virginia"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Iniki Categoría 3 Hawaii \d+ kt \d+ mb/:
+      - row /\d+ Iniki Categoría 4 Hawaii \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Iniki"
-        - cell "Categoría 3"
+        - cell "Categoría 4"
         - cell "Hawaii"
         - cell /\d+ kt/
         - cell /\d+ mb/
@@ -1643,10 +1643,10 @@
         - cell "Puerto Rico"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Allen Categoría 2 Texas \d+ kt \d+ mb/:
+      - row /\d+ Allen Categoría 3 Texas \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Allen"
-        - cell "Categoría 2"
+        - cell "Categoría 3"
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
@@ -1657,11 +1657,11 @@
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Bob Tormenta tropical Mississippi \d+ kt \d+ mb/:
+      - row /\d+ Bob Categoría 1 Louisiana \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Bob"
-        - cell "Tormenta tropical"
-        - cell "Mississippi"
+        - cell "Categoría 1"
+        - cell "Louisiana"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Claudette Tormenta tropical Texas \d+ kt \d+ mb/:
@@ -1685,10 +1685,10 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ David Categoría 1 Georgia \d+ kt \d+ mb/:
+      - row /\d+ David Categoría 2 Georgia \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "David"
-        - cell "Categoría 1"
+        - cell "Categoría 2"
         - cell "Georgia"
         - cell /\d+ kt/
         - cell /\d+ mb/
@@ -1699,11 +1699,11 @@
         - cell "Puerto Rico"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Frederic Categoría 2 Mississippi \d+ kt \d+ mb/:
+      - row /\d+ Frederic Categoría 3 Alabama \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Frederic"
-        - cell "Categoría 2"
-        - cell "Mississippi"
+        - cell "Categoría 3"
+        - cell "Alabama"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Amelia Tormenta tropical Texas \d+ kt \d+ mb/:
@@ -1713,32 +1713,32 @@
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Babe Categoría 1 Louisiana \d+ kt —/:
+      - row /\d+ Babe Categoría 1 Louisiana \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Babe"
         - cell "Categoría 1"
         - cell "Louisiana"
         - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Sin nombre Tormenta tropical Georgia \d+ kt \d+ mb/:
+        - cell /\d+ mb/
+      - row /\d+ Sin nombre Tormenta tropical Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Sin nombre"
         - cell "Tormenta tropical"
-        - cell "Georgia"
+        - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Belle Tormenta tropical New York \d+ kt \d+ mb/:
+      - row /\d+ Belle Categoría 1 New York \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Belle"
-        - cell "Tormenta tropical"
+        - cell "Categoría 1"
         - cell "New York"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Belle Tormenta tropical Massachusetts \d+ kt \d+ mb/:
+      - row /\d+ Belle Tormenta tropical Connecticut \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Belle"
         - cell "Tormenta tropical"
-        - cell "Massachusetts"
+        - cell "Connecticut"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Dottie Tormenta tropical Florida \d+ kt \d+ mb/:
@@ -1755,20 +1755,69 @@
         - cell "South Carolina"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Sin nombre Tormenta tropical South Carolina \d+ kt \d+ mb/:
+      - row /\d+ Sin nombre Tormenta tropical Georgia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Sin nombre"
+        - cell "Tormenta tropical"
+        - cell "Georgia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Eloise Categoría 3 Florida \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Eloise"
+        - cell "Categoría 3"
+        - cell "Florida"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Carmen Categoría 3 Louisiana \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Carmen"
+        - cell "Categoría 3"
+        - cell "Louisiana"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Carmen Categoría 3 Louisiana \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Carmen"
+        - cell "Categoría 3"
+        - cell "Louisiana"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Delia Tormenta tropical Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Delia"
+        - cell "Tormenta tropical"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Delia Tormenta tropical Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Delia"
+        - cell "Tormenta tropical"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Alpha Tormenta tropical Georgia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Alpha"
+        - cell "Tormenta tropical"
+        - cell "Georgia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Agnes Categoría 1 Florida \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Agnes"
+        - cell "Categoría 1"
+        - cell "Florida"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Sin nombre Tormenta tropical South Carolina \d+ kt —/:
         - cell /\d+/
         - cell "Sin nombre"
         - cell "Tormenta tropical"
         - cell "South Carolina"
         - cell /\d+ kt/
-        - cell /\d+ mb/
-      - row /\d+ Eloise Tormenta tropical Alabama \d+ kt \d+ mb/:
-        - cell /\d+/
-        - cell "Eloise"
-        - cell "Tormenta tropical"
-        - cell "Alabama"
-        - cell /\d+ kt/
-        - cell /\d+ mb/
+        - cell "—"
       - row /\d+ Sin nombre Tormenta tropical Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Sin nombre"
@@ -1776,41 +1825,6 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Carmen Categoría 1 Louisiana \d+ kt —/:
-        - cell /\d+/
-        - cell "Carmen"
-        - cell "Categoría 1"
-        - cell "Louisiana"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Delia Tormenta tropical Texas \d+ kt —/:
-        - cell /\d+/
-        - cell "Delia"
-        - cell "Tormenta tropical"
-        - cell "Texas"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Delia Tormenta tropical Texas \d+ kt —/:
-        - cell /\d+/
-        - cell "Delia"
-        - cell "Tormenta tropical"
-        - cell "Texas"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Agnes Tormenta tropical Florida \d+ kt —/:
-        - cell /\d+/
-        - cell "Agnes"
-        - cell "Tormenta tropical"
-        - cell "Florida"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Agnes Tormenta tropical New York \d+ kt —/:
-        - cell /\d+/
-        - cell "Agnes"
-        - cell "Tormenta tropical"
-        - cell "New York"
-        - cell /\d+ kt/
-        - cell "—"
       - row /\d+ Doria Tormenta tropical North Carolina \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Doria"
@@ -1818,20 +1832,34 @@
         - cell "North Carolina"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Fern Tormenta tropical Texas \d+ kt \d+ mb/:
+      - row /\d+ Doria Tormenta tropical Virginia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Doria"
+        - cell "Tormenta tropical"
+        - cell "Virginia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Fern Categoría 1 Texas \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Fern"
-        - cell "Tormenta tropical"
+        - cell "Categoría 1"
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Edith Tormenta tropical Louisiana \d+ kt —/:
+      - row /\d+ Fern Categoría 1 Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Fern"
+        - cell "Categoría 1"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Edith Categoría 1 Louisiana \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Edith"
-        - cell "Tormenta tropical"
+        - cell "Categoría 1"
         - cell "Louisiana"
         - cell /\d+ kt/
-        - cell "—"
+        - cell /\d+ mb/
       - row /\d+ Ginger Tormenta tropical North Carolina \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Ginger"
@@ -1839,6 +1867,13 @@
         - cell "North Carolina"
         - cell /\d+ kt/
         - cell /\d+ mb/
+      - row /\d+ Heidi Tormenta tropical Maine \d+ kt —/:
+        - cell /\d+/
+        - cell "Heidi"
+        - cell "Tormenta tropical"
+        - cell "Maine"
+        - cell /\d+ kt/
+        - cell "—"
       - row /\d+ Becky Tormenta tropical Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Becky"
@@ -3169,13 +3204,13 @@
         - cell "Louisiana"
         - cell /\d+ kt/
         - cell "—"
-      - row /\d+ Sin nombre Categoría 3 Puerto Rico \d+ kt —/:
+      - row /\d+ Sin nombre Categoría 4 Puerto Rico \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Sin nombre"
-        - cell "Categoría 3"
+        - cell "Categoría 4"
         - cell "Puerto Rico"
         - cell /\d+ kt/
-        - cell "—"
+        - cell /\d+ mb/
       - row /\d+ Sin nombre Tormenta tropical Texas \d+ kt —/:
         - cell /\d+/
         - cell "Sin nombre"
@@ -4996,13 +5031,13 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell "—"
-      - row /\d+ Sin nombre Categoría 1 Puerto Rico \d+ kt —/:
+      - row /\d+ Sin nombre Categoría 3 Puerto Rico \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Sin nombre"
-        - cell "Categoría 1"
+        - cell "Categoría 3"
         - cell "Puerto Rico"
         - cell /\d+ kt/
-        - cell "—"
+        - cell /\d+ mb/
       - row /\d+ Sin nombre Categoría 2 Texas \d+ kt —/:
         - cell /\d+/
         - cell "Sin nombre"
@@ -5220,10 +5255,10 @@
         - cell "Mississippi"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Sin nombre Tormenta tropical Puerto Rico \d+ kt —/:
+      - row /\d+ Sin nombre Categoría 1 Puerto Rico \d+ kt —/:
         - cell /\d+/
         - cell "Sin nombre"
-        - cell "Tormenta tropical"
+        - cell "Categoría 1"
         - cell "Puerto Rico"
         - cell /\d+ kt/
         - cell "—"

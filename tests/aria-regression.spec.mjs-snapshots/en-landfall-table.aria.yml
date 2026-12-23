@@ -1370,10 +1370,10 @@
         - cell "Virginia"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Iniki Category 3 Hawaii \d+ kt \d+ mb/:
+      - row /\d+ Iniki Category 4 Hawaii \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Iniki"
-        - cell "Category 3"
+        - cell "Category 4"
         - cell "Hawaii"
         - cell /\d+ kt/
         - cell /\d+ mb/
@@ -1643,10 +1643,10 @@
         - cell "Puerto Rico"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Allen Category 2 Texas \d+ kt \d+ mb/:
+      - row /\d+ Allen Category 3 Texas \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Allen"
-        - cell "Category 2"
+        - cell "Category 3"
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
@@ -1657,11 +1657,11 @@
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Bob Tropical storm Mississippi \d+ kt \d+ mb/:
+      - row /\d+ Bob Category 1 Louisiana \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Bob"
-        - cell "Tropical storm"
-        - cell "Mississippi"
+        - cell "Category 1"
+        - cell "Louisiana"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Claudette Tropical storm Texas \d+ kt \d+ mb/:
@@ -1685,10 +1685,10 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ David Category 1 Georgia \d+ kt \d+ mb/:
+      - row /\d+ David Category 2 Georgia \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "David"
-        - cell "Category 1"
+        - cell "Category 2"
         - cell "Georgia"
         - cell /\d+ kt/
         - cell /\d+ mb/
@@ -1699,11 +1699,11 @@
         - cell "Puerto Rico"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Frederic Category 2 Mississippi \d+ kt \d+ mb/:
+      - row /\d+ Frederic Category 3 Alabama \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Frederic"
-        - cell "Category 2"
-        - cell "Mississippi"
+        - cell "Category 3"
+        - cell "Alabama"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Amelia Tropical storm Texas \d+ kt \d+ mb/:
@@ -1713,32 +1713,32 @@
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Babe Category 1 Louisiana \d+ kt —/:
+      - row /\d+ Babe Category 1 Louisiana \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Babe"
         - cell "Category 1"
         - cell "Louisiana"
         - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Unnamed Tropical storm Georgia \d+ kt \d+ mb/:
+        - cell /\d+ mb/
+      - row /\d+ Unnamed Tropical storm Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Unnamed"
         - cell "Tropical storm"
-        - cell "Georgia"
+        - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Belle Tropical storm New York \d+ kt \d+ mb/:
+      - row /\d+ Belle Category 1 New York \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Belle"
-        - cell "Tropical storm"
+        - cell "Category 1"
         - cell "New York"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Belle Tropical storm Massachusetts \d+ kt \d+ mb/:
+      - row /\d+ Belle Tropical storm Connecticut \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Belle"
         - cell "Tropical storm"
-        - cell "Massachusetts"
+        - cell "Connecticut"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Dottie Tropical storm Florida \d+ kt \d+ mb/:
@@ -1755,20 +1755,69 @@
         - cell "South Carolina"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Unnamed Tropical storm South Carolina \d+ kt \d+ mb/:
+      - row /\d+ Unnamed Tropical storm Georgia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Unnamed"
+        - cell "Tropical storm"
+        - cell "Georgia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Eloise Category 3 Florida \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Eloise"
+        - cell "Category 3"
+        - cell "Florida"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Carmen Category 3 Louisiana \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Carmen"
+        - cell "Category 3"
+        - cell "Louisiana"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Carmen Category 3 Louisiana \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Carmen"
+        - cell "Category 3"
+        - cell "Louisiana"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Delia Tropical storm Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Delia"
+        - cell "Tropical storm"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Delia Tropical storm Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Delia"
+        - cell "Tropical storm"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Alpha Tropical storm Georgia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Alpha"
+        - cell "Tropical storm"
+        - cell "Georgia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Agnes Category 1 Florida \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Agnes"
+        - cell "Category 1"
+        - cell "Florida"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Unnamed Tropical storm South Carolina \d+ kt —/:
         - cell /\d+/
         - cell "Unnamed"
         - cell "Tropical storm"
         - cell "South Carolina"
         - cell /\d+ kt/
-        - cell /\d+ mb/
-      - row /\d+ Eloise Tropical storm Alabama \d+ kt \d+ mb/:
-        - cell /\d+/
-        - cell "Eloise"
-        - cell "Tropical storm"
-        - cell "Alabama"
-        - cell /\d+ kt/
-        - cell /\d+ mb/
+        - cell "—"
       - row /\d+ Unnamed Tropical storm Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Unnamed"
@@ -1776,41 +1825,6 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Carmen Category 1 Louisiana \d+ kt —/:
-        - cell /\d+/
-        - cell "Carmen"
-        - cell "Category 1"
-        - cell "Louisiana"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Delia Tropical storm Texas \d+ kt —/:
-        - cell /\d+/
-        - cell "Delia"
-        - cell "Tropical storm"
-        - cell "Texas"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Delia Tropical storm Texas \d+ kt —/:
-        - cell /\d+/
-        - cell "Delia"
-        - cell "Tropical storm"
-        - cell "Texas"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Agnes Tropical storm Florida \d+ kt —/:
-        - cell /\d+/
-        - cell "Agnes"
-        - cell "Tropical storm"
-        - cell "Florida"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Agnes Tropical storm New York \d+ kt —/:
-        - cell /\d+/
-        - cell "Agnes"
-        - cell "Tropical storm"
-        - cell "New York"
-        - cell /\d+ kt/
-        - cell "—"
       - row /\d+ Doria Tropical storm North Carolina \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Doria"
@@ -1818,20 +1832,34 @@
         - cell "North Carolina"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Fern Tropical storm Texas \d+ kt \d+ mb/:
+      - row /\d+ Doria Tropical storm Virginia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Doria"
+        - cell "Tropical storm"
+        - cell "Virginia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Fern Category 1 Texas \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Fern"
-        - cell "Tropical storm"
+        - cell "Category 1"
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Edith Tropical storm Louisiana \d+ kt —/:
+      - row /\d+ Fern Category 1 Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Fern"
+        - cell "Category 1"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Edith Category 1 Louisiana \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Edith"
-        - cell "Tropical storm"
+        - cell "Category 1"
         - cell "Louisiana"
         - cell /\d+ kt/
-        - cell "—"
+        - cell /\d+ mb/
       - row /\d+ Ginger Tropical storm North Carolina \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Ginger"
@@ -1839,6 +1867,13 @@
         - cell "North Carolina"
         - cell /\d+ kt/
         - cell /\d+ mb/
+      - row /\d+ Heidi Tropical storm Maine \d+ kt —/:
+        - cell /\d+/
+        - cell "Heidi"
+        - cell "Tropical storm"
+        - cell "Maine"
+        - cell /\d+ kt/
+        - cell "—"
       - row /\d+ Becky Tropical storm Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Becky"
@@ -3169,13 +3204,13 @@
         - cell "Louisiana"
         - cell /\d+ kt/
         - cell "—"
-      - row /\d+ Unnamed Category 3 Puerto Rico \d+ kt —/:
+      - row /\d+ Unnamed Category 4 Puerto Rico \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Unnamed"
-        - cell "Category 3"
+        - cell "Category 4"
         - cell "Puerto Rico"
         - cell /\d+ kt/
-        - cell "—"
+        - cell /\d+ mb/
       - row /\d+ Unnamed Tropical storm Texas \d+ kt —/:
         - cell /\d+/
         - cell "Unnamed"
@@ -4996,13 +5031,13 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell "—"
-      - row /\d+ Unnamed Category 1 Puerto Rico \d+ kt —/:
+      - row /\d+ Unnamed Category 3 Puerto Rico \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Unnamed"
-        - cell "Category 1"
+        - cell "Category 3"
         - cell "Puerto Rico"
         - cell /\d+ kt/
-        - cell "—"
+        - cell /\d+ mb/
       - row /\d+ Unnamed Category 2 Texas \d+ kt —/:
         - cell /\d+/
         - cell "Unnamed"
@@ -5220,10 +5255,10 @@
         - cell "Mississippi"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Unnamed Tropical storm Puerto Rico \d+ kt —/:
+      - row /\d+ Unnamed Category 1 Puerto Rico \d+ kt —/:
         - cell /\d+/
         - cell "Unnamed"
-        - cell "Tropical storm"
+        - cell "Category 1"
         - cell "Puerto Rico"
         - cell /\d+ kt/
         - cell "—"

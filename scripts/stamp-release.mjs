@@ -46,6 +46,26 @@ function patchArtifactField(source, artifactPath, key, value) {
   return source.replace(match[1], match[1].replace(field, `$1${value},`));
 }
 
+function literal(value) {
+  if (Array.isArray(value)) return `[${value.map(literal).join(', ')}]`;
+  if (value && typeof value === 'object') return `Object.freeze({ ${fields(value).join(', ')} })`;
+  return typeof value === 'string' ? `'${value}'` : String(value);
+}
+
+const fields = object => Object.entries(object).map(([key, value]) => `${key}: ${literal(value)}`);
+
+/** Rewrite the coverage mirror's counts and years from data/coverage.json. */
+function patchCoverage(source, { catalog, datasets }) {
+  const block = /  catalog: Object\.freeze\(\{[\s\S]*?\n  \]\),\n/;
+  if (!block.test(source)) throw new Error(`${PROVENANCE_PATH} has no coverage catalog and datasets to update`);
+  const rows = datasets.map(({ id, value_status, lifecycle_status, basins, year_range, end_date, availability }) => {
+    const { detail, ...counts } = availability;
+    return `    ${literal({ id, value_status, lifecycle_status, basins, year_range, end_date, availability: counts })},\n`;
+  });
+  return source.replace(block, () => `  catalog: Object.freeze({\n${fields(catalog).map(field => `    ${field},\n`).join('')}  }),\n`
+    + `  datasets: Object.freeze([\n${rows.join('')}  ]),\n`);
+}
+
 async function main() {
   const rejected = process.argv.slice(2).filter(argument => /^--(source-commit|generated-at)$/.test(argument));
   if (rejected.length) {
@@ -98,8 +118,11 @@ async function main() {
     if (!artifact) throw new Error(`the release manifest no longer describes ${artifactPath}`);
     source = patchArtifactField(source, artifactPath, 'bytes', String(artifact.bytes));
     source = patchArtifactField(source, artifactPath, 'sha256', `'${artifact.sha256}'`);
+    source = patchArtifactField(source, artifactPath, 'source_url', `'${artifact.source_url}'`);
     source = patchArtifactField(source, artifactPath, 'source_date', `'${artifact.source_date}'`);
   }
+
+  source = patchCoverage(source, JSON.parse(await readFile(path.join(root, 'data/coverage.json'), 'utf8')));
 
   if (source !== before) await writeFile(path.join(root, PROVENANCE_PATH), source, 'utf8');
   console.log(

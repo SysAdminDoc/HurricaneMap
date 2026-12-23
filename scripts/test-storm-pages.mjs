@@ -43,10 +43,14 @@ const second = await buildStormPages({ write: false });
 assert.equal(first.checksum, second.checksum, 'storm page generation is not reproducible');
 assert.equal(first.files.length, second.files.length);
 
+// Storms NHC deleted after their pages were published. The address has to lead
+// somewhere, and it must not be offered to a crawler as a page of its own.
+const deleted = [['storms/al021974/index.html', 'seasons/1974/']];
+
 assert.equal(first.entries.length, storms.length, `expected one page per storm (${storms.length})`);
 assert.equal(
   first.files.length,
-  storms.length + 2 + indexPageCount(storms),
+  storms.length + 2 + indexPageCount(storms) + deleted.length,
   'the generator wrote a file nothing accounts for, or stopped writing one it should',
 );
 assert.equal(new Set(first.entries.map(entry => entry.slug)).size, storms.length, 'storm slugs are not unique');
@@ -63,6 +67,33 @@ const katrina = storms.find(storm => storm.id === 'AL122005');
 const katrinaPage = bySlug.get(`storms/${stormSlug(katrina)}/index.html`);
 assert.ok(katrinaPage, 'Katrina has no page');
 
+for (const [page, target] of deleted) {
+  const body = bySlug.get(page);
+  assert.ok(body, `${page} is gone and nothing forwards it`);
+  assert.ok(body.includes(`<meta http-equiv="refresh" content="0; url=../../${target}">`), `${page} does not forward to ${target}`);
+  assert.ok(body.includes(`href="../../${target}"`), `${page} has no link for a browser that ignores the refresh`);
+  assert.ok(bySlug.has(`${target}index.html`), `${page} forwards to a page that does not exist`);
+  assert.ok(!bySlug.get('sitemap.xml').includes(page.replace('index.html', '')), `${page} is still in the sitemap`);
+}
+
+// HURDAT2 marks no landfalls for 1976-1982, so each of those hurricanes says how
+// it compares with AOML, including where the two differ.
+const aomlText = slug => /<p>(HURDAT2 marks no U\.S\.[\s\S]*?)<\/p>/.exec(bySlug.get(`storms/${slug}/index.html`))?.[1] || '';
+for (const [slug, rating] of [
+  ['belle-1976', 'Category 1 in New York.'],
+  ['babe-1977', 'Category 1 in Louisiana.'],
+  ['bob-1979', 'Category 1 in Louisiana.'],
+  ['david-1979', 'Category 2 in Florida, Georgia and South Carolina.'],
+  ['frederic-1979', 'Category 3 in Alabama and Mississippi.'],
+  ['allen-1980', 'Category 3 in Texas.'],
+]) assert.ok(aomlText(slug).includes(rating), `${slug}: ${aomlText(slug)}`);
+assert.match(aomlText('david-1979'), /David reached South Carolina overland/);
+assert.match(aomlText('frederic-1979'), /Frederic reached Mississippi overland/);
+assert.match(aomlText('frederic-1979'), /115 kt, which is Category 4\. The landfall is held to 110 kt/);
+for (const slug of ['belle-1976', 'babe-1977', 'bob-1979', 'allen-1980']) {
+  assert.doesNotMatch(aomlText(slug), /overland|held to/, `${slug} agrees with AOML and should not say otherwise`);
+}
+
 // Content contract, checked on a storm whose facts are well known.
 assert.match(katrinaPage, /<html lang="en">/);
 assert.match(katrinaPage, /<title>Hurricane Katrina \(2005\) landfalls and track \| HurricaneMap<\/title>/);
@@ -73,7 +104,7 @@ assert.match(katrinaPage, /#v=1&amp;storm=AL122005/, 'the page must link into th
 assert.match(katrinaPage, /NOAA HURDAT2 best track, revision \d{4}-\d{2}-\d{2}/, 'the page must state the HURDAT2 revision');
 assert.match(katrinaPage, /@software\{hurricanemap_/, 'the page must carry a BibTeX citation');
 // A storm page cites the storm, not just the release. The old form asserted
-// here, `SysAdminDoc. (YYYY). HurricaneMap`, was identical on all 587 pages,
+// here, `SysAdminDoc. (YYYY). HurricaneMap`, was identical on every page,
 // which is the defect: two storms could not sit in one bibliography and neither
 // entry recorded which storm the reader used.
 assert.match(
@@ -106,7 +137,7 @@ for (const file of first.files) {
   if ((file.body.match(/<script(?! type="application\/ld\+json")/g) || []).length === 0) scriptless += 1;
   assert.match(file.body, /<link rel="canonical"/, `${file.path} has no canonical URL`);
 }
-assert.equal(scriptless, storms.length + 1, 'every storm page and the index must be script-free');
+assert.equal(scriptless, storms.length + 1 + deleted.length, 'every storm page and the index must be script-free');
 
 // The sitemap has to list them, or nothing can find them.
 const sitemap = bySlug.get('sitemap.xml');
@@ -233,7 +264,7 @@ for (const storm of storms) {
   );
 
   // And back the other way, as an exact set. A superset check let a dangling
-  // link to a page that does not exist ride on all 587 storm pages.
+  // link to a page that does not exist ride on every storm page.
   const page = bySlug.get(`storms/${slug}/index.html`);
   const nav = /<nav class="index-links" aria-label="This storm belongs to">([\s\S]*?)<\/nav>/.exec(page)?.[1] || '';
   const linked = [...nav.matchAll(/href="\.\.\/\.\.\/([^"]+)"/g)]
@@ -292,7 +323,9 @@ assert.match(indexPages.get('states/florida/index.html'), /<h1>Hurricanes that h
 // generic screenshot. What matters is that each page points at a card of its
 // own storm, that the card on disk is the one the current data produces, and
 // that the card was drawn from that storm's track rather than from a template.
-const stormPageFiles = first.files.filter(file => /^storms\/[^/]+\/index\.html$/.test(file.path.replace(/\\/g, '/')));
+const stormPageFiles = first.files
+  .filter(file => /^storms\/[^/]+\/index\.html$/.test(file.path.replace(/\\/g, '/')))
+  .filter(file => !deleted.some(([page]) => page === file.path.replace(/\\/g, '/')));
 assert.equal(stormPageFiles.length, storms.length, 'expected to find every storm page');
 
 const cardBuild = await buildSocialImages({ write: false });

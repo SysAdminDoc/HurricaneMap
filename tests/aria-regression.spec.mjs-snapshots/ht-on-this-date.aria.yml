@@ -123,10 +123,10 @@
       - button "ALLEN nan Texas":
         - strong: ALLEN
         - text: ""
-      - text: /Cat 2 \d+ kt \d+ août \d+, \d+:\d+ UTC nan 2 jou/
+      - text: /Cat 3 \d+ kt \d+ août \d+, \d+:\d+ UTC nan 2 jou/
     - listitem:
       - text: /\d+/
-      - button "BELLE nan Massachusetts":
+      - button "BELLE nan Connecticut":
         - strong: BELLE
         - text: ""
       - text: /TS \d+ kt \d+ août \d+, \d+:\d+ UTC nan 2 jou/
@@ -135,7 +135,7 @@
       - button "BELLE nan New York":
         - strong: BELLE
         - text: ""
-      - text: /TS \d+ kt \d+ août \d+, \d+:\d+ UTC nan 2 jou/
+      - text: /Cat 1 \d+ kt \d+ août \d+, \d+:\d+ UTC nan 2 jou/
     - listitem:
       - text: /\d+/
       - button "CELIA nan Texas":

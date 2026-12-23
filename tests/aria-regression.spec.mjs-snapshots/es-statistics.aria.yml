@@ -20,12 +20,12 @@
     - /url: https://www.cpc.ncep.noaa.gov/products/outlooks/hurricane.shtml
   - group: Precisión histórica del pronóstico
   - heading "Toques de tierra por estado" [level=3]
-  - text: /Florida \d+ Louisiana \d+ Texas \d+ North Carolina \d+ South Carolina \d+ Mississippi \d+ Alabama \d+ New York \d+ Puerto Rico \d+ Georgia \d+ Massachusetts \d+ Rhode Island \d+ Connecticut 9 Maine 5 Hawaii 4 New Jersey 4 Virginia 4 Maryland 1/
+  - text: /Florida \d+ Louisiana \d+ Texas \d+ North Carolina \d+ South Carolina \d+ Alabama \d+ Mississippi \d+ New York \d+ Georgia \d+ Puerto Rico \d+ Massachusetts \d+ Connecticut \d+ Rhode Island \d+ Maine 6 Virginia 5 Hawaii 4 New Jersey 4 Maryland 1/
   - heading "Toques de tierra por categoría" [level=3]
   - text: /TS \/ sub-hurricane \d+ Category 1 \d+ Category 2 \d+ Category 3 \d+ Category 4 \d+ Category 5 5/
   - heading "Estados costeros sin toques de tierra de huracán registrados" [level=3]
   - text: Delaware District of Columbia Maryland New Hampshire Pennsylvania Virginia
-  - paragraph: /Estos estados sí han recibido tormentas tropicales; aquí solo se excluyen los impactos directos de categoría 1 o mayor\. Las marcas de impacto continental de HURDAT2 entre \d+ y \d+ tienen huecos conocidos\./
+  - paragraph: /Estos estados sí han recibido tormentas tropicales; aquí solo se excluyen los impactos directos de categoría 1 o mayor\. HURDAT2 no marca toques de tierra continentales entre \d+ y \d+; esos años se deducen de las trayectorias\./
   - heading "Cobertura de datos de impactos" [level=3]
   - paragraph: /\d+ de \d+ huracanes del catálogo tienen registros de impactos \(\d+%\)\./
   - paragraph: Los registros faltantes indican datos comunitarios no disponibles, no cero muertes o daños.
@@ -144,10 +144,10 @@
           - cell /\d+/
           - cell /Candy \(\d+\)/
           - cell /Debbie \(\d+\)/
-        - row /\d+[hmsp]+ \d+ 7 \(\d+%\) \d+ David \(\d+\) Agnes \(\d+\)/:
+        - row /\d+[hmsp]+ \d+ 8 \(\d+%\) \d+ David \(\d+\) Agnes \(\d+\)/:
           - rowheader /\d+[hmsp]+/
           - cell /\d+/
-          - cell /7 \(\d+%\)/
+          - cell /8 \(\d+%\)/
           - cell /\d+/
           - cell /David \(\d+\)/
           - cell /Agnes \(\d+\)/

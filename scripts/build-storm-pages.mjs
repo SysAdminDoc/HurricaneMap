@@ -18,12 +18,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildCitation } from '../src/citation.js';
+import { windToCategory } from '../src/data.js';
 import { formatStormName } from '../src/html-utils.js';
 import { COASTAL_CITIES } from '../src/metrics.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://sysadmindoc.github.io/HurricaneMap/';
 const OUT_DIR = path.join(root, 'storms');
+// Storms NHC has deleted from HURDAT2. Their pages were published and linked, so
+// the address forwards to the season it was in rather than going dead.
+const DELETED_STORMS = [{ id: 'AL021974', year: 1974, revision: 'September 2026' }];
 const INDEX_DIRS = ['seasons', 'decades', 'states'].map(name => path.join(root, name));
 
 const STATUS_LABELS = new Map([
@@ -107,6 +111,10 @@ function formatCoordinate(value, positive, negative) {
   return `${Math.abs(value).toFixed(1)}° ${hemisphere}`;
 }
 
+const joinNames = names => (names.length < 2
+  ? names.join('')
+  : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
+
 function summarySentence(storm, landfalls) {
   const name = displayName(storm);
   const peakWind = Number.isFinite(storm.peak_wind_kt) ? `${storm.peak_wind_kt} kt` : 'an unrecorded peak';
@@ -114,9 +122,7 @@ function summarySentence(storm, landfalls) {
   if (!landfalls.length) {
     return `${name} was tracked through the ${storm.basin === 'EP' ? 'eastern Pacific' : 'Atlantic'} basin in ${storm.year}, reaching ${peakWind}.`;
   }
-  const where = states.length === 1
-    ? states[0]
-    : `${states.slice(0, -1).join(', ')} and ${states[states.length - 1]}`;
+  const where = joinNames(states);
   const count = landfalls.length === 1 ? 'one recorded U.S. landfall' : `${landfalls.length} recorded U.S. landfalls`;
   return `${name} made ${count} in ${where} during ${storm.year}, reaching ${peakWind} at its peak.`;
 }
@@ -164,6 +170,58 @@ ${rows}
     </table>`;
 }
 
+/**
+ * How a 1976-1982 hurricane compares with AOML, the only source that rates its
+ * landfalls. HURDAT2 marks none for those years, so the rows above the note are
+ * worked out from the track and a reader needs to know where the two differ.
+ */
+export function aomlNote(storm, landfalls, reference) {
+  const record = reference.records.find(row => row.year === storm.year && row.name === storm.name);
+  if (!record) return '';
+  const name = displayName(storm);
+  const ratings = [...new Set(record.states.map(row => row.category))]
+    .map(category => `Category ${category} in ${joinNames(record.states.filter(row => row.category === category).map(row => row.state))}`);
+  const sentences = [
+    `HURDAT2 marks no U.S. landfalls for ${reference.year_range.join(' to ')}, so the ones above are worked out from the track.`,
+    `NOAA's Atlantic Oceanographic and Meteorological Laboratory (AOML) rates ${name} ${joinNames(ratings)}.`,
+  ];
+  const overland = record.states.map(row => row.state).filter(state => !landfalls.some(row => row.state === state));
+  if (overland.length) {
+    sentences.push(`${name} reached ${joinNames(overland)} overland, so there is no separate landfall for it here.`);
+  }
+  for (const row of landfalls) {
+    const offshore = storm.track.filter(point => point.t < row.t).at(-1);
+    if (offshore && windToCategory(offshore.wind) > row.category && record.states.some(({ state }) => state === row.state)) {
+      sentences.push(`Its last position before the ${row.state} coast was ${offshore.wind} kt, which is Category ${windToCategory(offshore.wind)}. The landfall is held to ${row.wind} kt to agree with AOML.`);
+    }
+  }
+  return `  <p>${escapeHtml(sentences.join(' '))} <a href="${escapeHtml(reference.source.url)}">See AOML's list of U.S. hurricanes</a>.</p>\n`;
+}
+
+/** A page that moved. It needs no script, and says where it went if the refresh is off. */
+export function renderRedirectPage({ title, reason, target, label }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${escapeHtml(title)} | HurricaneMap</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=../../${escapeHtml(target)}">
+<link rel="canonical" href="${escapeHtml(SITE + target)}">
+<style>${PAGE_CSS}</style>
+</head>
+<body>
+<header><a href="../../">HurricaneMap</a></header>
+<main>
+  <h1>${escapeHtml(title)}</h1>
+  <p>${escapeHtml(reason)} <a href="../../${escapeHtml(target)}">${escapeHtml(label)}</a></p>
+</main>
+</body>
+</html>
+`;
+}
+
 export const PAGE_CSS = `:root{color-scheme:dark light;--bg:#11111b;--fg:#cdd6f4;--muted:#a6adc8;--line:#313244;--link:#89b4fa}
 @media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#6c6f85;--line:#ccd0dd;--link:#1e66f5}}
 *{box-sizing:border-box}
@@ -190,7 +248,7 @@ nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;pa
 .index-note{color:var(--muted);font-size:.85em}`;
 
 function renderStormPage(storm, landfalls, context) {
-  const { revisionDate, accessDate, appVersion } = context;
+  const { revisionDate, accessDate, appVersion, stateReference } = context;
   const slug = stormSlug(storm);
   const url = `${SITE}storms/${slug}/`;
   const title = `${headline(storm)} landfalls and track`;
@@ -276,7 +334,7 @@ function renderStormPage(storm, landfalls, context) {
   <div class="table-scroll">
 ${landfallTable(landfalls)}
   </div>
-
+${aomlNote(storm, landfalls, stateReference)}
   <h2>Track</h2>
   <div class="table-scroll">
 ${trackTable(storm)}
@@ -614,10 +672,11 @@ export function buildIndexPages(entries, context) {
 }
 
 export async function buildStormPages({ write = true } = {}) {
-  const [stormsGz, landfallsRaw, metadataRaw] = await Promise.all([
+  const [stormsGz, landfallsRaw, metadataRaw, aomlRaw] = await Promise.all([
     readFile(path.join(root, 'data', 'storms.json.gz')),
     readFile(path.join(root, 'data', 'landfalls.json'), 'utf8'),
     readFile(path.join(root, 'data', 'metadata.json'), 'utf8'),
+    readFile(path.join(root, 'data', 'aoml-landfalls.json'), 'utf8'),
   ]);
   const storms = JSON.parse(gunzipSync(stormsGz).toString('utf8'));
   const landfalls = JSON.parse(landfallsRaw);
@@ -632,7 +691,7 @@ export async function buildStormPages({ write = true } = {}) {
     .at(-1) || String(metadata.generated_at_utc || '').slice(0, 10);
   const accessDate = String(metadata.generated_at_utc || '').slice(0, 10);
   const appVersion = metadata.generator?.app_version || 'unversioned';
-  const context = { revisionDate, accessDate, appVersion };
+  const context = { revisionDate, accessDate, appVersion, stateReference: JSON.parse(aomlRaw).state_reference };
 
   const landfallsByStorm = new Map();
   for (const row of landfalls) {
@@ -658,6 +717,19 @@ export async function buildStormPages({ write = true } = {}) {
       states: [...new Set(stormLandfalls.map(row => row.state).filter(Boolean))].sort(),
     });
     files.push({ path: path.join('storms', slug, 'index.html'), body: renderStormPage(storm, stormLandfalls, context) });
+  }
+
+  for (const { id, year, revision } of DELETED_STORMS) {
+    if (storms.some(storm => storm.id === id)) throw new Error(`${id} is back in HURDAT2; take it off DELETED_STORMS`);
+    files.push({
+      path: path.join('storms', id.toLowerCase(), 'index.html'),
+      body: renderRedirectPage({
+        title: `Unnamed storm ${id}`,
+        reason: `The National Hurricane Center removed this storm from HURDAT2 in its ${revision} revision, so it no longer has a page.`,
+        target: `seasons/${seasonSlug(year)}/`,
+        label: `See the ${year} season`,
+      }),
+    });
   }
 
   entries.sort((a, b) => b.year - a.year || byCodeUnit(a.title, b.title));

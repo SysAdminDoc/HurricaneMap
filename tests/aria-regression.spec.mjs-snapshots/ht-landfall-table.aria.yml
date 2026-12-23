@@ -1370,10 +1370,10 @@
         - cell "Virginia"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Iniki Kategori 3 Hawaii \d+ kt \d+ mb/:
+      - row /\d+ Iniki Kategori 4 Hawaii \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Iniki"
-        - cell "Kategori 3"
+        - cell "Kategori 4"
         - cell "Hawaii"
         - cell /\d+ kt/
         - cell /\d+ mb/
@@ -1643,10 +1643,10 @@
         - cell "Puerto Rico"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Allen Kategori 2 Texas \d+ kt \d+ mb/:
+      - row /\d+ Allen Kategori 3 Texas \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Allen"
-        - cell "Kategori 2"
+        - cell "Kategori 3"
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
@@ -1657,11 +1657,11 @@
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Bob Tanpèt twopikal Mississippi \d+ kt \d+ mb/:
+      - row /\d+ Bob Kategori 1 Louisiana \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Bob"
-        - cell "Tanpèt twopikal"
-        - cell "Mississippi"
+        - cell "Kategori 1"
+        - cell "Louisiana"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Claudette Tanpèt twopikal Texas \d+ kt \d+ mb/:
@@ -1685,10 +1685,10 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ David Kategori 1 Georgia \d+ kt \d+ mb/:
+      - row /\d+ David Kategori 2 Georgia \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "David"
-        - cell "Kategori 1"
+        - cell "Kategori 2"
         - cell "Georgia"
         - cell /\d+ kt/
         - cell /\d+ mb/
@@ -1699,11 +1699,11 @@
         - cell "Puerto Rico"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Frederic Kategori 2 Mississippi \d+ kt \d+ mb/:
+      - row /\d+ Frederic Kategori 3 Alabama \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Frederic"
-        - cell "Kategori 2"
-        - cell "Mississippi"
+        - cell "Kategori 3"
+        - cell "Alabama"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Amelia Tanpèt twopikal Texas \d+ kt \d+ mb/:
@@ -1713,32 +1713,32 @@
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Babe Kategori 1 Louisiana \d+ kt —/:
+      - row /\d+ Babe Kategori 1 Louisiana \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Babe"
         - cell "Kategori 1"
         - cell "Louisiana"
         - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ San non Tanpèt twopikal Georgia \d+ kt \d+ mb/:
+        - cell /\d+ mb/
+      - row /\d+ San non Tanpèt twopikal Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "San non"
         - cell "Tanpèt twopikal"
-        - cell "Georgia"
+        - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Belle Tanpèt twopikal New York \d+ kt \d+ mb/:
+      - row /\d+ Belle Kategori 1 New York \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Belle"
-        - cell "Tanpèt twopikal"
+        - cell "Kategori 1"
         - cell "New York"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Belle Tanpèt twopikal Massachusetts \d+ kt \d+ mb/:
+      - row /\d+ Belle Tanpèt twopikal Connecticut \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Belle"
         - cell "Tanpèt twopikal"
-        - cell "Massachusetts"
+        - cell "Connecticut"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Dottie Tanpèt twopikal Florida \d+ kt \d+ mb/:
@@ -1755,20 +1755,69 @@
         - cell "South Carolina"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ San non Tanpèt twopikal South Carolina \d+ kt \d+ mb/:
+      - row /\d+ San non Tanpèt twopikal Georgia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "San non"
+        - cell "Tanpèt twopikal"
+        - cell "Georgia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Eloise Kategori 3 Florida \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Eloise"
+        - cell "Kategori 3"
+        - cell "Florida"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Carmen Kategori 3 Louisiana \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Carmen"
+        - cell "Kategori 3"
+        - cell "Louisiana"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Carmen Kategori 3 Louisiana \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Carmen"
+        - cell "Kategori 3"
+        - cell "Louisiana"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Delia Tanpèt twopikal Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Delia"
+        - cell "Tanpèt twopikal"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Delia Tanpèt twopikal Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Delia"
+        - cell "Tanpèt twopikal"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Alpha Tanpèt twopikal Georgia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Alpha"
+        - cell "Tanpèt twopikal"
+        - cell "Georgia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Agnes Kategori 1 Florida \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Agnes"
+        - cell "Kategori 1"
+        - cell "Florida"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ San non Tanpèt twopikal South Carolina \d+ kt —/:
         - cell /\d+/
         - cell "San non"
         - cell "Tanpèt twopikal"
         - cell "South Carolina"
         - cell /\d+ kt/
-        - cell /\d+ mb/
-      - row /\d+ Eloise Tanpèt twopikal Alabama \d+ kt \d+ mb/:
-        - cell /\d+/
-        - cell "Eloise"
-        - cell "Tanpèt twopikal"
-        - cell "Alabama"
-        - cell /\d+ kt/
-        - cell /\d+ mb/
+        - cell "—"
       - row /\d+ San non Tanpèt twopikal Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "San non"
@@ -1776,41 +1825,6 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Carmen Kategori 1 Louisiana \d+ kt —/:
-        - cell /\d+/
-        - cell "Carmen"
-        - cell "Kategori 1"
-        - cell "Louisiana"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Delia Tanpèt twopikal Texas \d+ kt —/:
-        - cell /\d+/
-        - cell "Delia"
-        - cell "Tanpèt twopikal"
-        - cell "Texas"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Delia Tanpèt twopikal Texas \d+ kt —/:
-        - cell /\d+/
-        - cell "Delia"
-        - cell "Tanpèt twopikal"
-        - cell "Texas"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Agnes Tanpèt twopikal Florida \d+ kt —/:
-        - cell /\d+/
-        - cell "Agnes"
-        - cell "Tanpèt twopikal"
-        - cell "Florida"
-        - cell /\d+ kt/
-        - cell "—"
-      - row /\d+ Agnes Tanpèt twopikal New York \d+ kt —/:
-        - cell /\d+/
-        - cell "Agnes"
-        - cell "Tanpèt twopikal"
-        - cell "New York"
-        - cell /\d+ kt/
-        - cell "—"
       - row /\d+ Doria Tanpèt twopikal North Carolina \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Doria"
@@ -1818,20 +1832,34 @@
         - cell "North Carolina"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Fern Tanpèt twopikal Texas \d+ kt \d+ mb/:
+      - row /\d+ Doria Tanpèt twopikal Virginia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Doria"
+        - cell "Tanpèt twopikal"
+        - cell "Virginia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Fern Kategori 1 Texas \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Fern"
-        - cell "Tanpèt twopikal"
+        - cell "Kategori 1"
         - cell "Texas"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ Edith Tanpèt twopikal Louisiana \d+ kt —/:
+      - row /\d+ Fern Kategori 1 Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Fern"
+        - cell "Kategori 1"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Edith Kategori 1 Louisiana \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Edith"
-        - cell "Tanpèt twopikal"
+        - cell "Kategori 1"
         - cell "Louisiana"
         - cell /\d+ kt/
-        - cell "—"
+        - cell /\d+ mb/
       - row /\d+ Ginger Tanpèt twopikal North Carolina \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Ginger"
@@ -1839,6 +1867,13 @@
         - cell "North Carolina"
         - cell /\d+ kt/
         - cell /\d+ mb/
+      - row /\d+ Heidi Tanpèt twopikal Maine \d+ kt —/:
+        - cell /\d+/
+        - cell "Heidi"
+        - cell "Tanpèt twopikal"
+        - cell "Maine"
+        - cell /\d+ kt/
+        - cell "—"
       - row /\d+ Becky Tanpèt twopikal Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Becky"
@@ -3169,13 +3204,13 @@
         - cell "Louisiana"
         - cell /\d+ kt/
         - cell "—"
-      - row /\d+ San non Kategori 3 Puerto Rico \d+ kt —/:
+      - row /\d+ San non Kategori 4 Puerto Rico \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "San non"
-        - cell "Kategori 3"
+        - cell "Kategori 4"
         - cell "Puerto Rico"
         - cell /\d+ kt/
-        - cell "—"
+        - cell /\d+ mb/
       - row /\d+ San non Tanpèt twopikal Texas \d+ kt —/:
         - cell /\d+/
         - cell "San non"
@@ -4996,13 +5031,13 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell "—"
-      - row /\d+ San non Kategori 1 Puerto Rico \d+ kt —/:
+      - row /\d+ San non Kategori 3 Puerto Rico \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "San non"
-        - cell "Kategori 1"
+        - cell "Kategori 3"
         - cell "Puerto Rico"
         - cell /\d+ kt/
-        - cell "—"
+        - cell /\d+ mb/
       - row /\d+ San non Kategori 2 Texas \d+ kt —/:
         - cell /\d+/
         - cell "San non"
@@ -5220,10 +5255,10 @@
         - cell "Mississippi"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ San non Tanpèt twopikal Puerto Rico \d+ kt —/:
+      - row /\d+ San non Kategori 1 Puerto Rico \d+ kt —/:
         - cell /\d+/
         - cell "San non"
-        - cell "Tanpèt twopikal"
+        - cell "Kategori 1"
         - cell "Puerto Rico"
         - cell /\d+ kt/
         - cell "—"

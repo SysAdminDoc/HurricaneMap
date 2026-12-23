@@ -123,10 +123,10 @@
       - button "ALLEN en Texas":
         - strong: ALLEN
         - text: ""
-      - text: /Cat 2 \d+ kt \d+ ago \d+, \d+:\d+ UTC pasado mañana/
+      - text: /Cat 3 \d+ kt \d+ ago \d+, \d+:\d+ UTC pasado mañana/
     - listitem:
       - text: /\d+/
-      - button "BELLE en Massachusetts":
+      - button "BELLE en Connecticut":
         - strong: BELLE
         - text: ""
       - text: /TS \d+ kt \d+ ago \d+, \d+:\d+ UTC pasado mañana/
@@ -135,7 +135,7 @@
       - button "BELLE en New York":
         - strong: BELLE
         - text: ""
-      - text: /TS \d+ kt \d+ ago \d+, \d+:\d+ UTC pasado mañana/
+      - text: /Cat 1 \d+ kt \d+ ago \d+, \d+:\d+ UTC pasado mañana/
     - listitem:
       - text: /\d+/
       - button "CELIA en Texas":

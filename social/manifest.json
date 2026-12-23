@@ -25,8 +25,8 @@
     },
     "al021852.png": {
       "storm_id": "AL021852",
-      "svg_sha256": "b8ef057629a6edafcacb18a21d0f05851b2250ff32193add1de575cd91387168",
-      "png_sha256": "b75cfd920b4f740397411a3c99ce54979ea190b3f6dfa2af823be61fe2f8931b"
+      "svg_sha256": "b9bcb361d794408de90d36c5d6db27f17e437e402fc5d6b57ef8fb976133d97a",
+      "png_sha256": "0855077754b34541426f091fb1e0fa9c9a034cb0cb6f94cb13e7a235a3b903f0"
     },
     "al031852.png": {
       "storm_id": "AL031852",
@@ -175,8 +175,8 @@
     },
     "al091867.png": {
       "storm_id": "AL091867",
-      "svg_sha256": "1ae6872a9aa42bc2954d69ccd8fbf95aa8838d0964d3ed8c1306fece4cb5031b",
-      "png_sha256": "b9108af0dfefc0e337277752e88abf76fefa9e7c59db5cdea0e9a67dafa3711d"
+      "svg_sha256": "a6d80eb8eda453c3698df4b20681d9527ccbd6abd73eea1a69a30cf43093f455",
+      "png_sha256": "a18d0ab5328ccdb2e3f547dbbd3e7e30a2699b8510c999f03f4f14184dd339da"
     },
     "al021868.png": {
       "storm_id": "AL021868",
@@ -1250,8 +1250,8 @@
     },
     "al091932.png": {
       "storm_id": "AL091932",
-      "svg_sha256": "95abb8830c1fa1f64d8813c9745607bfcc2230c154935644f7a8ad6645708c2c",
-      "png_sha256": "fdc325a1b37c172c52ed79e8eb41a9086e2bd08aae0557f2abfcdfa698ec3941"
+      "svg_sha256": "c517b291653d9f2fe2ccf8e6b3638cc75c9d17f13103870275c808af460220ee",
+      "png_sha256": "b7f65df7ffffc99043e091c6ce06c28c5c2cae448dc1257e6442848dcfd43324"
     },
     "al031933.png": {
       "storm_id": "AL031933",
@@ -1340,8 +1340,8 @@
     },
     "al141936.png": {
       "storm_id": "AL141936",
-      "svg_sha256": "b36e0cc0e775698ba1fe85393d9ed944e9a6f12b490286087f08a1f7aabf7e7c",
-      "png_sha256": "617f1d26cab6a35a7963e80343fbb731b2ef8642e8759c5370647795814ffa02"
+      "svg_sha256": "a069a43c2fcdd12c16b8b5930b77f926018fbdcd8cda3fb6fb26d3da809e0d05",
+      "png_sha256": "360eac3fca0fa74fb604d49f03572476139a3136c5ac64ee6bc0763de0333699"
     },
     "al011937.png": {
       "storm_id": "AL011937",
@@ -1595,8 +1595,8 @@
     },
     "al011952.png": {
       "storm_id": "AL011952",
-      "svg_sha256": "ef0c8667c64c147608fecd56b2fd6f2ce73a54bb99a82ab4ccc4a3983a6f5a52",
-      "png_sha256": "390d3958b384be3cbebed3a7c24d0d219f06ac62190b092ce416567287d2c0c2"
+      "svg_sha256": "e786915cea9d6482f7d3189fa3e9f8305d2c42f26c5cc871ad82b7421b47414a",
+      "png_sha256": "32a397b90835817fccb770ce0948f681c284bfadad288799ffe897c74b044ae5"
     },
     "able-1952.png": {
       "storm_id": "AL021952",
@@ -1943,105 +1943,120 @@
       "svg_sha256": "c2b60395b128dd57cb41318394f2f4d5a5f90c6ff668f569a6516f8bf3b5b694",
       "png_sha256": "e57623fbe0990526a9998fb1f08881e5fcda1b3a0fb77c20c4e299cf124212d0"
     },
+    "al071971.png": {
+      "storm_id": "AL071971",
+      "svg_sha256": "637fa4d1c0a791468f5638fead7ede89d6d620357b77dbc81832f36103863c1a",
+      "png_sha256": "f988eabec8a87f5b05f1a59337eda509267e4a5f8c2f3dd0aea77ed5daa69187"
+    },
     "doria-1971.png": {
       "storm_id": "AL091971",
-      "svg_sha256": "fe78ca271aa88b173e66d3e004a6bf5a3d297f6b40d4f6e4968852941e152a5d",
-      "png_sha256": "d9c52764aab6eb61f2f0c1f0be9786c518f68def03549dccc63bed17c150b298"
+      "svg_sha256": "27a4a499471c9fdce4a6e72c82aafcb3150c7067a04192db22b78d8e4abf5f78",
+      "png_sha256": "bd8c825a3aaebb9042878da330841b912c10d45aea76b365af85bf620213141a"
     },
     "fern-1971.png": {
       "storm_id": "AL111971",
-      "svg_sha256": "87087acb70d42eea6f7af51b3e8894cd72133bc8cafd58189f0992d7ee8a5821",
-      "png_sha256": "76ec6bcf1f0bad69cb9e7572e74e41d9decc60c2f5ca104e46b7f390bd8b61cc"
+      "svg_sha256": "b8234e6b1ed01a8da0c72aeed18f16690dad07b2dc181cd2cd0e6bf6d32f32ac",
+      "png_sha256": "c9bb7c73a2029aa2d05778b4ce91d3efca4e4bdb730b9b4120e4aa7051bdfc11"
     },
     "edith-1971.png": {
       "storm_id": "AL131971",
-      "svg_sha256": "fc3e9be4ae8803d14fc5daab99de46db85b267e4c22820fdc4eb0dd94fa92f26",
-      "png_sha256": "e5cd8fdf8545e389a609b7c872970ea901a12635a9150669e28134a68e38daac"
+      "svg_sha256": "245a0931b2e3fc2a82614a5259e0c0cf6f3193875d63c8d6c86e36693e5abefa",
+      "png_sha256": "75c28a8cc1b25cedc0e96045835ff9bd32f331cfc664e9b6cc96b93b2db4525c"
     },
     "ginger-1971.png": {
       "storm_id": "AL141971",
-      "svg_sha256": "27a8181e865edf89372aa9d2829b9a48d9ae3c8538153231357553835863e653",
-      "png_sha256": "c56f2bfa73b4e7f6e08dd9269709cfdf94213ba1d91a666d7188fa932a317945"
+      "svg_sha256": "cce548dc46b9f030332f238e62caccb210e121646cbc9b88100dcf18797e4ed2",
+      "png_sha256": "109bd2f6deb3a27fbacc6ab4ac939db33f083867821d134a67bf5ea0f5529b4f"
+    },
+    "heidi-1971.png": {
+      "storm_id": "AL171971",
+      "svg_sha256": "b5f1ed82a35723352b889156d15e53d6a5294c07aa70a8378daab58fd3e91ace",
+      "png_sha256": "ce013e9dd3f8af3fe810ccc9080831ea2ea5d1f8ef9433660afda28f94808e49"
+    },
+    "alpha-1972.png": {
+      "storm_id": "AL011972",
+      "svg_sha256": "92c4122bbecd67b3c02793cd19ad8c65ad4b9ead248502fd53fe299bc8b8144e",
+      "png_sha256": "83db140a248d82ab8570ec6c52a4e78185b1d7e09c2fef7b3a69c6984bb23488"
     },
     "agnes-1972.png": {
       "storm_id": "AL021972",
-      "svg_sha256": "3c017c77790928ad45f746c97f4e4f85622331a93bc0e2000b59ff106b4668f7",
-      "png_sha256": "287bbdbcf180a798e8dd3926b83fd6ef4eb3e7915216ebc2a668ef8cb714f9bc"
+      "svg_sha256": "0be43a5e39fdf5fc84d7220e7e095b5cf1925c823ea04c3283a7ca5a40e94694",
+      "png_sha256": "f47bb43334464db888167c37ddbef4a5738cb59d4598101adf9a82c3bbcee56b"
+    },
+    "al041972.png": {
+      "storm_id": "AL041972",
+      "svg_sha256": "2f3166a0c89b7f6ab8c7cd3efcebca31f906a5b973c676a7ce2dd65dee366374",
+      "png_sha256": "94df029d844515e7dca83c831ca62cdb6363ea7afb20479f91999fdd4fcc9119"
     },
     "delia-1973.png": {
       "storm_id": "AL101973",
-      "svg_sha256": "13f878183bbfddfa53a02932a23ef48e9fb630c811aab44d6c541e8fe300c551",
-      "png_sha256": "ec9d8f69b9b257514710bb51ea465aa01fd8cec0726527183723ebecce57aa51"
-    },
-    "al021974.png": {
-      "storm_id": "AL021974",
-      "svg_sha256": "7ea742f91e137561628c558dbfad7c93cffb0de705279b9e79a00636b7203ee2",
-      "png_sha256": "af820182ff55a6583a7810c4ac8004ac329e902356a21ed3fd81bd765ee9849d"
+      "svg_sha256": "068f6051050b5a80ed7d78ac224f39c62a46964e3565a5286ac815e202f3c29a",
+      "png_sha256": "65268e4344233740bed245f942a358d4b5eea6a0d57354b560b26a0d48f78e2b"
     },
     "carmen-1974.png": {
       "storm_id": "AL101974",
-      "svg_sha256": "bc5ca0e2e2205dd73a6583390ecf0d7e5ffcb9009fa6902edb7e9f1a751c0ca6",
-      "png_sha256": "88182e90532e998b767cdbba3f3d58864d387d08a5167894817c9cd49b430d1e"
+      "svg_sha256": "26879172cb03a37ecd01e06d43396dbc16cf5233779f3b97d7ba7247b24c99e4",
+      "png_sha256": "1a6dc680a44192f4d2951428aa6a3f56fb7992b535f5a113255b0ac9cfe07cd3"
     },
     "eloise-1975.png": {
       "storm_id": "AL131975",
-      "svg_sha256": "53206abc13c24a20d5afff908b9f14936d287fc9dff99825cd73da6b3105f6a4",
-      "png_sha256": "edf7ab263a061003a40f31124063cb61834c811755a797409af1cf3d5306d3c3"
+      "svg_sha256": "3c56bf7bd33fac28880a93d3860c95384556c52a17f1026fc7dff5c27ed96c50",
+      "png_sha256": "008e34c5699b6be4d68f88131b54add6aa611ffae529f45986a06444a8f784ec"
     },
     "al011976.png": {
       "storm_id": "AL011976",
-      "svg_sha256": "1f6dfc874b5b633f5f14adfbd57c86d66293e10eb8498a5b9608264e02a3e8fb",
-      "png_sha256": "ace381e94c550dfb9925beb4d6b4856fe0a6998b4de468ac3752c6ed9bd3221f"
+      "svg_sha256": "00a1d9cb9cbff053b91686b903f4eb74ddee52597532f6a42aa92f4b98a2e9f2",
+      "png_sha256": "39b7fd1c8ecab4d4ea8ec4d8e241991b1672c4ac9c1c19482f891a6fc7da9f6d"
     },
     "belle-1976.png": {
       "storm_id": "AL071976",
-      "svg_sha256": "000324efebaf86a9958786b11ebf4f6df919cf224f1dab31fafd39682a12b466",
-      "png_sha256": "8b24516f2e0982ef20611c12c576972fd52a33fcf6e65bb3b124bd7f677a5f1f"
+      "svg_sha256": "059c3318f82fb5784351ed570f1f8a7458094c86be29583cf738a3aa4840ee31",
+      "png_sha256": "cc1e144e4e850af9e463fd2e09ecde4930d793bd816f8d47a6aba7448d1cb2ba"
     },
     "dottie-1976.png": {
       "storm_id": "AL081976",
-      "svg_sha256": "a5709429839deeea046756ecad4b2202e9b372900f7b6ae8f01faf882979d03b",
-      "png_sha256": "0801f72c9401b0662858172f0c7a13fe78c387dd04944114b8f99f4a62790c4b"
+      "svg_sha256": "01eb2173d9951c5a8b7c180a261731fa11de0906ab760be6e082a7d217da0306",
+      "png_sha256": "1a3d2ce8c45f571d071ee60542b37cc1333a16924b6fa1eae08264157cc1f72f"
     },
     "al141976.png": {
       "storm_id": "AL141976",
-      "svg_sha256": "95d1ccfa0fa7bdfd3eeb29dfbc617b28de1bd4722a484afb81340afc570461a9",
-      "png_sha256": "1e13f8926609ce6ab86e778e5640e6c55dad77263b5e2fb5f89918384c45e7b4"
+      "svg_sha256": "5c14b3c51c0359e5dea528e186e3bcb4283acb44374be7fc55226f7a733764da",
+      "png_sha256": "a1e3de6284cbfbeebebb310e0834e63067ba01d8bb1e6183f184249e857fbb93"
     },
     "babe-1977.png": {
       "storm_id": "AL061977",
-      "svg_sha256": "6b5c75713dfc3f7acf483812e31c98cb555b01b007b98e27b32704f3ff55cbda",
-      "png_sha256": "55359c5f281e6cf988a599dec0123687a8eba47038610e887e3b0d0376657b59"
+      "svg_sha256": "14e4821267e9d62360529904b75a2b2b6858488e561c9dce9b6fde863059f592",
+      "png_sha256": "a31a85d9cfc8a45009caea45a31d7de648e2dc588719401d641ea7c8d61a109f"
     },
     "amelia-1978.png": {
       "storm_id": "AL041978",
-      "svg_sha256": "2337801d8ba01513dc6508c7d742f879d49adbefbd122f2ba37772b5614d085e",
-      "png_sha256": "8d916510c867a68ee5d8c2cb37768ac133c212c109c34ee11cadc9945e21df3e"
+      "svg_sha256": "58d90c720820bee2ebf2db1efb566bf7e3a750d5e9ea40dcd2fd3b9b3ab921f4",
+      "png_sha256": "098f3ea51b7363a30bd955455ba0635b386296108f6d0bffba6b8827e65a5ec4"
     },
     "bob-1979.png": {
       "storm_id": "AL041979",
-      "svg_sha256": "a93704381c19591430ba39e705a68948a86941da9f583e590503bf805e7be3a4",
-      "png_sha256": "5241bdda39a582604ef5052ea203b5a0fb40895c919a9e67e52e180f4c725318"
+      "svg_sha256": "c3df204b00ebb024a27d6072b1f84c8ed9f5ec6b1591bc2070e01e16e831ad9d",
+      "png_sha256": "0e1846b27d67c3026b70a0afeda1e1664c09adfbde9b622a4c319fbbfd5e21c1"
     },
     "claudette-1979.png": {
       "storm_id": "AL061979",
-      "svg_sha256": "ef6d0cd4f40bb6120fd58fd218e6098d2944c4fd76cea04d71052c42cb51ffcb",
-      "png_sha256": "850bcd37bbb22516edce4d46ed18c54c4f124bae8f700b66122dd2d168ff12ff"
+      "svg_sha256": "27a0720eb375ff837da262ca7b03228ef7bb0b0608263ae0942e535fbaf47e25",
+      "png_sha256": "b1c2c3f12f32891583a37cffb4c07ff6819588430bb27b8ee1ad41a40a76f79d"
     },
     "david-1979.png": {
       "storm_id": "AL091979",
-      "svg_sha256": "80dd178249466d512109ced4f0c1a4408718c46f82a56887b73e4a2e4c8bc17a",
-      "png_sha256": "6a71326d0abf48a8b5cc960f1d56382501fa2998ff9f37ec7a06ca154e773b87"
+      "svg_sha256": "02269ea33439311091c585f9ed98c90d2e6096bd5dbf51b112e21f4d76851774",
+      "png_sha256": "0036cf13356223e1df57e3fd23aa5b2e70f705446fa22cc167a3e6adfdfb7328"
     },
     "frederic-1979.png": {
       "storm_id": "AL111979",
-      "svg_sha256": "5b9a45e23442a5ae1aaf55958210fadc4a6eafb7cc653191acd7048124ef2d8c",
-      "png_sha256": "75ba5223188cf4a8bf38ca1d0c55c14806366e65245fab83df2c97f60e250582"
+      "svg_sha256": "dd135a0125128784b885e48327e27b0f50c498a0c6520199a6a6dfe0832508ae",
+      "png_sha256": "29d9013e67e626fa54b01ed0689fb9d4cc4f04cb130cbd109fe4f264ff2604d8"
     },
     "allen-1980.png": {
       "storm_id": "AL041980",
-      "svg_sha256": "c5c832d11b862d4b013b6992f4712c939a3ebcb42f04928d45554465da751883",
-      "png_sha256": "c79285c91e6e87a1282152eb04461554a689e61eaf25eff241b62bca5de7c22c"
+      "svg_sha256": "b3328755ba25fb2a74a09dd66daafb0e0fb40b48286474bc3210020ea19fb008",
+      "png_sha256": "4958580a24fcac1c64ef7ccc2f35b8bada2f27999e647e0aa1c7b4f38db920e0"
     },
     "danielle-1980.png": {
       "storm_id": "AL111980",
@@ -2050,8 +2065,8 @@
     },
     "dennis-1981.png": {
       "storm_id": "AL101981",
-      "svg_sha256": "35ad58835f3906d9f10f6632b6fea3b1f538e74b4d86854e1fd231c6e63b5cef",
-      "png_sha256": "10fc38ccae46fb38998363626e2951cb40a4cbf4c8a8716047fad1aff898f0a5"
+      "svg_sha256": "b591124ca280b486edb66b307cba783d1f61fd158390c17c27ef0df7b98b95af",
+      "png_sha256": "f3a98e80a5fdc374c324b9fef1f87965a9ef59d71287a88ccbe378577e6d4aed"
     },
     "gert-1981.png": {
       "storm_id": "AL151981",
@@ -2065,8 +2080,8 @@
     },
     "chris-1982.png": {
       "storm_id": "AL051982",
-      "svg_sha256": "64088f38fcc403348cd417ca9d1a1180d3e99531cce237ce919e4ca2abe39739",
-      "png_sha256": "2919a91314e5d71a2109299677cbb25d69387942a2d8f3c823464d75063e79d5"
+      "svg_sha256": "f23fa93cd1b902f3900d5cab1eeb96d26cd2cbc33755056e62763b03f77db237",
+      "png_sha256": "a517dcc5d0d0319ed947e4affe4832c308a33a680549d106b826ee347c2b8b31"
     },
     "alicia-1983.png": {
       "storm_id": "AL031983",
@@ -2080,8 +2095,8 @@
     },
     "dean-1983.png": {
       "storm_id": "AL061983",
-      "svg_sha256": "6d0f64f000ffa27bff90fbbee2f662fb16e1df78c4514d8c0a9de67f74323dc2",
-      "png_sha256": "4804b9bf90e7dcdb52c769ba34d2bbbcce1f286b197220a023c5d2382f11b8cf"
+      "svg_sha256": "1191f1c26595d122a87b5199d55154258c5b9a08a5adabf5dc55594ad2e00203",
+      "png_sha256": "747f7d4409ec614062e601b9a610a27fee42fe5a8d73543adedb245209e491b6"
     },
     "diana-1984.png": {
       "storm_id": "AL101984",
@@ -2090,8 +2105,8 @@
     },
     "isidore-1984.png": {
       "storm_id": "AL151984",
-      "svg_sha256": "6aab035c420d7af2d2b6deff70424b7e62fb97b1ec8a3ae8ad71a6514cf1c200",
-      "png_sha256": "0a3546e990c2afe425e97696ddea286fdf384637dd0c4fd5d40b770e8c01df62"
+      "svg_sha256": "e1e92833f77729b34711749d6a9e30ea0d7cdb599e617b6dd741b4c54a58e796",
+      "png_sha256": "71bd229b56b9c55c9f846bc2527589afac03a7dab71753183c0f4e98a0244240"
     },
     "bob-1985.png": {
       "storm_id": "AL021985",
@@ -2155,8 +2170,8 @@
     },
     "beryl-1988.png": {
       "storm_id": "AL021988",
-      "svg_sha256": "b637a6317dc7c0b2bf1f63235050a1060bf34920d18b4ea524ed9a50ba45c64a",
-      "png_sha256": "a24c924f21f42f32be72044484101529f0e1553d80afbecf7edfcff61ac8d499"
+      "svg_sha256": "178d5d65ecb3f768795cdcda3ace5099d0f5017d5d256978615e453b8c4fca98",
+      "png_sha256": "04c96cdabc5c30ba0360c6aefc6340130539a6ac3285352c23e41067f178ff21"
     },
     "chris-1988.png": {
       "storm_id": "AL031988",
@@ -2925,8 +2940,8 @@
     },
     "iniki-1992.png": {
       "storm_id": "EP181992",
-      "svg_sha256": "497a1235888472bc029ec85a4e134fff920ec782f08e392a16f6568f27381964",
-      "png_sha256": "0a1aa388b883e89d4cd53b05cca4e9f700bbdcee3663ddbe4133ae1f16cdd34a"
+      "svg_sha256": "0064b5cd4fc5cbec33490a41e0b2046a5e5ea0ba79b49fc1996314d8cc71c77a",
+      "png_sha256": "77db3168ce6bd8a627383d3b8ad55dd4763644af8f1cc4f7a447ebdd3dbed0b7"
     },
     "iselle-2014.png": {
       "storm_id": "EP092014",
@@ -2935,8 +2950,8 @@
     },
     "darby-2016.png": {
       "storm_id": "EP052016",
-      "svg_sha256": "63b2252d4a37bfa529c0e5aafb14501f041018c7f90295d3ba093d2783a837b2",
-      "png_sha256": "67456dfb48b54cfc94993f4700c601d43c03b1c1717c4fd4eb9154770f4c40a8"
+      "svg_sha256": "59509fca5cf579be83f5bb42a82add49d82175d681a2d5a9db56ae8f41227797",
+      "png_sha256": "f782e3a056b9e3c480e915cdca9e7fa4d7b0931ce7bc5c2e19c32a44a77868d5"
     }
   }
 }

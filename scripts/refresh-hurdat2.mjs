@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_SOURCE_URL = 'https://www.nhc.noaa.gov/data/hurdat/';
-const SOURCE_LOCK_PATH = path.join(root, 'data/hurdat2-sources.json');
+const SOURCE_LOCK = 'data/hurdat2-sources.json';
 
 const TARGETS = {
   atlantic: {
@@ -110,6 +110,7 @@ export function buildSourceManifest(results) {
 export async function refreshHurdat2Files(options = {}) {
   const sourceUrl = options.sourceUrl || process.env.HURDAT2_SOURCE_URL || DEFAULT_SOURCE_URL;
   const apply = options.apply === true;
+  const outputRoot = options.root || root;
   const minBytes = options.minBytes || 100_000;
 
   const directoryHtml = await fetchText(sourceUrl);
@@ -124,7 +125,7 @@ export async function refreshHurdat2Files(options = {}) {
     const downloaded = normalizeHurdatText(await fetchText(url));
     validateHurdatText(downloaded, target, minBytes, candidate.file);
 
-    const localPath = path.join(root, target.localPath);
+    const localPath = path.join(outputRoot, target.localPath);
     const current = normalizeHurdatText(await readFile(localPath, 'utf8'));
     const changed = current !== downloaded;
     pendingWrites.push({ localPath, downloaded, changed });
@@ -146,10 +147,10 @@ export async function refreshHurdat2Files(options = {}) {
   if (apply) {
     for (const pending of pendingWrites) {
       if (!pending.changed) continue;
-      await writeFileAtomically(path.join(root, pending.localPath), pending.downloaded, 'utf8');
+      await writeFileAtomically(pending.localPath, pending.downloaded, 'utf8');
     }
     await writeFileAtomically(
-      SOURCE_LOCK_PATH,
+      path.join(outputRoot, SOURCE_LOCK),
       `${JSON.stringify(buildSourceManifest(results), null, 2)}\n`,
       'utf8',
     );
@@ -201,7 +202,7 @@ function revisionSortKey(token) {
 async function fetchText(url) {
   const res = await fetch(url, {
     headers: {
-      'user-agent': 'HurricaneMap HURDAT2 refresh helper',
+      'user-agent': 'Mozilla/5.0 (hurdat2 refresh)',
     },
   });
   if (!res.ok) {

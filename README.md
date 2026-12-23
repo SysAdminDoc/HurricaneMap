@@ -77,9 +77,9 @@ That runs every release gate through `scripts/run-gates.mjs` and reports every o
 
 ## Highlights
 
-- **587 storms · 750 landfall events · 370 hurricane-strength landfalls** spanning 1851-2025.
+- **590 storms · 755 landfall events · 379 hurricane-strength landfalls** spanning 1851-2025.
 - **Layer depth is not the same as best-track depth.** The best track reaches back to 1851. The archived radar loop covers 1995-2025 (138 storms), advisory replay 2008-2024 (51 storms), and surveyed high-water marks 2003-2024 (25 storms). The About dialog states both tiers from `data/coverage.json`, and `npm run test:coverage-claims` fails if this paragraph and that file disagree.
-- HURDAT2 was last revised 2026-02-27. NHC reissues it once a year in the spring, so the next revision is expected in 2027.
+- HURDAT2 was last revised 2026-09-29. NHC reissues it once a year in the spring, so the next revision is expected in 2027.
 - Both **Atlantic** and **Eastern North Pacific** HURDAT2 basins ingested (so storms like Iniki '92 on Kauai are included).
 - **Inferred-landfall detection** for storms whose 6-hourly track grazes U.S. land between synoptic times, which fixes Iniki and similar Pacific landfalls that don't carry an explicit `L` marker in HURDAT2.
 - **Hotspot / cold-spot analysis**: ranks every coastal state, lists ones that have never recorded a hurricane-strength landfall (Delaware, Maryland, Virginia, New Hampshire, Pennsylvania, DC).
@@ -134,7 +134,7 @@ Every release carries two offline builds. Neither needs Node, npm or a clone, an
 
 | Profile | Download | Unpacked | Contains |
 | --- | --- | --- | --- |
-| `core` | [`hurricanemap-1.11.1-core.tar.gz`](https://github.com/SysAdminDoc/HurricaneMap/releases/download/v1.11.1/hurricanemap-1.11.1-core.tar.gz) (6.2 MB) | 25.4 MB | The whole historical atlas: 587 storms, 750 landfalls, every panel and export |
+| `core` | [`hurricanemap-1.11.1-core.tar.gz`](https://github.com/SysAdminDoc/HurricaneMap/releases/download/v1.11.1/hurricanemap-1.11.1-core.tar.gz) (6.2 MB) | 25.4 MB | The whole historical atlas: 590 storms, 755 landfalls, every panel and export |
 | `full` | [`hurricanemap-1.11.1-full.tar.gz`](https://github.com/SysAdminDoc/HurricaneMap/releases/download/v1.11.1/hurricanemap-1.11.1-full.tar.gz) (489.9 MB) | 526.1 MB | Everything in `core` plus the 1,697 archived NEXRAD radar frames |
 
 Both archives are built reproducibly: entries sorted by name, timestamps and ownership pinned, so `npm run dist:package` on the same commit gives the same SHA-256. It needs GNU tar, and a tar built against a different zlib can still compress the same bytes differently, so treat a mismatch as a question rather than a verdict. The sums are published beside the archives in [`SHA256SUMS.txt`](https://github.com/SysAdminDoc/HurricaneMap/releases/download/v1.11.1/SHA256SUMS.txt), which is what to check a download against.
@@ -345,19 +345,22 @@ HurricaneMap/
 
 HURDAT2 marks a `L` record-identifier on track points where the cyclone center crosses a coastline. We use this **as the primary signal** for every landfall.
 
-For storms without an `L` marker, most commonly EPac/CPac storms hitting Hawaii (the marker convention is "continental U.S. only") and a handful of 1971-1990 storms (a documented HURDAT2 marking gap), we fall back to **inferred landfall detection**:
+For storms without an `L` marker, most commonly EPac/CPac storms hitting Hawaii (the marker convention is "continental U.S. only") and the storms of 1976-1982 (which HURDAT2 leaves unmarked), we fall back to **inferred landfall detection**:
 
 1. For each consecutive pair of 6-hourly track points, classify each as *inside-a-state* via point-in-polygon against the U.S. Census Bureau state boundaries.
 2. Whenever the track transitions from offshore → onshore while at TS+ intensity, that's a landfall.
-3. If both endpoints are offshore but the great-circle segment crosses land (which happens with small islands like Kauai), sample 10 mid-segment positions and place the inferred landfall at the first one inside a state polygon. Wind/pressure interpolated linearly.
-4. EPac-basin inferred landfalls are restricted to coastal Pacific states (HI, CA, OR, WA, AK). Otherwise EPac storms tracking up through Mexico produce spurious "landfalls" in landlocked Arizona / New Mexico.
-5. HURDAT2 `C` records mean closest approach without a subsequent landfall; the record and its adjacent track segments are excluded from inferred promotion.
+3. If both endpoints are offshore but the great-circle segment crosses land (which happens with small islands like Kauai), sample 10 mid-segment positions and place the inferred landfall at the first one inside a state polygon.
+4. The place and time are interpolated along the segment. A storm that is weaker at the next fix keeps its last wind and pressure over water, because it lost that strength ashore. One that is stronger gets values interpolated to the crossing.
+5. EPac-basin inferred landfalls are restricted to coastal Pacific states (HI, CA, OR, WA, AK). Otherwise EPac storms tracking up through Mexico produce spurious "landfalls" in landlocked Arizona / New Mexico.
+6. HURDAT2 `C` records mean closest approach without a subsequent landfall; the record and its adjacent track segments are excluded from inferred promotion.
 
 Inferred landfalls are flagged with an `inferred` tag in the storm panel so you can tell them apart from official `L`-marker landfalls.
 
-The build also ingests the [AOML detailed continental U.S. landfall table](https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html) as an independent ground-truth artifact, scored over every year the table gives a position for. That is 1851 to 2024: the current release matches 337 of 352 hurricane-strength continental reference rows against 362 detected landfalls, which is 93.1% precision and 95.7% recall, and leaves 15 reference rows unmatched. Precision and recall are also reported per decade, because an average across 174 years hides the era that is actually worst; the weakest is the 2020s at 83.3% recall, and no decade falls below 80%. Every unmatched reference row is listed in `data/aoml-landfalls.json` by storm id, date and category, so a disagreement can be looked at rather than taken on trust. A miss is not automatically a detection failure, since several are storms the atlas does record at a position or hour outside the 125 km / 12 hour matching window.
+The build also reads AOML's [detailed table of continental U.S. landfalls](https://web.archive.org/web/20261006170214/https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html) and scores the atlas against every hurricane in it that has a position, 1851 through 2024. The atlas matches 344 of the 359 reference landfalls (95.8%), and 344 of its own 366 have a match there (94.0%). A match means the same storm, within 125 km and 12 hours. Fifteen reference rows have none, and each is listed in `data/aoml-landfalls.json` by storm id, date and category so you can look it up. Some of those are storms the atlas does have, just at a point outside the window. The scores are also kept per decade, since an average across 174 years hides the weak spots. The weakest decade is the 2020s, at 83.3% (15 of 18).
 
-This check used to cover 1983-1990 only, sixteen rows at a perfect score, which said very little about whether the rest of the record is right. One caveat is worth stating plainly: AOML's table skips 1971-1982, which is most of HURDAT2's own 1971-1990 landfall marking gap and precisely the window the inferred-landfall pass exists to recover. Seven of the ten inferred hurricane-strength candidates fall in those years, so there is no reference to score them against; they are reported as unscoreable rather than counted as wrong.
+That table skips 1976-1982, the same seven years HURDAT2 leaves unmarked, so the inferred landfalls get their own check. AOML's [list of all U.S. hurricanes](https://web.archive.org/web/20261014113457/https://www.aoml.noaa.gov/hrd/hurdat/All_U.S._Hurricanes.html) gives a category for each state, and all eight hurricane landfalls the atlas infers for those years agree with it. It infers none for 1978, 1981 or 1982, and AOML lists none. Seven agree from the track alone. The eighth is Frederic in 1979, where the last wind over water (115 kt) reads one category too high, so the landfall is held to AOML's Category 3. AOML also rates David in South Carolina and Frederic in Mississippi. Both storms reached those states overland, which leaves no landfall to find.
+
+The AOML links go to the Internet Archive because the originals stopped loading in December 2026.
 
 ## Saffir-Simpson at landfall
 
@@ -374,10 +377,10 @@ A storm's **headline landfall category** is the highest category recorded at *an
 
 ## Known data quirks
 
-- **1971-1990 has known gaps in HURDAT2's continental-U.S. landfall marking.** Some real landfalls are missing or under-categorized; the inferred-landfall pass picks up most of them but a few are absent because the 6-hour track doesn't cross a polygon.
+- **HURDAT2 marks no continental-U.S. landfalls for 1976-1982.** The atlas works them out from the track. The hurricanes among them are checked against AOML. The tropical storms have no such reference, so one that only brushed the coast between two fixes could be missing.
 - **Pre-1944** (no aircraft reconnaissance) and **pre-late-1960s** (no satellite) systematically under-sample storm count and bias intensities low, see Landsea & Franklin 2013.
 - **Wind radii** (34/50/64 kt) only present from 2004 onward in HURDAT2; modern storms use them for 2D swaths, 3D wind cones, and the screening exposure metric. **Radius of maximum wind** only begins in 2021 and remains too sparse for historical comparison.
-- **Hawaii 1959 Hurricane Dot, 1992 Iniki** etc. are inferred landfalls because HURDAT2's `L` marker convention doesn't apply outside continental U.S. The category is interpolated from the nearest 6-hour position.
+- **Hawaii 1959 Hurricane Dot, 1992 Iniki** etc. are inferred landfalls because HURDAT2's `L` marker convention doesn't apply outside continental U.S. The category comes from the 6-hourly fixes on either side of the coast, as described above.
 
 ## Data Sources, Licensing & Attribution
 
@@ -396,7 +399,7 @@ Hand-maintained seasonal snapshots are time-bounded rather than silently treated
 | Dataset | Source | License | Citation |
 | --- | --- | --- | --- |
 | **HURDAT2 Best-Track** | [NOAA National Hurricane Center](https://www.nhc.noaa.gov/data/) | Public Domain (U.S. Govt) | Landsea, C. W. & Franklin, 2013 |
-| **Detailed U.S. Landfalls** | [AOML Hurricane Research Division](https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html) | Public Domain (U.S. Govt) | AOML detailed impact/landfall table |
+| **Detailed U.S. Landfalls** | [AOML Hurricane Research Division](https://web.archive.org/web/20261006170214/https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html) | Public Domain (U.S. Govt) | AOML detailed impact/landfall table |
 | **NEXRAD Radar Archive** | [Iowa State IEM](https://mesonet.agron.iastate.edu/) | Public Domain | Acknowledgment required |
 | **Population Density (GPWv4)** | [SEDAC via NASA Earthdata](https://www.earthdata.nasa.gov/data/catalog?portal=sedac) | CC BY 4.0 | [See attribution](LICENSE.md#population-density) |
 | **State Boundaries** | [U.S. Census Bureau TIGER](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html) | Public Domain | Acknowledgment required |
@@ -421,7 +424,7 @@ Hand-maintained seasonal snapshots are time-bounded rather than silently treated
 ### Data Accuracy Notes
 
 - **Pre-1944** (no aircraft) and **pre-1960s** (no satellite): lower completeness and accuracy
-- **1971-1990**: documented gaps in continental U.S. landfall marking in HURDAT2
+- **1976-1982**: HURDAT2 marks no continental U.S. landfalls, so these come from the track
 - **Historical uncertainty:** Pre-1900 tracks have ±100+ km uncertainty; modern (post-1960) ±10-20 km
 - **More details:** [Data Accuracy & Disclaimers in LICENSE.md](LICENSE.md#data-accuracy--disclaimers)
 
@@ -436,7 +439,7 @@ Hand-maintained seasonal snapshots are time-bounded rather than silently treated
 | Official forecast skill (2021-2025 OFCL vs post-season best track) | [NHC verification database](https://www.nhc.noaa.gov/verification/verify7.shtml). Regenerate `data/forecast-skill.json` with `node scripts/build-forecast-skill.mjs` |
 | Archived NHC advisories (2008-2024 U.S.-landfalling Atlantic storms) | From 2015, the [NHC product archive](https://www.nhc.noaa.gov/archive/), one forecast/advisory product per advisory. Before 2015, the [NHC GIS forecast archive](https://www.nhc.noaa.gov/gis/archive_forecast.php), which carries the cone polygon NHC published with each advisory. Regenerate `data/advisories.json` with `node scripts/build-advisories.mjs` |
 | Who these storms kill, 1963-2024 (linked, not bundled) | [Muller et al., *Continental United States direct Atlantic tropical cyclone fatalities: 1963-2024*, npj Natural Hazards 2026](https://doi.org/10.1038/s44304-026-00178-8). CC BY-NC-ND 4.0, so the atlas links it and carries none of its figures |
-| Format spec | [Landsea, C. W., *Atlantic hurricane database uncertainty*, MWR 2013](https://www.aoml.noaa.gov/hrd/Landsea/landsea-franklin-mwr2013.pdf) |
+| Format spec | [Landsea, C. W., *Atlantic hurricane database uncertainty*, MWR 2013](https://doi.org/10.1175/MWR-D-12-00254.1) |
 | Archived radar (NEXRAD composites) | [Iowa State IEM NEXRAD mosaic archive](https://mesonet.agron.iastate.edu/docs/nexrad_mosaic/), fetched live (CORS-enabled), no preprocessing |
 | State boundaries | [PublicaMundi MappingAPI](https://github.com/PublicaMundi/MappingAPI) (US Census Bureau TIGER) |
 | Map tiles | [OpenStreetMap standard tiles](https://www.openstreetmap.org/), darkened by CSS in the dark theme |
@@ -496,11 +499,11 @@ node scripts/refresh-hurdat2.mjs --dry-run
 node scripts/refresh-hurdat2.mjs --apply
 
 # Find the latest filenames at https://www.nhc.noaa.gov/data/hurdat/
-# Manual fallback example using a 2026 season update:
+# Manual fallback, with the files the atlas uses now:
 curl -sSL -o data/hurdat2-atlantic.txt \
-  "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2026-02272026.txt"
+  "https://www.nhc.noaa.gov/data/hurdat/hurdat2-1851-2025-092326.txt"
 curl -sSL -o data/hurdat2-nepac.txt \
-  "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2026-02272026.txt"
+  "https://www.nhc.noaa.gov/data/hurdat/hurdat2-nepac-1949-2025-092926.txt"
 
 python scripts/preprocess_hurdat2.py --generated-at 2026-08-02T00:00:00Z
 ```

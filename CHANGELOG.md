@@ -4,7 +4,18 @@ All notable changes to HurricaneMap.
 
 ## Unreleased
 
+### Changed
+- Storm tracks now come from the National Hurricane Center's September 2026 revision, which reworked 1971 to 1975. Eloise (1975) is a Category 3 in Florida instead of a tropical storm in Alabama, and Carmen (1974) is a Category 3 in Louisiana. Agnes (1972) in Florida, Edith (1971) in Louisiana and Fern (1971) in Texas are all Category 1. Iniki (1992) is a Category 4 in Hawaii.
+- Landfalls for 1976 to 1982, the years NHC leaves unmarked, use the wind at the coast instead of the first position inland. Frederic (1979) is a Category 3 in Alabama, Allen (1980) a Category 3 in Texas, and Belle (1976) and Bob (1979) are hurricanes again.
+- The map has 590 storms, 755 landfalls and 379 hurricane landfalls. Before, it had 587, 750 and 370.
+- Four storms joined: Heidi (1971), Alpha (1972) and two without names, AL071971 and AL041972. NHC removed AL021974, so its old page now sends you to the 1974 season.
+- Rain totals and storm damage were matched against the new tracks. Damage reports use NCEI's November 2026 files, which cover 158 storms (up from 155). Agnes has four tornadoes listed instead of three.
+
+### Added
+- Pages for the 1976 to 1982 hurricanes say how NOAA's own landfall list rates each state, and what differs from the map.
+
 ### Fixed
+- The links to NOAA's landfall list in About and the README work again. NOAA took the original pages down, so they open archived copies.
 - The More actions menu opens again. Its eight tools (publication image, summary report, track poster, QGIS export, landfall table, nearby search, evacuation zones and preparedness) were cut off by the header at every screen size and couldn't be clicked.
 - Header buttons no longer run past the edge of the header on tablets, or under the title when the app is in Spanish. No label breaks in the middle of a word.
 - Closing a tool you opened from More actions puts the keyboard focus back on that button. If the tool was slow to load, focus used to be lost.
