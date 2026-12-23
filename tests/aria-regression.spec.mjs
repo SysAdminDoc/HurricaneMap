@@ -678,6 +678,27 @@ test.describe('More actions answers a real pointer', () => {
         await page.waitForFunction(() => document.querySelector('#mobile-actions-menu')?.dataset.open === 'false');
         expect(await headerPosition()).toEqual(before);
       });
+
+      // Choosing a tool hides the button that was focused. When the tool's code
+      // took longer than a frame to arrive, its panel opened with nothing
+      // focused and had nowhere to send the reader on close.
+      test('closing a tool that was slow to load returns to the menu button', async ({ page }) => {
+        await page.route('**/src/prep.js', async route => {
+          await new Promise(resolve => setTimeout(resolve, 500));
+          await route.continue();
+        });
+        await prepareLocalizedPage(page, 'en');
+        await page.locator('#toggle-mobile-actions').focus();
+        await page.keyboard.press('Enter');
+        await menuSettledOpen(page);
+        await page.locator('#toggle-prep').focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#prep-panel')).toBeVisible();
+        await page.locator('#close-prep').focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#prep-panel')).toBeHidden();
+        await expect(page.locator('#toggle-mobile-actions')).toBeFocused();
+      });
     });
   }
 });

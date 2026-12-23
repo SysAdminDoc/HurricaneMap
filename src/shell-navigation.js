@@ -84,7 +84,7 @@ function wireMobileActionsMenu(trigger, menu) {
     else openMenu();
   });
   menu.addEventListener('click', event => {
-    if (event.target.closest('.icon-btn')) closeMenu();
+    if (event.target.closest('.icon-btn')) closeMenu({ restoreFocus: true });
   }, true);
   document.addEventListener('click', event => {
     if (menu.dataset.open !== 'true') return;
