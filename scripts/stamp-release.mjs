@@ -39,20 +39,22 @@ function patchArtifactField(source, artifactPath, key, value) {
   const entry = new RegExp(`(['\`]${artifactPath.replace(/[.*+?^$()|[\]\\]/g, '\\$&')}['\`]: Object\\.freeze\\(\\{[\\s\\S]*?\\n  \\}\\),)`);
   const match = source.match(entry);
   if (!match) throw new Error(`${PROVENANCE_PATH} has no ARTIFACTS entry for ${artifactPath}`);
-  const field = new RegExp(`(\\n    ${key}: )[^,\\n]+,`);
+  const field = new RegExp(`(\\n    ${key}: )[^\\n]+,(?=\\n)`);
   if (!field.test(match[1])) {
     throw new Error(`${PROVENANCE_PATH} entry for ${artifactPath} has no ${key} field`);
   }
-  return source.replace(match[1], match[1].replace(field, `$1${value},`));
+  return source.replace(match[1], match[1].replace(field, (_, name) => `${name}${value},`));
 }
 
 function literal(value) {
   if (Array.isArray(value)) return `[${value.map(literal).join(', ')}]`;
   if (value && typeof value === 'object') return `Object.freeze({ ${fields(value).join(', ')} })`;
-  return typeof value === 'string' ? `'${value}'` : String(value);
+  if (typeof value === 'string') return `'${value.replace(/[\\']/g, '\\$&')}'`;
+  if (value === undefined) throw new Error('data/coverage.json is missing a field the mirror needs');
+  return String(value);
 }
 
-const fields = object => Object.entries(object).map(([key, value]) => `${key}: ${literal(value)}`);
+const fields = object => Object.entries(object).map(([key, value]) => `${/^\w+$/.test(key) ? key : literal(key)}: ${literal(value)}`);
 
 /** Rewrite the coverage mirror's counts and years from data/coverage.json. */
 function patchCoverage(source, { catalog, datasets }) {
@@ -107,7 +109,7 @@ async function main() {
   const before = source;
 
   source = source
-    .replace(/(generated_at_utc: )'[^']*'/, `$1'${manifest.generated_at_utc}'`)
+    .replace(/(generated_at_utc: )'[^']*'/g, `$1'${manifest.generated_at_utc}'`)
     .replace(/(source_commit: )'[^']*'/g, `$1'${manifest.source_commit}'`)
     .replace(/(manifest_sha256: )'[^']*'/, `$1'${manifestDigest}'`);
 
@@ -117,9 +119,9 @@ async function main() {
     const artifact = artifactsByPath.get(artifactPath);
     if (!artifact) throw new Error(`the release manifest no longer describes ${artifactPath}`);
     source = patchArtifactField(source, artifactPath, 'bytes', String(artifact.bytes));
-    source = patchArtifactField(source, artifactPath, 'sha256', `'${artifact.sha256}'`);
-    source = patchArtifactField(source, artifactPath, 'source_url', `'${artifact.source_url}'`);
-    source = patchArtifactField(source, artifactPath, 'source_date', `'${artifact.source_date}'`);
+    source = patchArtifactField(source, artifactPath, 'sha256', literal(artifact.sha256));
+    source = patchArtifactField(source, artifactPath, 'source_url', literal(artifact.source_url));
+    source = patchArtifactField(source, artifactPath, 'source_date', literal(artifact.source_date));
   }
 
   source = patchCoverage(source, JSON.parse(await readFile(path.join(root, 'data/coverage.json'), 'utf8')));

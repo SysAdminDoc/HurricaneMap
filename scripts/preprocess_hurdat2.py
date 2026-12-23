@@ -508,7 +508,7 @@ def build_metadata(source_summaries, stats, outputs, generated_at, source_commit
         "outputs": output_files,
         "methodology": {
             "explicit_landfall_marker": "HURDAT2 records with rec_id L inside or near U.S. state polygons.",
-            "inferred_landfall_rule": "Storms without explicit U.S. L records are checked for TS+ water-to-land transitions against U.S. state polygons; HURDAT2 C (closest approach without a landfall) records and adjacent segments are excluded, as is any transition whose preceding fix is a landfall record outside the United States, because a centre already ashore cannot come ashore again. Texas landfalls are dropped for the storms AOML marks as having made landfall over Mexico first.",
+            "inferred_landfall_rule": "Storms without explicit U.S. L records are checked for TS+ water-to-land transitions against U.S. state polygons; HURDAT2 C (closest approach without a landfall) records and adjacent segments are excluded, as is any transition whose preceding fix is a landfall record outside the United States, because a centre already ashore cannot come ashore again. A storm that was ashore and is next placed within 0.05 degrees of land, the rounding of a track position, has not left. Wind and pressure are those of the last fix over water when the storm is weaker at the next one, and are interpolated when it is stronger. For 1976-1982 a landfall is never rated above the category AOML gives that state. Texas landfalls are dropped for the storms AOML marks as having made landfall over Mexico first.",
             "category_rule": "Saffir-Simpson category is computed from sustained wind in knots at U.S. landfall.",
         },
     }
@@ -1102,6 +1102,14 @@ def state_at_point(lon, lat, states):
     return None
 
 
+def may_be_ashore(lon, lat, mask):
+    """Whether land lies within the 0.05 degrees a track position is rounded by."""
+    return any(
+        point_over_land(lon + dx, lat + dy, mask)
+        for dx in (-0.05, 0, 0.05) for dy in (-0.05, 0, 0.05)
+    )
+
+
 def infer_landfall_candidates(track, states, basin, mask):
     """Find TS+ water-to-land candidates without promoting HURDAT2 C records.
 
@@ -1124,7 +1132,9 @@ def infer_landfall_candidates(track, states, basin, mask):
         return state and (allowed_states is None or state in allowed_states)
 
     def append_candidate(record, state):
-        if not allowed(state):
+        # Strength where it came ashore, not at the first fix inland: Debra 1978
+        # crossed the Louisiana coast at 50 kt and was a depression by then.
+        if not allowed(state) or record["status"] not in ("HU", "TS", "SS"):
             return
         candidates.append({
             "t": record["t"],
@@ -1154,7 +1164,7 @@ def infer_landfall_candidates(track, states, basin, mask):
     prev_state = None
     if first.get("rec") != "C":
         prev_state = state_at_point(first["lon"], first["lat"], states)
-        if prev_state and first["status"] in ("HU", "TS", "SS"):
+        if prev_state:
             append_candidate(first, prev_state)
 
     for i in range(1, len(track)):
@@ -1182,7 +1192,7 @@ def infer_landfall_candidates(track, states, basin, mask):
         came_ashore_abroad = a.get("rec") == "L" and not is_us_landfall_record(a, states)
 
         # Direct entry on a synoptic point.
-        if here_state and not prev_state and not came_ashore_abroad and b["status"] in ("HU", "TS", "SS"):
+        if here_state and not prev_state and not came_ashore_abroad:
             crossing = landfall_crossing(track, i, mask)
             if crossing is None:
                 # The mask does not call this fix land, or the track began
@@ -1206,7 +1216,7 @@ def infer_landfall_candidates(track, states, basin, mask):
                         crossing["fraction"], crossing["lon"], crossing["lat"], state,
                     )
         # Mid-segment crossing: both endpoints offshore but segment grazes land.
-        elif not here_state and not prev_state and not came_ashore_abroad and b["status"] in ("HU", "TS", "SS"):
+        elif not here_state and not prev_state and not came_ashore_abroad:
             for k in range(1, 10):
                 fraction = k / 10.0
                 mid_lon = a["lon"] + (b["lon"] - a["lon"]) * fraction
@@ -1219,7 +1229,11 @@ def infer_landfall_candidates(track, states, basin, mask):
                     break
                 append_crossing(a, b, fraction, mid_lon, mid_lat, mid_state)
                 break
-        prev_state = here_state
+        # A storm that was ashore hasn't left on the strength of a position the
+        # rounding could have put in the water. David 1979 followed Florida's
+        # east coast north, one fix read a mile offshore, and it came ashore twice.
+        still_ashore = prev_state and not here_state and may_be_ashore(b["lon"], b["lat"], mask)
+        prev_state = prev_state if still_ashore else here_state
 
     return candidates
 

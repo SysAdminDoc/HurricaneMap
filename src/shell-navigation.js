@@ -84,7 +84,8 @@ function wireMobileActionsMenu(trigger, menu) {
     else openMenu();
   });
   menu.addEventListener('click', event => {
-    if (event.target.closest('.icon-btn')) closeMenu({ restoreFocus: true });
+    // A link can click a tool while the menu is shut, and focus isn't its to move.
+    if (event.target.closest('.icon-btn')) closeMenu({ restoreFocus: menu.dataset.open === 'true' });
   }, true);
   document.addEventListener('click', event => {
     if (menu.dataset.open !== 'true') return;

@@ -30,7 +30,8 @@ assert scope["start_year"] == 1851 and scope["end_year"] == 2024, scope
 assert scope["minimum_category"] == 1
 
 detected = validation["detected"]
-assert detected["record_count"] == 366, detected
+# 1976-1982 is scored by state below, so its landfalls are not counted here.
+assert detected["record_count"] == 358, detected
 assert validation["ground_truth"]["record_count"] == 359, validation["ground_truth"]
 assert detected["matched_count"] == 344, detected
 
@@ -67,7 +68,7 @@ assert ratings == {
     "ALLEN": {"Texas": 3},
 }, ratings
 inferred = validation["inferred"]
-assert inferred["hurricane_strength_candidate_count"] == inferred["matched_count"] == 8, inferred
+assert inferred["hurricane_strength_candidate_count"] == inferred["matched_count"] == 7, inferred
 assert inferred["unscoreable_candidate_count"] == 0, inferred
 # The two states with no landfall to find: both hurricanes got there overland.
 assert [(row["name"], row["state"]) for row in inferred["unmatched_state_ratings"]] == [
@@ -79,6 +80,12 @@ published = {}
 for row in landfalls:
     if 1976 <= row["year"] <= 1982 and row["category"] >= 1:
         published.setdefault(row["name"], {})[row["state"]] = row["category"]
+assert sum(row["name"] == "DAVID" and row["state"] == "Florida" for row in landfalls) == 1
+# Tropical storms at the coast that were depressions by their first fix inland.
+assert [(row["name"], row["state"], row["wind"]) for row in landfalls
+        if row["storm_id"] in ("AL091978", "AL121979", "AL061981")] == [
+    ("DEBRA", "Louisiana", 50), ("ELENA", "Texas", 35), ("BRET", "Virginia", 50),
+]
 assert published == {
     "BELLE": {"New York": 1},
     "BABE": {"Louisiana": 1},
@@ -185,6 +192,22 @@ blank = infer_landfall_candidates([{**sea, "pres": None}, {**fix(15, 15, 1), "pr
 assert blank[0]["pres"] == 979, blank
 # The landfall is on the coast it crossed, not at the inland fix after it.
 assert (weaker[0]["lat"], weaker[0]["lon"], weaker[0]["t"]) == (20.0, 15.0, "2026-01-01T12:00:00Z"), weaker
+
+# What counts is the strength at the coast: a storm that is a depression by its
+# first fix inland still came ashore as a tropical storm. One that was already a
+# depression at sea did not.
+storm_at_sea = {**sea, "wind": 50, "status": "TS"}
+inland_depression = {**fix(15, 15, 1), "wind": 30, "status": "TD"}
+spent = infer_landfall_candidates([storm_at_sea, inland_depression], COASTAL_STATE, "AL", LAND)
+assert [(row["wind"], row["status"]) for row in spent] == [(50, "TS")], spent
+assert infer_landfall_candidates([{**storm_at_sea, "wind": 30, "status": "TD"}, inland_depression], COASTAL_STATE, "AL", LAND) == []
+
+# Positions are rounded to a tenth of a degree. One that far off the coast isn't
+# evidence that a storm left it; one well out to sea is.
+hugging = [sea, fix(15, 15, 1), fix(20.04, 15, 2), fix(15, 16, 3)]
+assert len(infer_landfall_candidates(hugging, COASTAL_STATE, "AL", LAND)) == 1
+left = [sea, fix(15, 15, 1), fix(21, 15, 2), fix(15, 16, 3)]
+assert len(infer_landfall_candidates(left, COASTAL_STATE, "AL", LAND)) == 2
 
 # An inferred landfall never outranks AOML's category for that state.
 offshore = {"wind": 115, "category": 4}

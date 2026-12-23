@@ -7,9 +7,11 @@ All notable changes to HurricaneMap.
 ### Changed
 - Storm tracks now come from the National Hurricane Center's September 2026 revision, which reworked 1971 to 1975. Eloise (1975) is a Category 3 in Florida instead of a tropical storm in Alabama, and Carmen (1974) is a Category 3 in Louisiana. Agnes (1972) in Florida, Edith (1971) in Louisiana and Fern (1971) in Texas are all Category 1. Iniki (1992) is a Category 4 in Hawaii.
 - Landfalls for 1976 to 1982, the years NHC leaves unmarked, use the wind at the coast instead of the first position inland. Frederic (1979) is a Category 3 in Alabama, Allen (1980) a Category 3 in Texas, and Belle (1976) and Bob (1979) are hurricanes again.
-- The map has 590 storms, 755 landfalls and 379 hurricane landfalls. Before, it had 587, 750 and 370.
-- Four storms joined: Heidi (1971), Alpha (1972) and two without names, AL071971 and AL041972. NHC removed AL021974, so its old page now sends you to the 1974 season.
-- Rain totals and storm damage were matched against the new tracks. Damage reports use NCEI's November 2026 files, which cover 158 storms (up from 155). Agnes has four tornadoes listed instead of three.
+- The map has 593 storms, 757 landfalls and 378 hurricane landfalls. Before, it had 587, 750 and 370.
+- Seven storms joined. Heidi (1971), Alpha (1972) and two without names, AL071971 and AL041972, come from the new tracks. Debra (1978), Elena (1979) and Bret (1981) were left out because they had weakened to depressions by their first position inland.
+- David (1979) counts once in Florida instead of twice. The second landfall rested on a position a mile offshore, closer than the track is precise.
+- NHC removed AL021974, so its old page now sends you to the 1974 season.
+- Rain totals and storm damage were matched against the new tracks. Damage reports use NCEI's latest files, which cover 159 storms (up from 155). Agnes has four tornadoes listed instead of three.
 - The seasonal outlook says when the season is over, keeps the last forecast labeled as the last one, and tells you NOAA's next outlook is due in May. An old forecast is never marked Current.
 - What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.
 

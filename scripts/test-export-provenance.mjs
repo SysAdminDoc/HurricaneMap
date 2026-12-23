@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 import { buildPublicationCSV } from '../src/export.js';
 import { buildExportProvenance } from '../src/export-provenance.js';
@@ -39,6 +40,16 @@ const storms = [{
   ],
 }];
 
+// The mirror every export embeds has to say what data/coverage.json says. The
+// stamp script used to refresh its counts and leave its date behind.
+const { datasets, ...coverageFacts } = JSON.parse(await readFile(new URL('../data/coverage.json', import.meta.url), 'utf8'));
+const expectedCoverage = {
+  ...coverageFacts,
+  datasets: datasets.map(({ id, value_status, lifecycle_status, basins, year_range, end_date, availability: { detail, ...availability } }) => (
+    { id, value_status, lifecycle_status, basins, year_range, end_date, availability }
+  )),
+};
+
 function assertProvenance(provenance, label) {
   assert.equal(provenance.schema_version, 1, `${label}: provenance schema version`);
   assert.equal(provenance.app_version, '1.11.1', `${label}: app version`);
@@ -46,7 +57,8 @@ function assertProvenance(provenance, label) {
   assert(provenance.data_release.source_commit.length === 40, `${label}: source commit`);
   assert(provenance.data_release.manifest_sha256.length === 64, `${label}: manifest hash`);
   assert(provenance.data_release.artifacts.length >= 5, `${label}: bound artifacts`);
-  assert.equal(provenance.data_release.coverage.catalog.storm_count, 590, `${label}: coverage storm count`);
+  assert.deepEqual(JSON.parse(JSON.stringify(provenance.data_release.coverage)), expectedCoverage, `${label}: coverage mirror`);
+  assert.equal(provenance.data_release.coverage.catalog.storm_count, 593, `${label}: coverage storm count`);
   assert.equal(provenance.data_release.coverage.datasets.find(dataset => dataset.id === 'radar-archive').availability.frames, 1697, `${label}: radar coverage`);
   assert.equal(provenance.data_release.coverage.datasets.find(dataset => dataset.id === 'ncei-billions').availability.runnable, false, `${label}: closed coverage`);
   assert(provenance.methodology.length >= 2, `${label}: methodology`);

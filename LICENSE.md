@@ -22,7 +22,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 **License:** Public Domain (U.S. Government Work)
 **Citation:** Landsea, C. W., and J. L. Franklin, 2013: The Atlantic Hurricane Database Re-analysis Project: Documentation for the 1851-2012 Alterations and Addition to the HURDAT2 Database. National Hurricane Center, 73 pp.
 **Data Coverage:** Atlantic basin (1851-2025), Eastern Pacific basin (1949-2025)
-**Last Update:** February 2026 (covers 2025 season)
+**Last Update:** September 2026 (covers 2025 season)
 
 HurricaneMap plots every recorded U.S. hurricane and tropical-storm landfall from the HURDAT2 database. This is the authoritative best-track archive maintained by the National Hurricane Center and is used by NOAA for all official post-season analyses.
 

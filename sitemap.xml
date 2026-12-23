@@ -2479,6 +2479,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://sysadmindoc.github.io/HurricaneMap/storms/bret-1981/</loc>
+    <lastmod>2026-09-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://sysadmindoc.github.io/HurricaneMap/storms/dennis-1981/</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>yearly</changefreq>
@@ -2527,7 +2533,19 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://sysadmindoc.github.io/HurricaneMap/storms/elena-1979/</loc>
+    <lastmod>2026-09-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://sysadmindoc.github.io/HurricaneMap/storms/amelia-1978/</loc>
+    <lastmod>2026-09-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://sysadmindoc.github.io/HurricaneMap/storms/debra-1978/</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>

@@ -429,9 +429,12 @@ def build_validation(records: list[dict], state_reference: dict) -> dict:
         and row.get("lat") is not None
         and row.get("lon") is not None
     ]
+    # The detailed table leaves these years out, so nothing in them can match it.
+    # They are scored by state further down instead.
+    first_year, last_year = state_reference["year_range"]
     predictions = [
         row for row in landfalls
-        if in_scope(row)
+        if in_scope(row) and not first_year <= row["year"] <= last_year
         and row.get("category", 0) >= GROUND_TRUTH_MIN_CATEGORY
         and row.get("state") not in NON_CONTINENTAL_STATES
     ]
@@ -443,7 +446,6 @@ def build_validation(records: list[dict], state_reference: dict) -> dict:
     # exists to recover, and the detailed table skips the same years. AOML's
     # state table does not, so an inferred landfall there is right when AOML
     # gives that storm the same category in that state.
-    first_year, last_year = state_reference["year_range"]
     ratings = {
         (row["year"], row["name"], rating["state"]): rating["category"]
         for row in state_reference["records"] for rating in row["states"]
@@ -452,9 +454,12 @@ def build_validation(records: list[dict], state_reference: dict) -> dict:
     by_state = [row for row in inferred_hurricane if first_year <= row["year"] <= last_year]
     by_position = [row for row in inferred_hurricane if row["year"] in covered_years]
     inferred_unscoreable = len(inferred_hurricane) - len(by_state) - len(by_position)
-    state_matches = [row for row in by_state if ratings.get((row["year"], row["name"], row["state"])) == row["category"]]
-    inferred_matched = len(state_matches) + len(match_records(truth, by_position))
-    rated_states_matched = {(row["year"], row["name"], row["state"]) for row in state_matches}
+    # One rating vouches for one landfall, so a second in the same state is a miss.
+    rated_states_matched = {
+        (row["year"], row["name"], row["state"]) for row in by_state
+        if ratings.get((row["year"], row["name"], row["state"])) == row["category"]
+    }
+    inferred_matched = len(rated_states_matched) + len(match_records(truth, by_position))
 
     # Which reference rows went unmatched, named well enough for someone to go
     # and look. A miss here is not automatically a detection failure: several
