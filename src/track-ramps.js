@@ -21,6 +21,8 @@
 // tritanopia.
 
 import { getDateLocale, t } from './i18n.js';
+import { presentNumber } from './metric-presenters.js';
+import { formatWind, windUnitLabel } from './settings.js';
 
 export const TRACK_COLOR_MODES = Object.freeze(['category', 'wind', 'pressure', 'month']);
 export const DEFAULT_TRACK_COLOR_MODE = 'category';
@@ -210,9 +212,11 @@ export function trackPointColor(mode, point) {
 function windBinLabel(index) {
   const lower = index === 0 ? 0 : WIND_BINS[index - 1];
   const upper = WIND_BINS[index];
-  if (!Number.isFinite(upper)) return t('trackColor.windFrom', String(lower));
-  if (index === 0) return t('trackColor.windUnder', String(upper));
-  return t('trackColor.windRange', String(lower), String(upper - 1));
+  if (!Number.isFinite(upper)) return t('trackColor.windFrom', formatWind(lower));
+  if (index === 0) return t('trackColor.windUnder', formatWind(upper));
+  // One under the next bin as printed, so mph reads 74-95 then 96-110 with no gap.
+  const last = presentNumber(Number(formatWind(upper, { suffix: false })) - 1);
+  return t('trackColor.windRange', formatWind(lower, { suffix: false }), `${last} ${windUnitLabel()}`);
 }
 
 function pressureBinLabel(index) {

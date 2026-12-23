@@ -8,10 +8,12 @@ import {
   MISSING_METRIC,
   presentCategory,
   presentDamageMillions,
+  presentDistance,
   presentFatalities,
   presentNumber,
   presentPressure,
   presentWind,
+  presentWindWithKnots,
   roundMetric,
   WIND_FACTORS,
 } from '../src/metric-presenters.js';
@@ -78,6 +80,16 @@ assert.equal(convertWindKnots(Number.NaN, 'mph'), null);
 assert.equal(presentWind(64, { unit: 'mph', decimals: null }), '74 mph');
 assert.equal(presentWind(64, { unit: 'mph', suffix: false }), '74');
 assert.equal(presentWind(null, { unit: 'mph' }), MISSING_METRIC);
+
+// The reader's unit leads and the recorded knots follow it.
+assert.equal(presentWindWithKnots(150, { unit: 'mph' }), '173 mph (150 kt)');
+assert.equal(presentWindWithKnots(150, { unit: 'kmh' }), '278 km/h (150 kt)');
+assert.equal(presentWindWithKnots(150), '150 kt');
+assert.equal(presentWindWithKnots(null, { unit: 'mph' }), MISSING_METRIC);
+assert.equal(presentDistance(160.9, { unit: 'mph' }), '100 mi');
+assert.equal(presentDistance(160.9), '100 mi');
+assert.equal(presentDistance(160.9, { unit: 'kmh' }), '161 km');
+assert.equal(presentDistance(null), MISSING_METRIC);
 
 assert.equal(roundMetric(115.078), 115);
 assert.equal(roundMetric(115.078, 2), 115.08);

@@ -20,7 +20,7 @@ import {
 } from './cone.js';
 import { hideGoesRealtimeContext, latestStormPoint, renderGoesRealtimeContext } from './goes-realtime.js';
 import { clearTropicalAlerts, renderTropicalAlerts } from './alerts.js';
-import { bearingDeg, compassLabel, kmToMi } from './metrics.js';
+import { bearingDeg, compassLabel } from './metrics.js';
 import { haversineKm } from './geodesy.js';
 import { loadUserPoint } from './user-point.js';
 import { clearPeakSurge, clearPeakSurgeCache, renderPeakSurge } from './peak-surge.js';
@@ -29,7 +29,7 @@ import {
   clearSurgeInundationCache,
   renderSurgeInundation,
 } from './surge-inundation.js';
-import { getSetting } from './settings.js';
+import { formatDistance, formatWindWithKnots, getSetting } from './settings.js';
 import { t } from './i18n.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
 import { renderTropicalOutlook } from './outlook.js';
@@ -105,7 +105,8 @@ export async function startActiveStormPolling() {
   document.addEventListener('hm-settings:change', (e) => {
     if (
       e.detail.key === 'nhcForecastCone' ||
-      e.detail.key === 'goesRealtime'
+      e.detail.key === 'goesRealtime' ||
+      e.detail.key === 'windUnit'
     ) {
       if (lastStorms) {
         renderActive(lastStorms);
@@ -380,7 +381,7 @@ function distanceFromUser([stormLat, stormLon]) {
     if (!Number.isFinite(point?.lat) || !Number.isFinite(point?.lon)) return '';
     const km = haversineKm(point.lat, point.lon, stormLat, stormLon);
     const dir = compassLabel(bearingDeg(point.lat, point.lon, stormLat, stormLon));
-    return ` · ${Math.round(kmToMi(km))} mi ${dir} of you`;
+    return ` · ${t('active.fromYou', formatDistance(km), dir)}`;
   } catch {
     return '';
   }
@@ -422,7 +423,7 @@ export function activeStormCardElement(storm, currentPoint, doc = globalThis.doc
   const summary = doc.createElement('p');
   summary.textContent = [
     classification,
-    Number.isFinite(intensity) ? `${intensity} kt` : '',
+    Number.isFinite(intensity) ? formatWindWithKnots(intensity) : '',
     Array.isArray(currentPoint) && currentPoint.every(Number.isFinite)
       ? `${currentPoint[0].toFixed(1)}, ${currentPoint[1].toFixed(1)}`
       : '',
@@ -462,7 +463,7 @@ async function renderActive(storms) {
         fillColor: ptc ? '#cba6f7' : '#89b4fa', fillOpacity: 0.95,
         dashArray: ptc ? '4 3' : null,
       }).bindTooltip(
-        escapeHtml(`${displayName}${s.classification ? ' · ' + (ptc ? t('active.ptc') : s.classification) : ''}${s.intensity ? ' · ' + s.intensity + ' kt' : ''}${distanceFromUser(cur)}`),
+        escapeHtml(`${displayName}${s.classification ? ' · ' + (ptc ? t('active.ptc') : s.classification) : ''}${s.intensity ? ' · ' + formatWindWithKnots(Number(s.intensity)) : ''}${distanceFromUser(cur)}`),
         { direction: 'top' },
       ).bindPopup(activeStormCardElement(s, cur), { className: 'active-storm-popup' }).addTo(layerGroup);
     }

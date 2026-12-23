@@ -10,6 +10,7 @@ import {
 } from './optional-feeds.js';
 import { mountOptionalFeedStatus } from './optional-feed-ui.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
+import { formatDistance, formatWindWithKnots, getSetting } from './settings.js';
 
 const SERVICE_ROOT = 'https://mapservices.weather.noaa.gov/tropical/rest/services/tropical/NHC_tropical_weather_summary/MapServer';
 const PRODUCT_URL = 'https://www.nhc.noaa.gov/aboutnhcgraphics.shtml';
@@ -260,10 +261,10 @@ export function renderWindContext(host, result) {
   const listRows = (rows, incomplete, emptyKey) =>
     rows.join('') + (incomplete ? note('windContext.incomplete') : rows.length ? '' : note(emptyKey));
   const probabilityRows = listRows(result.probabilities.map(item =>
-    `<li><strong>${item.knots} kt (${item.mph} mph)</strong><span>${escapeHtml(item.label)}</span></li>`),
+    `<li><strong>${escapeHtml(getSetting('windUnit') === 'kt' ? `${item.knots} kt (${item.mph} mph)` : formatWindWithKnots(item.knots))}</strong><span>${escapeHtml(item.label)}</span></li>`),
   result.incomplete.probabilities, 'windContext.noProbability');
   const arrivalRows = listRows(result.arrivals.map(item =>
-    `<li><strong>${escapeHtml(t(`windContext.${item.kind}`))}</strong><span>${escapeHtml(item.label)} · ${escapeHtml(t('windContext.nearest', Math.round(item.distanceKm)))}</span></li>`),
+    `<li><strong>${escapeHtml(t(`windContext.${item.kind}`))}</strong><span>${escapeHtml(item.label)} · ${escapeHtml(t('windContext.nearest', formatDistance(item.distanceKm)))}</span></li>`),
   result.incomplete.arrivals, 'windContext.noArrival');
 
   host.innerHTML = `<section class="wind-context" aria-live="polite">

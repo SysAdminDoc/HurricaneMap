@@ -9,13 +9,15 @@ import { exportChartAsPng, exportChartAsSvg } from './chart-export.js';
 import { togglePin } from './compare.js';
 import { showWindField, hideWindField } from './windfield.js';
 import {
-  CITY_RADIUS_KM, closestApproach, COASTAL_CITIES, computeCityReturnPeriods, kmToMi,
+  CITY_RADIUS_KM, closestApproach, COASTAL_CITIES, computeCityReturnPeriods,
   buildExports, downloadBlob,
 } from './metrics.js';
-import { formatWind } from './settings.js';
-import { MISSING_METRIC, presentNumber } from './metric-presenters.js';
+import { formatDistance, formatWindWithKnots, getSetting } from './settings.js';
+import {
+  KM_PER_NAUTICAL_MILE, MISSING_METRIC, presentDistance, presentNumber,
+} from './metric-presenters.js';
 import { escapeHtml, safeExternalUrl } from './html-utils.js';
-import { getDateLocale, t } from './i18n.js';
+import { t } from './i18n.js';
 import { replayConeEra } from './url-state.js';
 import {
   clearRetrospectiveCone,
@@ -33,13 +35,11 @@ import { clearRiskTrajectories, renderRiskTrajectories } from './art-mode.js';
 
 export function formatClosest(approach) {
   if (!approach) return MISSING_METRIC;
-  const mi = Math.round(approach.distance_mi);
-  const km = Math.round(approach.distance_km);
   const point = approach.track_point;
-  const wind = point.wind != null ? formatWind(point.wind) : MISSING_METRIC;
+  const wind = point.wind != null ? formatWindWithKnots(point.wind) : MISSING_METRIC;
   const date = formatTime(point.t);
-  return '<strong>' + mi.toLocaleString(getDateLocale()) + ' mi</strong> <span class="cp-meta-inline">('
-    + km.toLocaleString(getDateLocale()) + ' km) · ' + wind + ' · ' + date + '</span>';
+  return '<strong>' + formatDistance(approach.distance_km) + '</strong> <span class="cp-meta-inline">('
+    + presentDistance(approach.distance_km, { unit: getSetting('windUnit') === 'kmh' ? 'mph' : 'kmh' }) + ') · ' + wind + ' · ' + date + '</span>';
 }
 
 function formatReturnPeriods({ from, to, recordYears, cat1, cat3, cat5 }) {
@@ -48,8 +48,7 @@ function formatReturnPeriods({ from, to, recordYears, cat1, cat3, cat5 }) {
     if (count === 1) return t('panel.returnPeriodOnce', label, recordYears);
     return t('panel.returnPeriodMany', label, count, presentNumber(years, years < 10 ? 1 : 0));
   });
-  const miles = Math.round(kmToMi(CITY_RADIUS_KM));
-  return `<span class="return-periods-label">${t('panel.returnPeriodLabel', miles, from, to)}</span> ${items.join(' • ')}`;
+  return `<span class="return-periods-label">${t('panel.returnPeriodLabel', formatDistance(CITY_RADIUS_KM), from, to)}</span> ${items.join(' • ')}`;
 }
 
 // Exported so the panel can use the same toast rather than growing a second
@@ -204,8 +203,8 @@ function wireAdvisoryReplay(storm, initialReplay = null) {
       : '';
     status.textContent = summary.verifiedLeads
       ? [
-        t('advisoryReplay.verified', String(summary.verifiedLeads), String(summary.meanTrackErrorNmi)),
-        t('advisoryReplay.longest', String(summary.longestLeadHours), String(summary.longestLeadTrackErrorNmi)),
+        t('advisoryReplay.verified', String(summary.verifiedLeads), formatDistance(summary.meanTrackErrorNmi * KM_PER_NAUTICAL_MILE)),
+        t('advisoryReplay.longest', String(summary.longestLeadHours), formatDistance(summary.longestLeadTrackErrorNmi * KM_PER_NAUTICAL_MILE)),
       ].join(' ')
       : t('advisoryReplay.unverified');
     discussion.innerHTML = advisory.discussion

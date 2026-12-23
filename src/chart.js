@@ -13,6 +13,7 @@ import { categoryColor, formatTime, windToCategory } from './data.js';
 import { escapeHtml } from './html-utils.js';
 import { t } from './i18n.js';
 import { MISSING_METRIC } from './metric-presenters.js';
+import { formatWind, formatWindWithKnots, windUnitLabel } from './settings.js';
 
 /**
  * A category colour at a given opacity.
@@ -89,7 +90,7 @@ export function renderIntensityChart(container, storm, opts = {}) {
     const y = yWind(k);
     return `<g class="ax-tick">
       <line class="intensity-grid-line" x1="${M.left}" y1="${y}" x2="${M.left + PW}" y2="${y}" stroke-dasharray="2 3"/>
-      <text x="${M.left - 4}" y="${y + 3}" text-anchor="end">${k}</text>
+      <text x="${M.left - 4}" y="${y + 3}" text-anchor="end">${formatWind(k, { suffix: false })}</text>
     </g>`;
   }).join('');
   const presTicks = [880, 920, 960, 1000];
@@ -146,7 +147,7 @@ export function renderIntensityChart(container, storm, opts = {}) {
         <line class="intensity-ri-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="3" stroke-linecap="round"/>
         <circle class="intensity-ri-dot" cx="${x1}" cy="${y1}" r="3.5" stroke-width="0.6"/>
         <circle class="intensity-ri-dot" cx="${x2}" cy="${y2}" r="3.5" stroke-width="0.6"/>
-        <text class="intensity-ri-label" x="${xMid}" y="${yLabel}" text-anchor="middle" font-size="9" font-weight="600">⚡ RI +${ri.delta_kt} kt</text>
+        <text class="intensity-ri-label" x="${xMid}" y="${yLabel}" text-anchor="middle" font-size="9" font-weight="600">⚡ RI +${formatWind(ri.delta_kt)}</text>
       `;
     }
   }
@@ -154,7 +155,7 @@ export function renderIntensityChart(container, storm, opts = {}) {
   const svg = `
     <div class="intensity-chart">
       <div class="chart-legend">
-        <span class="cl-item"><span class="cl-swatch wind"></span>${t('chart.legendWind')}</span>
+        <span class="cl-item"><span class="cl-swatch wind"></span>${t('chart.legendWind', windUnitLabel())}</span>
         <span class="cl-item"><span class="cl-swatch pres"></span>${t('chart.legendPressure')}</span>
         <span class="cl-item cl-landfall">${t('chart.legendLandfall')}</span>
       </div>
@@ -208,7 +209,7 @@ export function renderIntensityChart(container, storm, opts = {}) {
     tooltip.hidden = false;
     tooltip.innerHTML = `
       <div class="tt-time">${escapeHtml(formatTime(r.t))}</div>
-      <div class="tt-row"><span>${t('table.column.wind')}</span><strong>${r.wind ?? MISSING_METRIC} kt</strong></div>
+      <div class="tt-row"><span>${t('table.column.wind')}</span><strong>${formatWindWithKnots(r.wind)}</strong></div>
       <div class="tt-row"><span>${t('table.column.pressure')}</span><strong>${r.pres ?? MISSING_METRIC} mb</strong></div>
       <div class="tt-row"><span>${t('chart.status')}</span><strong>${escapeHtml(r.status || MISSING_METRIC)} · ${catLabel}</strong></div>
     `;

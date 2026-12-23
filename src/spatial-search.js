@@ -4,7 +4,7 @@ import { getMap } from './map.js';
 import { escapeHtml, formatStormName } from './html-utils.js';
 import { showPanel, hidePanel } from './panels.js';
 import { t } from './i18n.js';
-import { formatWind } from './settings.js';
+import { formatDistance, formatWindWithKnots, getSetting } from './settings.js';
 import { cancelWindContext, renderWindContextForPoint } from './wind-context.js';
 import { clearUserPoint, loadUserPoint, saveUserPoint } from './user-point.js';
 
@@ -14,11 +14,9 @@ function getSavedUserPoint() {
 
 const L = window.L;
 
-const RADIUS_OPTIONS = [
-  { label: '50 mi', km: 80.5 },
-  { label: '100 mi', km: 160.9 },
-  { label: '200 mi', km: 321.9 },
-];
+// 50, 100 and 200 miles, or the round number of kilometers next to each.
+const RADIUS_OPTIONS = [80.5, 160.9, 321.9];
+const radiusLabel = km => formatDistance(getSetting('windUnit') === 'kmh' ? Math.round(km / 10) * 10 : km);
 
 let circle = null;
 let panelEl = null;
@@ -35,6 +33,11 @@ export function initSpatialSearch(onSelect) {
     if (!active) return;
     e.originalEvent.preventDefault();
     await performSearch(e.latlng.lat, e.latlng.lng);
+  });
+  document.addEventListener('hm-settings:change', ({ detail }) => {
+    if (detail.key !== 'windUnit' || !circle) return;
+    const { lat, lng } = circle.getLatLng();
+    performSearch(lat, lng, { show: false });
   });
 }
 
@@ -64,14 +67,14 @@ function clearSearch() {
   if (panelEl && !panelEl.hidden) hidePanel('spatial-results');
 }
 
-async function performSearch(lat, lon) {
+async function performSearch(lat, lon, { show = true } = {}) {
   const generation = ++searchGeneration;
   windContextController?.abort();
   windContextController = new AbortController();
   const map = getMap();
   if (circle) map.removeLayer(circle);
   circle = L.circle([lat, lon], {
-    radius: currentRadius.km * 1000,
+    radius: currentRadius * 1000,
     color: '#cba6f7',
     weight: 2,
     opacity: 0.7,
@@ -85,7 +88,7 @@ async function performSearch(lat, lon) {
   const landfallStorms = getAllStorms();
   const results = [];
   for (const storm of [...landfallStorms, ...(nearby ?? [])]) {
-    const pass = passThroughCircle(storm, lat, lon, currentRadius.km);
+    const pass = passThroughCircle(storm, lat, lon, currentRadius);
     if (!pass) continue;
     results.push({
       // Only a storm with a U.S. landfall has a page to open.
@@ -94,13 +97,17 @@ async function performSearch(lat, lon) {
       year: storm.year,
       how: describePass(storm, pass),
       category: pass.category,
-      distance_mi: Math.round(pass.distance_mi),
+      distance_km: pass.distance_km,
       bearing: compassLabel(bearingDeg(lat, lon, pass.track_point.lat, pass.track_point.lon)),
       peak_wind: pass.peak_wind,
       when: pass.track_point.t,
     });
   }
-  results.sort((a, b) => a.distance_mi - b.distance_mi);
+  results.sort((a, b) => a.distance_km - b.distance_km);
+  // Results claim the one side lane every panel shares. A redraw leaves a
+  // panel the reader minimized where it is.
+  ensurePanel();
+  if (show) showPanel('spatial-results');
   const windHost = renderResults(results, lat, lon, { complete: Boolean(nearby && landfallStorms.length) });
   renderWindContextForPoint(windHost, lat, lon, { signal: windContextController.signal }).then(() => {
     if (!active || generation !== searchGeneration) windHost.replaceChildren();
@@ -220,16 +227,13 @@ function renderResults(results, lat, lon, { complete }) {
   const spBody = ensurePanel();
   const held = spBody.contains(document.activeElement) ? document.activeElement : null;
   const countLabel = results.length === 1
-    ? t('spatial.countOne', currentRadius.label)
-    : t('spatial.countMany', results.length, currentRadius.label);
+    ? t('spatial.countOne', radiusLabel(currentRadius))
+    : t('spatial.countMany', results.length, radiusLabel(currentRadius));
 
   const radiusBtns = RADIUS_OPTIONS.map(r =>
-    `<button class="sp-radius-btn${r === currentRadius ? ' active' : ''}" data-km="${r.km}">${r.label}</button>`
+    `<button class="sp-radius-btn${r === currentRadius ? ' active' : ''}" data-km="${r}">${radiusLabel(r)}</button>`
   ).join('');
 
-  // Route through the shared panel manager: results claim the exclusive side
-  // lane instead of stacking on top of whatever panel was already open.
-  showPanel('spatial-results');
   spBody.innerHTML = `
     <div class="sp-header">
       <h2>${escapeHtml(t('spatial.near', lat.toFixed(2), lon.toFixed(2)))}</h2>
@@ -245,7 +249,7 @@ function renderResults(results, lat, lon, { complete }) {
       ${results.map(r => `
         <li${r.storm_id ? ` data-sid="${escapeHtml(r.storm_id)}" tabindex="0"` : ''}>
           <span class="sp-name">${escapeHtml(formatStormName(r.name))} ${escapeHtml(r.year)}</span>
-          <span class="sp-meta">${escapeHtml(categoryLabel(r.category))} · ${escapeHtml(r.distance_mi)} mi${r.bearing ? ` ${escapeHtml(r.bearing)}` : ''} · ${escapeHtml(formatWind(r.peak_wind))}</span>
+          <span class="sp-meta">${escapeHtml(categoryLabel(r.category))} · ${escapeHtml(formatDistance(r.distance_km))}${r.bearing ? ` ${escapeHtml(r.bearing)}` : ''} · ${escapeHtml(formatWindWithKnots(r.peak_wind))}</span>
           <span class="sp-pass">${escapeHtml(r.how)} · ${escapeHtml(t('spatial.closestAt', formatTime(r.when)))}</span>
         </li>
       `).join('')}
@@ -262,7 +266,7 @@ function renderResults(results, lat, lon, { complete }) {
 
   spBody.querySelectorAll('.sp-radius-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      currentRadius = RADIUS_OPTIONS.find(r => r.km === Number(btn.dataset.km)) || RADIUS_OPTIONS[1];
+      currentRadius = Number(btn.dataset.km);
       performSearch(lat, lon);
     });
   });

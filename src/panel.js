@@ -17,7 +17,7 @@ import {
   findPressureFall, computeTranslationStats, kmhToMph,
   findSimilarStorms, computeRIRiskScore, generateStormBiography,
 } from './metrics.js';
-import { formatWind, getSetting } from './settings.js';
+import { formatWind, formatWindWithKnots, getSetting } from './settings.js';
 import { escapeHtml, formatStormName } from './html-utils.js';
 import { t } from './i18n.js';
 import {
@@ -40,7 +40,7 @@ import { renderStormEventsSummary } from './storm-events.js';
 import { clearRetrospectiveCone, coneEraOptions } from './cone-retro.js';
 import { clearAdvisoryReplay } from './advisory-replay.js';
 import { clearRiskTrajectories } from './art-mode.js';
-import { presentPressure, MISSING_METRIC } from './metric-presenters.js';
+import { presentPressure, MISSING_METRIC, WIND_FACTORS } from './metric-presenters.js';
 import { renderForecastSkill } from './forecast-skill.js';
 import { formatClosest, wirePanelControls } from './panel-controls.js';
 import { renderDaysAtIntensity, renderSimilarStorms } from './panel-analysis.js';
@@ -238,29 +238,31 @@ function render(storm, landfall, allStorms, advisoryReplay = null, renderSeq = s
   const aceStr = Number.isFinite(ace.value) ? formatNumber(ace.value, 1) : MISSING_METRIC;
   const ri = findRapidIntensification(storm.track);
   const riBadge = ri
-    ? `<span class="storm-flag ri-flag" title="Rapid intensification: gained ${ri.delta_kt} kt in ${Math.round(ri.hours)}h (${formatTime(ri.from_t)} → ${formatTime(ri.to_t)}). NHC threshold is ≥30 kt / 24h.">${t('panel.riFlag', ri.delta_kt)}</span>`
+    ? `<span class="storm-flag ri-flag" title="${escapeHtml(t('panel.riTitle', formatWindWithKnots(ri.delta_kt), Math.round(ri.hours), formatTime(ri.from_t), formatTime(ri.to_t), formatWindWithKnots(30)))}">${t('panel.riFlag', formatWind(ri.delta_kt))}</span>`
     : '';
 
   const pressureFall = findPressureFall(storm.track);
   const pfBadge = pressureFall
-    ? `<span class="storm-flag pf-flag" title="Explosive deepening: pressure dropped ${formatNumber(pressureFall.drop_mb, 0)} mb in ${Math.round(pressureFall.hours)}h (${formatTime(pressureFall.from_t)} → ${formatTime(pressureFall.to_t)}). The conventional 'explosive' threshold is ≥20 mb / 24h.">${t('panel.pressureFallFlag', formatNumber(pressureFall.drop_mb, 0))}</span>`
+    ? `<span class="storm-flag pf-flag" title="${escapeHtml(t('panel.pressureFallTitle', formatNumber(pressureFall.drop_mb, 0), Math.round(pressureFall.hours), formatTime(pressureFall.from_t), formatTime(pressureFall.to_t)))}">${t('panel.pressureFallFlag', formatNumber(pressureFall.drop_mb, 0))}</span>`
     : '';
 
   // Compute RI risk score
   const riRisk = computeRIRiskScore(storm, allStorms);
-  const riRiskTitle = `RI Risk Score: Based on ${riRisk.similar_count} similar historical storms (peak wind ±15kt, genesis month ±1mo, first-24h gain ±10kt). ${riRisk.ri_count} of them experienced RI (≥30kt/24h). Probability: ${Math.round(riRisk.probability * 100)}%.`;
+  const riRiskTitle = t('panel.riRiskTitle', riRisk.similar_count, formatWindWithKnots(15), formatWindWithKnots(10), riRisk.ri_count, Math.round(riRisk.probability * 100));
   const riRiskIcon = riRisk.category === 'high' ? '🔴' : riRisk.category === 'medium' ? '🟡' : '🟢';
   const riRiskTile = `<div class="stat" title="${escapeHtml(riRiskTitle)}"><div class="label">${t('panel.riRiskLabel')} <span class="metric-info">ⓘ</span></div><div class="value">${riRiskIcon} ${riRisk.category === 'high' ? t('panel.riskHigh') : riRisk.category === 'medium' ? t('panel.riskMedium') : t('panel.riskLow')}</div></div>`;
   const exposure = estimatePopulationExposure(storm);
   const exposureTile = renderExposureStatTile(exposure);
 
   const transStats = computeTranslationStats(storm.track);
+  const formatSpeed = kmh => formatWind(kmh / WIND_FACTORS.kmh);
   const transStr = transStats
-    ? `${formatNumber(transStats.mean_kmh, 0)} km/h <span style="font-size:11px;color:var(--subtext)">(${formatNumber(kmhToMph(transStats.mean_kmh), 0)} mph)</span>`
+    ? `${formatSpeed(transStats.mean_kmh)} <span style="font-size:11px;color:var(--subtext)">(${getSetting('windUnit') === 'kt' ? `${formatNumber(kmhToMph(transStats.mean_kmh), 0)} mph` : `${formatNumber(transStats.mean_kmh / WIND_FACTORS.kmh, 0)} kt`})</span>`
     : MISSING_METRIC;
   const transTitle = transStats
-    ? `Mean forward speed: ${formatNumber(transStats.mean_kmh, 1)} km/h. Peak: ${formatNumber(transStats.max_kmh, 0)} km/h${transStats.stalled_hours > 0 ? ` · stalled (<10 km/h) for ${formatNumber(transStats.stalled_hours, 0)} h total` : ''}.`
-    : 'Translation speed unavailable — insufficient consecutive obs.';
+    ? t('panel.speedTitle', formatSpeed(transStats.mean_kmh), formatSpeed(transStats.max_kmh))
+      + (transStats.stalled_hours > 0 ? ` ${t('panel.speedStalled', formatSpeed(10), formatNumber(transStats.stalled_hours, 0))}` : '')
+    : t('panel.speedUnavailable');
 
   // Default closest-pass city: prefer one in the storm's first landfall state, else Miami.
   const defaultCity = pickDefaultCity(storm);
@@ -268,7 +270,7 @@ function render(storm, landfall, allStorms, advisoryReplay = null, renderSeq = s
   const impacts = getImpactsFor(storm.id);
 
   // Generate storm biography
-  const biography = generateStormBiography(storm, impacts);
+  const biography = generateStormBiography(storm, impacts, { windUnit: getSetting('windUnit') });
 
   // Populate the sticky header with title and action buttons
   stickyHeader.innerHTML = `
@@ -276,7 +278,7 @@ function render(storm, landfall, allStorms, advisoryReplay = null, renderSeq = s
       <h2 id="storm-panel-title">${escapeHtml(heading)}</h2>
       <div class="meta-row">
         <span class="cat-pill ${categoryClass(lfCat)}">${t('panel.catAtLandfall', lfLabel)}</span>
-        <span>${t('panel.peakIntensityLabel')} <strong>${peakLabel} ${storm.peak_wind_kt} kt</strong></span>
+        <span>${t('panel.peakIntensityLabel')} <strong>${peakLabel} ${formatWind(storm.peak_wind_kt)}</strong></span>
         <span>${storm.basin === 'EP' ? t('panel.basinEastPacific') : t('panel.basinAtlantic')}</span>
         <span>${escapeHtml(storm.id)}</span>
       </div>

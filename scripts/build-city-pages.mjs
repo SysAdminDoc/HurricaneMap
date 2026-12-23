@@ -16,6 +16,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { presentWindWithKnots } from '../src/metric-presenters.js';
 import { CITY_RADIUS_KM, COASTAL_CITIES, computeCityReturnPeriods, kmToMi, passThroughCircle } from '../src/metrics.js';
 import { decodeNearbyPasses, getCoverageYearRange } from '../src/data.js';
 import {
@@ -77,7 +78,7 @@ function formatInterval({ count, years }, recordYears) {
 }
 
 function formatWind(value) {
-  return Number.isFinite(value) ? `${Math.round(value)} kt` : 'Not recorded';
+  return presentWindWithKnots(value, { unit: 'mph', missing: 'Not recorded' });
 }
 
 function formatDistance(km) {

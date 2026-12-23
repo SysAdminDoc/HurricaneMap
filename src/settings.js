@@ -9,7 +9,9 @@ import {
   createVersionedRecord,
   migrateVersionedRecord,
 } from './schema-contract.js';
-import { presentWind } from './metric-presenters.js';
+import {
+  presentDistance, presentWind, presentWindWithKnots, WIND_LABELS,
+} from './metric-presenters.js';
 
 const STORAGE_KEY = 'hm-settings-v1';
 
@@ -204,7 +206,7 @@ function attachSystemContrastListener() {
 
 // --- Wind-unit conversion ----------------------------------------------------
 // HURDAT2 stores sustained wind in knots. Convert per current setting.
-const WIND_UNIT_LABEL = { kt: 'kt', mph: 'mph', kmh: 'km/h' };
+export const windUnitLabel = () => WIND_LABELS[getSetting('windUnit')];
 
 export function formatWind(kt, opts = {}) {
   return presentWind(kt, {
@@ -213,6 +215,10 @@ export function formatWind(kt, opts = {}) {
     suffix: opts.suffix !== false,
   });
 }
+
+export const formatWindWithKnots = kt => presentWindWithKnots(kt, { unit: getSetting('windUnit') });
+
+export const formatDistance = km => presentDistance(km, { unit: getSetting('windUnit') });
 
 // --- Saffir-Simpson palette --------------------------------------------------
 // Default = Catppuccin Mocha hues (matches CSS vars in :root).

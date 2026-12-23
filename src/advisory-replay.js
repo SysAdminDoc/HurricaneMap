@@ -16,7 +16,9 @@ import { escapeHtml } from './html-utils.js';
 import { t } from './i18n.js';
 import { buildConeEnvelope, loadConeRadii } from './cone-retro.js';
 import { getMapOverlayColor } from './map-colors.js';
+import { KM_PER_NAUTICAL_MILE } from './metric-presenters.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
+import { formatDistance, formatWindWithKnots } from './settings.js';
 
 const ADVISORIES_URL = new URL('../data/advisories.json', import.meta.url);
 
@@ -220,8 +222,8 @@ export async function renderAdvisory(storm, { map, record, coneEra = '2025', ind
       const current = index === 0;
       const error = errorByLead.get(tau);
       const detail = error
-        ? t('advisoryReplay.pointVerified', leadLabel(tau), String(wind), String(error[1]))
-        : t('advisoryReplay.point', leadLabel(tau), String(wind));
+        ? t('advisoryReplay.pointVerified', leadLabel(tau), formatWindWithKnots(wind), formatDistance(error[1] * KM_PER_NAUTICAL_MILE))
+        : t('advisoryReplay.point', leadLabel(tau), formatWindWithKnots(wind));
       window.L.circleMarker([lat, lon], {
         radius: current ? 5 : 3.5,
         color: getMapOverlayColor('forecast'),

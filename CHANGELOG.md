@@ -5,6 +5,8 @@ All notable changes to HurricaneMap.
 ## Unreleased
 
 ### Changed
+- The wind unit you pick now applies across the app. With mph selected, the storm panel, comparison, nearby search, intensity chart, color legend and forecast replay lead with mph and miles, and the panels keep knots in parentheses. Pick km/h and distances switch to kilometers. City pages list mph first too.
+- Tooltips on the storm panel's badges and speeds are translated into Spanish and Haitian Creole.
 - Storm tracks now come from the National Hurricane Center's September 2026 revision, which reworked 1971 to 1975. Eloise (1975) is a Category 3 in Florida instead of a tropical storm in Alabama, and Carmen (1974) is a Category 3 in Louisiana. Agnes (1972) in Florida, Edith (1971) in Louisiana and Fern (1971) in Texas are all Category 1. Iniki (1992) is a Category 4 in Hawaii.
 - Landfalls for 1976 to 1982, the years NHC leaves unmarked, use the wind at the coast instead of the first position inland. Frederic (1979) is a Category 3 in Alabama, Allen (1980) a Category 3 in Texas, and Belle (1976) and Bob (1979) are hurricanes again.
 - The map has 593 storms, 757 landfalls and 378 hurricane landfalls. Before, it had 587, 750 and 370.

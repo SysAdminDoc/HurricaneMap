@@ -9,6 +9,7 @@ import { escapeHtml } from './html-utils.js';
 import { t } from './i18n.js';
 import { categoryStrength } from './data.js';
 import { haversineKm } from './geodesy.js';
+import { formatDistance } from './settings.js';
 import {
   beginOptionalFeed,
   cancelOptionalFeed,
@@ -179,7 +180,7 @@ function stationCard(result, landfallMs) {
     <div class="tide-station">
       <div class="tide-station-head">
         <strong>${escapeHtml(station.name)}${station.state ? `, ${escapeHtml(station.state)}` : ''}</strong>
-        <span class="tide-km">${Math.round(station.km)} km</span>
+        <span class="tide-km">${formatDistance(station.km)}</span>
       </div>
       ${chartSvg(result, landfallMs)}
       ${peakLine}

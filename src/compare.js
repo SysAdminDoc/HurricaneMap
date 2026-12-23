@@ -336,6 +336,7 @@ export function openComparePanel() {
 // hexes were theme-invariant and there was nothing to update, which is also why
 // they were unreadable in the light theme.
 document.addEventListener('hm-settings:change', event => {
+  if (event.detail?.key === 'windUnit') refreshComparePanelIfOpen();
   if (!['theme', 'palette', 'highContrast'].includes(event.detail?.key)) return;
   const map = getMap();
   for (const pin of pinned) {

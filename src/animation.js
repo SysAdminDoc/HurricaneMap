@@ -14,7 +14,7 @@ import { categoryColor, formatTime, windToCategory, categoryLabel } from './data
 import { getStormRadarFrames } from './radar.js';
 import { escapeHtml, formatStormName } from './html-utils.js';
 import { t } from './i18n.js';
-import { getSetting } from './settings.js';
+import { formatWind, getSetting } from './settings.js';
 import { createRadarImageOverlay } from './radar-palette.js';
 
 const L = window.L;
@@ -383,8 +383,7 @@ export class TrackAnimator {
   updateControlsHud(sample, progress, fromScrub = false) {
     if (!this.controls) return;
     const cat = windToCategory(sample.wind);
-    const wind = sample.wind != null ? Math.round(sample.wind) : null;
-    const meta = `${formatTime(sample.t)} · ${categoryLabel(cat)} · ${sample.status} · ${wind ?? '?'} kt`;
+    const meta = `${formatTime(sample.t)} · ${categoryLabel(cat)} · ${sample.status} · ${formatWind(sample.wind)}`;
     this.controls.querySelector('.anim-meta').textContent = meta;
     const liveRegion = this.controls.querySelector('.anim-live-region');
     const announcementBucket = Math.min(10, Math.floor(progress * 10));

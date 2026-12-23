@@ -4,7 +4,9 @@ import {
 } from './impact-utils.js';
 import { windToCategory } from './data.js';
 import { csvEscape } from './csv.js';
-import { presentNumber, MISSING_METRIC } from './metric-presenters.js';
+import {
+  MILES_PER_KM, MISSING_METRIC, presentNumber, presentWindWithKnots,
+} from './metric-presenters.js';
 import { buildCitation, citationCommentLines } from './citation.js';
 import {
   haversineKm as geodesicDistanceKm,
@@ -22,7 +24,6 @@ import {
 // Authored 2026-05-03 for HurricaneMap v0.4.0 to surface ACE, rapid
 // intensification windows, and closest-pass distances to U.S. coastal cities.
 
-const KM_TO_MI = 0.621371;
 const RI_THRESHOLD_KT = 30;      // standard NHC RI definition
 const RI_WINDOW_HOURS = 24;
 const TS_THRESHOLD_KT = 34;      // ACE only counts obs ≥ TS-force
@@ -141,7 +142,7 @@ function haversineKm(lat1, lon1, lat2, lon2) {
 }
 
 export function kmToMi(km) {
-  return km * KM_TO_MI;
+  return km * MILES_PER_KM;
 }
 
 /** Initial great-circle bearing from point 1 to point 2, degrees 0-360. */
@@ -603,7 +604,7 @@ export function computeTranslationStats(track) {
 
 /** km/h → mph helper for display. */
 export function kmhToMph(kmh) {
-  return kmh * KM_TO_MI;
+  return kmh * MILES_PER_KM;
 }
 
 /** Days-at-intensity histogram.
@@ -994,7 +995,7 @@ export function computeRIRiskScore(targetStorm, allStorms) {
  *  Synthesizes key metrics and events into a 3-4 sentence narrative.
  *  Returns a string suitable for display in the storm panel.
  */
-export function generateStormBiography(storm, impacts) {
+export function generateStormBiography(storm, impacts, { windUnit = 'kt' } = {}) {
   const nameStr = storm.name && storm.name !== 'UNNAMED' ? storm.name : 'an unnamed storm';
   const yearStr = storm.year || '?';
   
@@ -1039,14 +1040,14 @@ export function generateStormBiography(storm, impacts) {
   const ri = findRapidIntensification(storm.track);
   const pf = findPressureFall(storm.track);
   const features = [];
-  if (ri) features.push(`underwent rapid intensification (+${ri.delta_kt} kt in 24h)`);
+  if (ri) features.push(`underwent rapid intensification (+${presentWindWithKnots(ri.delta_kt, { unit: windUnit })} in 24h)`);
   if (pf) features.push(`experienced explosive deepening (−${pf.drop_mb} mb pressure drop)`);
   if (storm.us_landfall_count > 2) features.push('impacted multiple states');
   
   const featureStr = features.length > 0 ? ` The storm ${features.join(', ')}.` : '';
   
   // Assemble biography
-  return `${nameStr.toUpperCase()} (${yearStr}) was a ${catDescriptor} that formed in ${genesisMonth} in ${region} and ${landfallStr}, with peak intensity of ${storm.peak_wind_kt} kt${impactStr}.${featureStr}`;
+  return `${nameStr.toUpperCase()} (${yearStr}) was a ${catDescriptor} that formed in ${genesisMonth} in ${region} and ${landfallStr}, with peak intensity of ${presentWindWithKnots(storm.peak_wind_kt, { unit: windUnit })}${impactStr}.${featureStr}`;
 }
 
 /** Format the optional impact clause shared by biography display and exports. */

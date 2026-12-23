@@ -15,8 +15,9 @@ import {
   presentCategory,
   presentNumber,
   presentPressure,
-  presentWind,
+  presentWindWithKnots,
   MISSING_METRIC,
+  WIND_FACTORS,
 } from './metric-presenters.js';
 import { csvEscape } from './csv.js';
 import { formatStormName } from './html-utils.js';
@@ -59,7 +60,7 @@ const COMPARISON_ROW_DEFINITIONS = Object.freeze([
     direction: 'higher',
     card: true,
     getValue: pin => finiteOrNull(pin?.storm?.peak_wind_kt),
-    formatValue: (value, { windUnit }) => presentWind(value, { unit: windUnit }),
+    formatValue: (value, { windUnit }) => presentWindWithKnots(value, { unit: windUnit }),
   },
   {
     id: 'minimum-pressure',
@@ -139,17 +140,17 @@ const COMPARISON_ROW_DEFINITIONS = Object.freeze([
     kind: 'number',
     direction: 'higher',
     getValue: pin => finiteOrNull(computeTranslationStats(trackFor(pin))?.mean_kmh),
-    formatValue: value => presentNumber(value, 1),
+    formatValue: (value, { windUnit }) => presentWindWithKnots(value === null ? null : value / WIND_FACTORS.kmh, { unit: windUnit }),
   },
   {
     id: 'rapid-intensification',
     labelKey: 'compare.metric.rapidIntensification',
     kind: 'text',
     getValue: pin => findRapidIntensification(trackFor(pin)),
-    formatValue: (value, { translate }) => value
+    formatValue: (value, { translate, windUnit }) => value
       ? translate(
         'compare.riDetected',
-        `+${presentNumber(value.delta_kt)} kt`,
+        `+${presentWindWithKnots(value.delta_kt, { unit: windUnit })}`,
         presentNumber(Math.round(value.hours)),
       )
       : translate('compare.riNone'),
@@ -219,7 +220,7 @@ export function buildComparisonCSVText({
     translate('compare.narrativesTitle'),
     `${translate('compare.narrativeLanguage')},${escapeCSV(translate('compare.narrativeLanguageEnglish'))}`,
     ...storms.map(pin => escapeCSV(
-      `${formatStormName(pin.name, { unnamed: 'Unnamed' })} (${pin.year}): ${generateStormBiography(pin.storm, {})}`,
+      `${formatStormName(pin.name, { unnamed: 'Unnamed' })} (${pin.year}): ${generateStormBiography(pin.storm, {}, { windUnit })}`,
     )),
   ];
   return [

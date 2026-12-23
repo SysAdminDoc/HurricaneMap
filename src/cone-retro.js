@@ -12,7 +12,9 @@ import {
   initialBearingDeg,
   toDegrees,
 } from './geodesy.js';
+import { KM_PER_NAUTICAL_MILE } from './metric-presenters.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
+import { formatDistance } from './settings.js';
 
 const RADII_URL = new URL('../data/cone-radii.json', import.meta.url);
 
@@ -230,7 +232,7 @@ export async function renderRetrospectiveCone(storm, { map, era = '2026', ellips
         color,
         fillOpacity: 1,
         className: 'cone-retro-lead',
-      }).bindTooltip(escapeHtml(`${sample.hours} h · ${sample.radius} n mi`), { direction: 'top' }).addTo(layerGroup);
+      }).bindTooltip(escapeHtml(`${sample.hours} h · ${formatDistance(sample.radius * KM_PER_NAUTICAL_MILE)}`), { direction: 'top' }).addTo(layerGroup);
     }
     updateLegend({ era: String(era), ellipse, sampleYears: eraData.sampleYears });
     return { status: 'rendered', sampleCount: samples.length, era: String(era), ellipse };

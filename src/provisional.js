@@ -12,10 +12,10 @@ import {
 import { escapeHtml, safeExternalUrl } from './html-utils.js';
 import { t } from './i18n.js';
 import { announceToLiveRegion, segmentColor } from './map.js';
-import { presentPressure } from './metric-presenters.js';
+import { MILES_PER_KM, presentPressure } from './metric-presenters.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
 import { ensureMapLegend } from './optional-feed-ui.js';
-import { formatWind, getSetting } from './settings.js';
+import { formatDistance, formatWindWithKnots, getSetting } from './settings.js';
 
 const DATA_URL = new URL('../data/provisional-season.json', import.meta.url);
 const WARNINGS = { hurricane: 'provisional.hurricaneWarning', 'tropical-storm': 'provisional.stormWarning' };
@@ -37,7 +37,7 @@ function describe(event) {
   const { storm } = event;
   if (storm.landfalls.length) return t('provisional.landfall', event.place, event.state);
   if (event.kind === 'straddled') return t('provisional.straddled', event.state);
-  return t('provisional.passed', `${event.miles} mi`, event.place, event.state);
+  return t('provisional.passed', formatDistance(event.miles / MILES_PER_KM), event.place, event.state);
 }
 
 function popupContent(event) {
@@ -48,7 +48,7 @@ function popupContent(event) {
     <h3 tabindex="-1">${escapeHtml(storm.name)} ${event.year} <span class="provisional-badge">${escapeHtml(t('provisional.badge'))}</span></h3>
     <p><strong>${escapeHtml(describe(event))}</strong></p>
     <p>${escapeHtml(formatTime(event.t))}<br>${escapeHtml([
-      categoryLabel(event.category), formatWind(event.wind), event.pres && presentPressure(event.pres),
+      categoryLabel(event.category), formatWindWithKnots(event.wind), event.pres && presentPressure(event.pres),
     ].filter(Boolean).join(' · '))}${event.warning ? `<br>${escapeHtml(t(WARNINGS[event.warning], event.area))}` : ''}</p>
     <p class="provisional-note">${escapeHtml(t('provisional.popupNote', event.year))}</p>
     <a href="${safeExternalUrl(storm.source.url)}" target="_blank" rel="noopener">${escapeHtml(t(`provisional.source.${storm.source.kind}`))}</a>`;

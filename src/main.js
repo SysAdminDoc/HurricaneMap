@@ -643,6 +643,7 @@ function wireSettingsControls() {
       applyFilters();
     }
     if (e.detail.key === 'windUnit') {
+      renderTrackColorLegend(getSetting('trackColorBy'), { continuous: getSetting('continuousTrackColor') });
       refreshOpenStormPanel();
     }
     if (e.detail.key === 'damageMode') {

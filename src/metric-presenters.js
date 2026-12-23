@@ -20,7 +20,10 @@ export const WIND_FACTORS = Object.freeze({
   kmh: 1.852,
 });
 
-const WIND_LABELS = Object.freeze({
+export const MILES_PER_KM = 0.621371;
+export const KM_PER_NAUTICAL_MILE = 1.852;
+
+export const WIND_LABELS = Object.freeze({
   kt: 'kt',
   mph: 'mph',
   kmh: 'km/h',
@@ -75,6 +78,18 @@ export function presentWind(knots, {
     ? String(Math.round(converted))
     : converted.toFixed(decimals);
   return suffix ? `${value} ${WIND_LABELS[unit]}` : value;
+}
+
+/** A wind in the reader's unit, then in the knots NHC records: "173 mph (150 kt)". */
+export function presentWindWithKnots(knots, { unit = 'kt', missing = MISSING_METRIC } = {}) {
+  const wind = presentWind(knots, { unit, missing });
+  return unit === 'kt' || !Number.isFinite(knots) ? wind : `${wind} (${presentWind(knots)})`;
+}
+
+/** A distance in the units that go with the wind unit: kilometers with km/h, miles otherwise. */
+export function presentDistance(km, { unit = 'kt', missing = MISSING_METRIC } = {}) {
+  if (!Number.isFinite(km)) return missing;
+  return unit === 'kmh' ? `${presentNumber(km)} km` : `${presentNumber(km * MILES_PER_KM)} mi`;
 }
 
 export function presentPressure(pressureMb, { missing = MISSING_METRIC } = {}) {
