@@ -8,8 +8,8 @@ const APP_VERSION = '1.11.1';
 
 const RELEASE = Object.freeze({
   generated_at_utc: '2026-12-23T00:00:00Z',
-  source_commit: 'caa122ec84c134789a2b15fba483400bfd058081',
-  manifest_sha256: 'a28d179f38d8f866164d3383d1ac16f9320252a620690840569f202d060def8d',
+  source_commit: '985c51585891967d542375faba429b5ae4ddf9c7',
+  manifest_sha256: 'c4d52f2718141fe3dc24ddfa869111f377063030f4e41ae3f443c898fb55728c',
   algorithm: 'SHA-256',
 });
 
@@ -25,7 +25,7 @@ const ARTIFACTS = Object.freeze({
   'data/coverage.json': Object.freeze({
     path: 'data/coverage.json',
     bytes: 19202,
-    sha256: '6f2850fe00db7bb1f7699e26aec1b15f69bdc81246b9bf62b6aba3f55f3cf8ac',
+    sha256: '6eb40542ba350fa719b5bd5340b9aa59288f3d1fc8d8e3d11fcbfc3cd80dfcea',
     source_url: 'https://github.com/SysAdminDoc/HurricaneMap',
     source_date: '2026-12-23',
     schema_version: 1,
@@ -73,7 +73,7 @@ const ARTIFACTS = Object.freeze({
   'data/metadata.json': Object.freeze({
     path: 'data/metadata.json',
     bytes: 8978,
-    sha256: '7ebb6d433b8866b907d51ea94db78d11580fc6003e2afaa19505cd6922bdf739',
+    sha256: 'f6a323480cc1ca535020326597f9cbb0d6183df3452b5a4968461c97e13d7ca1',
     source_url: 'https://www.nhc.noaa.gov/data/hurdat/',
     source_date: '2026-12-23',
     schema_version: 1,
@@ -99,7 +99,7 @@ const ARTIFACTS = Object.freeze({
 const COVERAGE = Object.freeze({
   schema_version: 1,
   generated_at_utc: '2026-12-23T00:00:00Z',
-  source_commit: 'caa122ec84c134789a2b15fba483400bfd058081',
+  source_commit: '985c51585891967d542375faba429b5ae4ddf9c7',
   catalog: Object.freeze({
     basins: ['AL', 'EP'],
     year_range: [1851, 2025],
