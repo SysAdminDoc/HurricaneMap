@@ -60,7 +60,7 @@ test.afterAll(async () => {
   await new Promise(resolve => server.close(resolve));
 });
 
-async function prepareLocalizedPage(page, locale) {
+async function prepareLocalizedPage(page, locale, settings = {}) {
   await page.route('https://**/*', route => {
     const url = new URL(route.request().url());
     if (url.hostname === 'www.nhc.noaa.gov' && url.pathname === '/CurrentStorms.json') {
@@ -68,7 +68,7 @@ async function prepareLocalizedPage(page, locale) {
     }
     return route.abort();
   });
-  await page.addInitScript(({ language, fixedNow }) => {
+  await page.addInitScript(({ language, fixedNow, overrides }) => {
     const NativeDate = Date;
     class FixedDate extends NativeDate {
       constructor(...args) {
@@ -93,8 +93,9 @@ async function prepareLocalizedPage(page, locale) {
       highContrast: false,
       reducedMotion: true,
       locale: language,
+      ...overrides,
     }));
-  }, { language: locale, fixedNow: FIXED_NOW });
+  }, { language: locale, fixedNow: FIXED_NOW, overrides: settings });
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => {
     const loading = document.querySelector('#loading');
@@ -464,6 +465,219 @@ test.describe('mobile accessibility journeys', () => {
       await page.waitForFunction(() => document.querySelector('#mobile-actions-menu')?.dataset.open === 'true');
       await dispatchDomKey(page, '#toggle-mobile-actions', 'Escape');
       await page.waitForFunction(() => document.querySelector('#mobile-actions-menu')?.dataset.open === 'false' && document.activeElement?.id === 'toggle-mobile-actions');
+    });
+  }
+});
+
+// Every other journey in this file opens the menu with domClick, which calls
+// element.click() and so works on a button nobody can see. The menu was clipped
+// to nothing by its own header for five months with this file green. These
+// tests press the painted pixel instead, and never let Playwright scroll the
+// button into view first, because an overflow: hidden header scrolls too.
+test('a selected button keeps its label in forced colors', async ({ page }) => {
+  await prepareLocalizedPage(page, 'en');
+  await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active' });
+  await domClick(page, '#toggle-settings');
+  await page.waitForSelector('#settings-menu:popover-open', { timeout: 5_000 });
+
+  // Computed colours look right even when the browser paints a plate of the
+  // text's own shade behind it, so this counts what reached the screen.
+  const pill = page.locator('#settings-menu .settings-pill[aria-checked="true"]').first();
+  const label = await pill.evaluate(element => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const { x, y, width, height } = range.getBoundingClientRect();
+    return { x, y, width, height };
+  });
+  const png = (await page.screenshot({ clip: label })).toString('base64');
+  const lightShare = await page.evaluate(async data => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height).data;
+    let light = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i] + pixels[i + 1] + pixels[i + 2] > 600) light += 1;
+    }
+    return light / (pixels.length / 4);
+  }, png);
+  expect(lightShare, 'the label is a solid block').toBeLessThan(0.7);
+  expect(lightShare, 'the label has no ink').toBeGreaterThan(0.05);
+});
+
+// The palettes' ink rules and a few hover rules are written to win, so each of
+// these once put a theme colour on the system's highlight.
+for (const [forced, settings] of [
+  ['dark', { theme: 'dark', palette: 'colorblind' }],
+  ['dark', { theme: 'light' }],
+  ['light', { theme: 'light', palette: 'colorblind', highContrast: true }],
+]) {
+  test(`selected and hovered controls use the system highlight: ${forced}, ${Object.values(settings).join(' ')}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', forcedColors: 'active', colorScheme: forced });
+    await prepareLocalizedPage(page, 'en', settings);
+    const offPair = selector => page.evaluate(target => {
+      const probe = document.createElement('i');
+      probe.style.cssText = 'forced-color-adjust: none; color: HighlightText; background: Highlight';
+      document.body.append(probe);
+      const { color, backgroundColor } = getComputedStyle(probe);
+      probe.remove();
+      const found = [...document.querySelectorAll(target)];
+      if (!found.length) return [`${target} matches nothing`];
+      return found
+        .map(element => ({ label: element.textContent.trim(), style: getComputedStyle(element) }))
+        .filter(({ style }) => style.color !== color || style.backgroundColor !== backgroundColor || style.forcedColorAdjust !== 'none')
+        .map(({ label, style }) => `${label}: ${style.color} on ${style.backgroundColor}`);
+    }, selector);
+
+    await page.hover('.leaflet-control-zoom-in');
+    await expect.poll(() => offPair('.leaflet-control-zoom-in')).toEqual([]);
+    await domClick(page, '#toggle-filters');
+    await page.waitForSelector('.filters:not(.collapsed) .cat-btn.on');
+    await page.mouse.move(0, 0);
+    await expect.poll(() => offPair('.cat-btn.on')).toEqual([]);
+    await domClick(page, '#toggle-globe3d');
+    await page.hover('#globe3d-reset');
+    await expect.poll(() => offPair('#globe3d-reset')).toEqual([]);
+  });
+}
+
+for (const locale of ['en', 'es', 'ht']) {
+  test(`header buttons fit their header in ${locale}`, async ({ page }) => {
+    await prepareLocalizedPage(page, locale);
+    for (const width of [721, 768, 1123, 1124, 1366]) {
+      await page.setViewportSize({ width, height: 844 });
+      const problems = await page.evaluate(() => {
+        const box = selector => document.querySelector(selector).getBoundingClientRect();
+        const header = box('.app-header');
+        const title = box('.title-block');
+        const buttons = [...document.querySelectorAll('.header-actions > .icon-btn')].filter(button => button.checkVisibility());
+        const found = buttons.length < 9 ? [`only ${buttons.length} buttons`] : [];
+        for (const button of buttons) {
+          const { left, right, top, bottom } = button.getBoundingClientRect();
+          if (right > header.right || top < header.top || bottom > header.bottom) found.push(`${button.id} leaves the header`);
+          if (left < title.right) found.push(`${button.id} covers the title`);
+          const label = button.querySelector('.header-action-label');
+          if (!label?.checkVisibility()) continue;
+          if (label.scrollHeight > label.clientHeight + 1 || label.scrollWidth > label.clientWidth + 1) found.push(`${label.textContent} is cut off`);
+          const text = label.firstChild;
+          for (const word of text.data.matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            if (new Set([...range.getClientRects()].map(rect => rect.top)).size > 1) found.push(`${word[0]} breaks in the middle`);
+          }
+        }
+        return found;
+      });
+      expect(problems, `${width}px`).toEqual([]);
+    }
+  });
+}
+
+test('the phone header keeps its buttons in while More actions is open', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await prepareLocalizedPage(page, 'en');
+  await domClick(page, '#toggle-mobile-actions');
+  await expect(page.locator('#mobile-actions-menu')).toHaveAttribute('data-open', 'true');
+  const outside = await page.evaluate(() => {
+    const header = document.querySelector('.app-header').getBoundingClientRect();
+    const rail = document.querySelector('.header-actions').getBoundingClientRect();
+    const hit = document.elementFromPoint(header.right + 3, rail.top + rail.height / 2);
+    return hit?.closest('.header-actions') ? hit.closest('button')?.id || 'rail' : '';
+  });
+  expect(outside, 'a button hangs over the edge of the header').toBe('');
+});
+
+test.describe('More actions answers a real pointer', () => {
+  const tools = [
+    { id: '#export-publication', download: true },
+    { id: '#generate-report', download: true },
+    { id: '#export-qgis', download: true },
+    { id: '#toggle-poster', opens: '#poster-view' },
+    { id: '#toggle-table-view', opens: '#table-view-panel' },
+    { id: '#toggle-spatial-search', pressed: true },
+    { id: '#toggle-evac', opens: '#evac-panel' },
+    { id: '#toggle-prep', opens: '#prep-panel' },
+  ];
+
+  async function pressPainted(page, selector, touch) {
+    const aim = () => page.evaluate(target => {
+      const element = document.querySelector(target);
+      const box = element.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const top = document.elementFromPoint(x, y);
+      return { x, y, hit: top && element.contains(top) ? target : top?.id || top?.className?.toString() || String(top) };
+    }, selector);
+    // A panel opening runs a view transition that covers the page while it plays.
+    await expect.poll(async () => (await aim()).hit, { message: `what a pointer reaches at the center of ${selector}`, timeout: 5_000 }).toBe(selector);
+    const { x, y } = await aim();
+    if (touch) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+  }
+
+  const menuSettledOpen = page => page.waitForFunction(() => {
+    const menu = document.querySelector('#mobile-actions-menu');
+    return menu?.dataset.open === 'true' && getComputedStyle(menu).visibility === 'visible'
+      && menu.getAnimations({ subtree: true }).every(animation => animation.playState !== 'running');
+  });
+
+  async function openMenu(page, touch) {
+    await pressPainted(page, '#toggle-mobile-actions', touch);
+    await menuSettledOpen(page);
+  }
+
+  for (const width of [390, 768, 1366]) {
+    for (const touch of [false, true]) {
+      test.describe(`${width}px by ${touch ? 'touch' : 'mouse'}`, () => {
+        test.use({ viewport: { width, height: 844 }, hasTouch: touch });
+
+        test('every tool opens', async ({ page }) => {
+          test.setTimeout(120_000);
+          await prepareLocalizedPage(page, 'en');
+          for (const tool of tools) {
+            await openMenu(page, touch);
+            const download = tool.download ? page.waitForEvent('download', { timeout: 20_000 }) : null;
+            await pressPainted(page, tool.id, touch);
+            if (download) await download;
+            if (tool.pressed) await expect(page.locator(tool.id)).toHaveAttribute('aria-pressed', 'true');
+            if (tool.opens) await expect(page.locator(tool.opens)).toBeVisible({ timeout: 20_000 });
+            if (tool.pressed || tool.opens) {
+              // Through a blank page, so the open panel isn't restored from the URL.
+              await page.goto('about:blank');
+              await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+              await page.waitForFunction(() => document.querySelector('#loading')?.style.display === 'none');
+            }
+          }
+        });
+      });
+    }
+
+    test.describe(`${width}px by keyboard`, () => {
+      test.use({ viewport: { width, height: 844 } });
+
+      test('tabbing through the menu leaves the header where it was', async ({ page }) => {
+        await prepareLocalizedPage(page, 'en');
+        const headerPosition = () => page.evaluate(() => {
+          const header = document.querySelector('.app-header');
+          const mark = document.querySelector('.brand-mark').getBoundingClientRect();
+          return { scrollTop: header.scrollTop, scrollLeft: header.scrollLeft, markTop: mark.top, markLeft: mark.left };
+        });
+        const before = await headerPosition();
+        await page.locator('#toggle-mobile-actions').focus();
+        await page.keyboard.press('Enter');
+        await menuSettledOpen(page);
+        for (const tool of tools) {
+          await page.keyboard.press('Tab');
+          expect(await page.evaluate(() => document.activeElement?.closest('#mobile-actions-menu') !== null), `Tab left the menu before ${tool.id}`).toBe(true);
+        }
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => document.querySelector('#mobile-actions-menu')?.dataset.open === 'false');
+        expect(await headerPosition()).toEqual(before);
+      });
     });
   }
 });

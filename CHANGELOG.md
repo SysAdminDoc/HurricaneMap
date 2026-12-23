@@ -5,6 +5,9 @@ All notable changes to HurricaneMap.
 ## Unreleased
 
 ### Fixed
+- The More actions menu opens again. Its eight tools (publication image, summary report, track poster, QGIS export, landfall table, nearby search, evacuation zones and preparedness) were cut off by the header at every screen size and couldn't be clicked.
+- Header buttons no longer run past the edge of the header on tablets, or under the title when the app is in Spanish. No label breaks in the middle of a word.
+- In Windows high contrast themes, the selected button and the one under the pointer show their labels. They used to be blank blocks, or dark text on a dark highlight.
 - Opening the map no longer deletes the offline copies of other sites hosted at the same address.
 
 ## v1.11.1: Three corrections to the coastline release (2026-09-10)

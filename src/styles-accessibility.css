@@ -557,16 +557,28 @@ html.high-contrast #map .leaflet-tile-pane {
     forced-color-adjust: auto;
   }
 
-  button:hover,
-  button[aria-pressed="true"],
-  button[aria-checked="true"],
-  .cat-btn.on,
-  .settings-pill.on,
-  .settings-action.on,
-  [role="button"][aria-pressed="true"] {
-    background: Highlight;
-    color: HighlightText;
-    border-color: Highlight;
+  /* The highlighted controls opt out of forced colours in the components layer.
+     That is inherited, so text inside would go back to its theme colour.
+     Zero specificity lets any swatch or pill rule here still win. */
+  :where(
+    button:hover:not(:disabled),
+    .leaflet-control-zoom a:hover,
+    button[aria-pressed="true"],
+    button[aria-checked="true"],
+    .cat-btn.on,
+    .settings-pill.on,
+    .settings-action.on,
+    [role="button"][aria-pressed="true"]
+  ) :where(*) {
+    color: inherit;
+  }
+
+  .settings-menu-header :is(h2, p),
+  .settings-section > h3,
+  .settings-label,
+  .settings-help,
+  .settings-toggle-copy :is(span, small) {
+    color: CanvasText;
   }
 
   button:disabled,
@@ -662,11 +674,6 @@ html.high-contrast #map .leaflet-tile-pane {
     color: ButtonText;
     border-color: ButtonText;
     box-shadow: none;
-  }
-
-  .leaflet-control-zoom a:hover {
-    background: Highlight;
-    color: HighlightText;
   }
 
   .leaflet-control-attribution a {

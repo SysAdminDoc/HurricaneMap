@@ -289,6 +289,29 @@ input[type="search"]::placeholder {
 
 .cat-btn.on.cat-5  { background: var(--cat-5);  color: var(--base); border-color: var(--cat-5); }
 
+/* Selected and hovered controls in the reader's own highlight colours. The
+   browser paints a Canvas-coloured plate behind text it is forcing colours on,
+   so HighlightText landed on a plate of its own shade and the label vanished.
+   Opting out drops the plate, which is only safe while no theme rule can put
+   its colour back on one side of the pair. The palettes and the app's high
+   contrast mode have !important rules that would, and between two of those the
+   earlier layer wins, so this can't live with the other forced-colors rules. */
+@media (forced-colors: active) {
+  button:hover:not(:disabled),
+  .leaflet-control-zoom a:hover,
+  button[aria-pressed="true"],
+  button[aria-checked="true"],
+  .cat-btn.on,
+  .settings-pill.on,
+  .settings-action.on,
+  [role="button"][aria-pressed="true"] {
+    background: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight !important;
+    forced-color-adjust: none !important;
+  }
+}
+
 .cat-btn:hover { 
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
@@ -2959,6 +2982,13 @@ select:disabled {
 .glass {
   position: relative;
   overflow: hidden;
+}
+
+/* The More actions menu hangs below the header, so the header must not clip.
+   This has to sit in the same layer as the rule above: an exemption in the
+   shell layer loses to it whatever its specificity. */
+.app-header.glass {
+  overflow: visible;
 }
 
 .glass::before {
@@ -6540,10 +6570,6 @@ body:not(.side-panel-open) .leaflet-top.leaflet-right {
   .header-actions .icon-btn {
     flex: 0 0 44px;
     scroll-snap-align: start;
-  }
-
-  .header-actions:has(.mobile-actions-menu[data-open="true"]) {
-    overflow: visible;
   }
 
   .mobile-more-btn {
@@ -10175,7 +10201,7 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   width: auto;
   min-width: 64px;
   height: 52px;
-  padding: 6px 9px;
+  padding: 3px 8px;
   display: inline-flex;
   flex-direction: column;
   justify-content: center;
@@ -10202,14 +10228,17 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   box-shadow: inset 0 -2px 0 var(--atlas-cyan);
 }
 
-/* Two lines rather than an ellipsis. On one line an 82px cap cut "3D STORM
+/* Two lines rather than an ellipsis. On one line a cap this narrow cut "3D STORM
    GLOBE" to "3D STORM G…" in English, and Spanish needed 144px for "GLOBO 3D DE
    TORMENTAS", which ten buttons cannot have inside a 1100px header. Widening
    the header is not available either: at 1280px it would run under the
    active-storm card. Wrapping keeps every label readable in all three locales
-   at the width the header already has. */
+   at the width the header already has. The cap gives way to a single long word,
+   which Spanish has in CONFIGURACIÓN. */
 .header-action-label {
-  max-width: 82px;
+  flex-shrink: 0;
+  min-width: min-content;
+  max-width: 86px;
   overflow: hidden;
   color: currentColor;
   font-size: 9px;
@@ -10219,7 +10248,6 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   text-align: center;
   text-transform: uppercase;
   white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 .mobile-more-btn {
@@ -10527,15 +10555,12 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   }
 }
 
-@media (max-width: 1040px) {
+/* The Spanish labels need the header at its full 1100px. */
+@media (max-width: 1123px) {
   .header-actions {
     justify-content: flex-start;
     overflow-x: auto;
     overflow-y: hidden;
-  }
-
-  .header-actions:has(.mobile-actions-menu[data-open="true"]) {
-    overflow: visible;
   }
 
   .header-actions > .icon-btn {
@@ -10547,6 +10572,22 @@ html:not(.light-theme) #map .leaflet-tile-pane {
 
   .header-action-label {
     display: none;
+  }
+}
+
+/* Nothing says this rail scrolls until the phone layout adds its chevrons, so
+   above that width every button has to fit. The title gives way instead: left
+   to shrink together, the rail ran past the header's right edge on a tablet
+   and under the title in Spanish on a desktop. */
+@media (min-width: 721px) {
+  .header-actions {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1123px) {
+  .header-actions {
+    gap: 4px;
   }
 }
 

@@ -25,11 +25,6 @@ header.app-header.glass {
   padding: 10px 14px;
 }
 
-.app-header.glass,
-.settings-menu.glass {
-  overflow: visible;
-}
-
 .app-header {
   position: absolute;
   top: max(16px, var(--safe-top));
