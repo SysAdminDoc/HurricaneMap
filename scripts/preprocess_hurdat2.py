@@ -37,6 +37,7 @@ OUT_LANDFALLS = DATA / "landfalls.json"
 OUT_STORMS = DATA / "storms.json"
 OUT_STORMS_GZ = DATA / "storms.json.gz"
 OUT_STATS = DATA / "stats.json"
+OUT_NEARBY = DATA / "nearby-passes.json"
 OUT_METADATA = DATA / "metadata.json"
 IMPACTS_FILE = DATA / "impacts.json"
 
@@ -47,6 +48,11 @@ KM_PER_DEGREE = 111.1950802335329
 TS_THRESHOLD_KT = 34
 RI_THRESHOLD_KT = 30
 RI_WINDOW_HOURS = 24
+# How far from U.S. land a storm that never came ashore there is still kept. The
+# widest nearby search is 200 miles, so a circle drawn anywhere within 200 miles
+# of the coast has every storm that entered it.
+NEARBY_REACH_MI = 400
+KM_PER_MI = 1.609344
 SIMILARITY_VECTOR_LENGTH = 8
 SIMILARITY_VECTOR_STATS = {
     "wind_max": 185,
@@ -79,6 +85,7 @@ DATASET_STATUSES = [
             "data/hurdat2-nepac.txt",
             "data/hurdat2-sources.json",
             "data/landfalls.json",
+            "data/nearby-passes.json",
             "data/stats.json",
             "data/storms.json",
             "data/storms.json.gz",
@@ -715,7 +722,26 @@ def point_over_land(lon: float, lat: float, mask) -> bool:
     lon_min, lat_min, lon_max, lat_max = mask["window"]
     if not (lon_min <= lon <= lon_max and lat_min <= lat <= lat_max):
         return False
-    return point_in_ring(lon, lat, mask["ring"])
+    if "bands" not in mask:
+        mask["bands"] = edges_by_latitude(mask["ring"])
+    inside = False
+    for xi, yi, xj, yj in mask["bands"].get(math.floor(lat * 10), ()):
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            inside = not inside
+    return inside
+
+
+def edges_by_latitude(ring):
+    """The ring's edges filed under each tenth of a degree they span.
+
+    A ray cast only meets edges at its own latitude, so this answers what
+    point_in_ring does without walking ten thousand vertices for every point.
+    """
+    bands = defaultdict(list)
+    for (xj, yj), (xi, yi) in zip([ring[-1], *ring], ring):
+        for band in range(math.floor(min(yi, yj) * 10), math.floor(max(yi, yj) * 10) + 1):
+            bands[band].append((xi, yi, xj, yj))
+    return bands
 
 
 def first_crossing(wet, dry, is_land):
@@ -1113,6 +1139,79 @@ def may_be_ashore(lon, lat, mask):
     )
 
 
+def cells_near_us(states):
+    """One-degree cells that may hold a point within NEARBY_REACH_MI of U.S. land.
+
+    A cell is judged from its center, so the margin covers the way out to its
+    corner and the rounding of the outline. It keeps a little too much, never too
+    little.
+    """
+    reach_km = NEARBY_REACH_MI * KM_PER_MI + 120
+    outline = {
+        (round(lat * 2) / 2, round(lon * 2) / 2)
+        for state in states for poly in state["polys"] for ring in poly for lon, lat in ring
+    }
+    return {
+        (lat, lon)
+        for lat in range(0, 85) for lon in range(-180, 180)
+        if any(
+            abs(lat + 0.5 - out_lat) * KM_PER_DEGREE <= reach_km
+            and haversine_km(lat + 0.5, lon + 0.5, out_lat, out_lon) <= reach_km
+            for out_lat, out_lon in outline
+        )
+    }
+
+
+def segment_samples(a, b):
+    """Points along a track segment, at most a quarter degree apart."""
+    d_lat, d_lon = b["lat"] - a["lat"], (b["lon"] - a["lon"] + 180) % 360 - 180
+    steps = max(1, math.ceil(math.hypot(d_lat, d_lon) * 4))
+    for step in range(steps + 1):
+        lat, lon = a["lat"] + d_lat * step / steps, a["lon"] + d_lon * step / steps
+        yield lat, (lon + 180) % 360 - 180
+
+
+def nearby_runs(track, cells, states, mask):
+    """The stretches of a track near the United States, one list of fixes each.
+
+    A fix is [minutes, latitude and longitude in tenths, wind in knots, whether
+    the path from here to the next fix touches land]. The first three are changes
+    from the fix before, which takes a third off the download; a stretch opens
+    with its full position. Islands outside the United States are not on the land
+    mask, so a storm that crossed only the Bahamas or Cuba reads as staying at sea.
+    """
+    segments = list(zip(track, track[1:])) or [(track[0], track[0])]
+    kept, on_land = [], []
+    for a, b in segments:
+        samples = list(segment_samples(a, b))
+        kept.append(any((math.floor(lat), math.floor(lon)) in cells for lat, lon in samples))
+        on_land.append(kept[-1] and any(
+            point_over_land(lon, lat, mask) or state_at_point(lon, lat, states) is not None for lat, lon in samples
+        ))
+    runs = []
+    for index, keep in enumerate(kept):
+        if not keep:
+            continue
+        if index == 0 or not kept[index - 1]:
+            runs.append([])
+        runs[-1].append((segments[index][0], on_land[index]))
+        if len(track) > 1 and (index + 1 == len(kept) or not kept[index + 1]):
+            runs[-1].append((segments[index][1], False))
+    encoded = []
+    for run in runs:
+        fixes = []
+        minutes = lat = lon = 0
+        for fix, touches_land in run:
+            at = int(parse_track_time(fix["t"]).timestamp()) // 60
+            here = (at, round(fix["lat"] * 10), round(fix["lon"] * 10))
+            fixes.append([
+                here[0] - minutes if fixes else 0, here[1] - lat, here[2] - lon, fix["wind"], int(touches_land),
+            ])
+            minutes, lat, lon = here
+        encoded.append({"t": run[0][0]["t"], "fixes": fixes})
+    return encoded
+
+
 def infer_landfall_candidates(track, states, basin, mask):
     """Find TS+ water-to-land candidates without promoting HURDAT2 C records.
 
@@ -1276,6 +1375,8 @@ def main():
     state_ratings = load_state_ratings()
 
     storms_with_us_landfall = []
+    nearby_passes = []  # storms with no U.S. landfall that came near it
+    near_us = cells_near_us(states)
     landfall_events = []  # flat list, one per US landfall record
     source_summaries = []
 
@@ -1330,6 +1431,9 @@ def main():
                     us_landfalls = [lf for lf in us_landfalls if lf["state"] != "Texas"]
 
             if not us_landfalls:
+                runs = nearby_runs(storm["track"], near_us, states, land_mask)
+                if runs:
+                    nearby_passes.append({"id": storm["id"], "name": storm["name"], "runs": runs})
                 continue
 
             # Peak intensity for the storm (any time, any location).
@@ -1399,6 +1503,7 @@ def main():
 
     print(f"US-landfalling storms: {len(storms_with_us_landfall)}", file=sys.stderr)
     print(f"US landfall events: {len(landfall_events)}", file=sys.stderr)
+    print(f"Storms that came near without one: {len(nearby_passes)}", file=sys.stderr)
 
     # Stats roll-up.
     by_state = defaultdict(lambda: {"total": 0, "by_cat": [0, 0, 0, 0, 0, 0, 0]})
@@ -1468,6 +1573,11 @@ def main():
     with OUT_STORMS_GZ.open("wb") as raw_gzip:
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw_gzip, mtime=0) as compressed:
             compressed.write(storms_json)
+    OUT_NEARBY.write_text(
+        json.dumps({"schema_version": 1, "reach_mi": NEARBY_REACH_MI, "storms": nearby_passes}, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
     OUT_STATS.write_text(json.dumps(stats, indent=2), encoding="utf-8", newline="\n")
     metadata = build_metadata(
         source_summaries,
@@ -1476,6 +1586,7 @@ def main():
             "landfalls": OUT_LANDFALLS,
             "storms": OUT_STORMS,
             "storms_gzip": OUT_STORMS_GZ,
+            "nearby_passes": OUT_NEARBY,
             "stats": OUT_STATS,
         },
         generated_at,
@@ -1491,6 +1602,7 @@ def main():
     print(f"Wrote {OUT_LANDFALLS.name} ({sz(OUT_LANDFALLS)})", file=sys.stderr)
     print(f"Wrote {OUT_STORMS.name} ({sz(OUT_STORMS)})", file=sys.stderr)
     print(f"Wrote {OUT_STORMS_GZ.name} ({sz(OUT_STORMS_GZ)})", file=sys.stderr)
+    print(f"Wrote {OUT_NEARBY.name} ({sz(OUT_NEARBY)})", file=sys.stderr)
     print(f"Wrote {OUT_STATS.name} ({sz(OUT_STATS)})", file=sys.stderr)
     print(f"Wrote {OUT_METADATA.name} ({sz(OUT_METADATA)})", file=sys.stderr)
 

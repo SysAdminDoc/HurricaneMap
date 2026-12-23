@@ -6,13 +6,16 @@ import {
   haversineKm,
   initialBearingDeg,
   pointToSegmentDistanceKm,
+  segmentWithinCircle,
 } from '../src/geodesy.js';
 import { readFile as readSource } from 'node:fs/promises';
 import {
   COASTAL_CITIES,
   closestApproach,
   computeCityReturnPeriods,
+  passThroughCircle,
 } from '../src/metrics.js';
+import { decodeNearbyPasses } from '../src/data.js';
 
 const vectors = JSON.parse(await readFile(
   new URL('../tests/fixtures/geodesy-reference.json', import.meta.url),
@@ -119,7 +122,84 @@ for (const city of COASTAL_CITIES) {
   assert.equal(city.recordStart, /, (HI|CA)$/.test(city.name) ? 1949 : undefined, `${city.name}: first year of its record`);
 }
 const corpusChristi = COASTAL_CITIES.find(city => city.name === 'Corpus Christi, TX');
-assert.deepEqual(computeCityReturnPeriods(corpusChristi, storms, 2025).cat3, { count: 2, years: 87.5 });
+// 1875, 1945 and Celia in 1970. A storm counts at the strongest it was inside
+// the circle, so the 1945 one is no longer read at its weaker nearest point.
+assert.equal(computeCityReturnPeriods(corpusChristi, storms, 2025).cat3.count, 3);
+
+// The part of a segment inside a circle, against stepping along it.
+for (const [lat, lon, radius, start, end] of [
+  [25, -80, 50, { lat: 25.2, lon: -81 }, { lat: 25.1, lon: -79 }],
+  [25, -80, 50, { lat: 25, lon: -80.1 }, { lat: 27, lon: -80 }],
+  [25, -80, 50, { lat: 25.6, lon: -81 }, { lat: 25.6, lon: -79 }],
+  [25, -80, 50, { lat: 24, lon: -82 }, { lat: 24.9, lon: -80.8 }],
+  [44, -68, 80, { lat: 41, lon: -71 }, { lat: 47, lon: -64 }],
+  [25, -80, 300, { lat: 25.2, lon: -81 }, { lat: 25.1, lon: -79 }],
+]) {
+  const steps = 20_000;
+  const length = haversineKm(start.lat, start.lon, end.lat, end.lon);
+  const bearing = initialBearingDeg(start.lat, start.lon, end.lat, end.lon);
+  const inside = [];
+  for (let step = 0; step <= steps; step += 1) {
+    const [pointLat, pointLon] = destinationPointNmi(start.lat, start.lon, bearing, (length * step) / steps / 1.852);
+    if (haversineKm(lat, lon, pointLat, pointLon) <= radius) inside.push(step / steps);
+  }
+  const actual = segmentWithinCircle(lat, lon, radius, start, end);
+  if (!inside.length) {
+    assert.equal(actual, null);
+    continue;
+  }
+  assert(Math.abs(actual[0] - inside[0]) < 5e-4 && Math.abs(actual[1] - inside.at(-1)) < 5e-4, `${actual} against ${inside[0]}, ${inside.at(-1)}`);
+}
+
+// The strongest wind inside the circle is not the wind at the nearest point,
+// and one just outside the circle does not count.
+const hour = (n, lat, lon, wind, extra = {}) => ({ t: new Date(Date.UTC(1990, 8, 1, n)).toISOString(), lat, lon, wind, ...extra });
+const weakening = [hour(0, 24, -80, 140), hour(6, 24.7, -80, 100), hour(12, 25.02, -80, 60), hour(18, 26, -80, 30)];
+const pass = passThroughCircle({ track: weakening }, 25, -80, 50);
+// It enters at 24.55N, 79% of the way from 140 kt to 100 kt.
+assert.deepEqual([pass.peak_wind, pass.category, pass.over_land], [109, 3, false]);
+assert(pass.distance_km < 0.1 && Math.abs(pass.track_point.wind - 62.5) < 0.1);
+assert.equal(passThroughCircle({ track: weakening }, 25, -82, 50), null);
+// A landfall NHC never marked sits between two fixes and can be stronger than both.
+const unmarked = { track: [weakening[1], weakening[3]], us_landfalls: [hour(9, 24.9, -80, 115, { inferred: true })] };
+assert.equal(passThroughCircle(unmarked, 25, -80, 50).peak_wind, 115);
+assert.equal(passThroughCircle({ track: unmarked.track }, 25, -80, 50).peak_wind, 100);
+// Land only matters where the storm was inside the circle.
+const ashore = [hour(0, 22, -80, 60, { over_land: true }), hour(6, 23, -80, 60), hour(12, 26, -80, 60)];
+assert.equal(passThroughCircle({ track: ashore }, 25, -80, 50).over_land, false);
+assert.equal(passThroughCircle({ track: ashore }, 22.5, -80, 50).over_land, true);
+const unknownWind = passThroughCircle({ track: [hour(0, 25, -80, null)] }, 25, -80, 50);
+assert.deepEqual([unknownWind.peak_wind, unknownWind.category], [null, null]);
+
+// The nearby storms, unpacked, are HURDAT2's own fixes.
+const nearby = decodeNearbyPasses(JSON.parse(await readFile(new URL('../data/nearby-passes.json', import.meta.url), 'utf8')));
+const landfallIds = new Set(storms.map(storm => storm.id));
+assert.deepEqual(nearby.filter(storm => landfallIds.has(storm.id)), [], 'a storm is in the landfall archive or the nearby list, never both');
+const best = new Map();
+for (const file of ['hurdat2-atlantic.txt', 'hurdat2-nepac.txt']) {
+  let id = '';
+  for (const line of (await readFile(new URL(`../data/${file}`, import.meta.url), 'utf8')).split(/\r?\n/)) {
+    const cells = line.split(',').map(cell => cell.trim());
+    if (/^[A-Z]{2}\d{6}$/.test(cells[0])) [id] = cells;
+    else if (cells.length > 6) {
+      const signed = cell => Number.parseFloat(cell) * (/[SW]$/.test(cell) ? -1 : 1);
+      const wind = Number(cells[6]);
+      best.set(`${id} ${cells[0]}${cells[1]}`, [signed(cells[4]), signed(cells[5]), wind < 0 ? null : wind].join());
+    }
+  }
+}
+for (const storm of nearby) {
+  for (const fix of storm.track.filter(point => point.t)) {
+    const stamp = fix.t.replace(/[-:T]/g, '').slice(0, 12);
+    assert.equal([fix.lat, fix.lon, fix.wind].join(), best.get(`${storm.id} ${stamp}`), `${storm.id} at ${fix.t}`);
+  }
+}
+const everyStorm = [...storms, ...nearby];
+// Brownsville's four are 1880, 1933, Beulah in 1967 and Allen in 1980.
+for (const [name, cat1, cat3] of [['Cape Hatteras, NC', 23, 6], ['Brownsville, TX', 10, 4]]) {
+  const periods = computeCityReturnPeriods(COASTAL_CITIES.find(city => city.name === name), everyStorm, 2025);
+  assert.deepEqual([periods.cat1.count, periods.cat3.count], [cat1, cat3], `${name}: hurricanes that passed offshore count`);
+}
 
 // Every consumer of this arithmetic, not just the module that owns it. The
 // independent ground-truth check and the AOML builder each carried a private

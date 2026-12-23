@@ -310,6 +310,7 @@ HurricaneMap/
 │   ├── land-mask.json          # North American coastline (was the storm over water?)
 │   ├── landfalls.json          # flat list, one entry per US landfall event
 │   ├── storms.json             # full track + metadata for every US-landfalling storm
+│   ├── nearby-passes.json      # tracks near the US of storms that never made landfall there
 │   ├── stats.json              # pre-computed stats: by state, decade, category, cold spots
 │   ├── metadata.json           # generated source provenance, coverage, and output metadata
 │   ├── coverage.json           # per-dataset archive ranges, counts, statuses, and distribution

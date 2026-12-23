@@ -13,103 +13,149 @@
   - button "Borrar ubicación guardada" [disabled]
   - status
   - text: /\d+ tormentas dentro de \d+ mi/
+  - paragraph: /La categoría y el viento son los más fuertes que tuvo cada tormenta dentro del círculo\. No se incluyen las tormentas que nunca estuvieron a menos de \d+ millas de Estados Unidos\./
   - list:
-    - listitem: /Sin nombre \d+ Cat 1 · 1 mi S · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · 1 mi NW · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · 2 mi NW · \d+\.\d+ kt/
-    - listitem: /King \d+ Cat 4 · 2 mi SW · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 3 · 4 mi NW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 3 · 5 mi NE · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · 6 mi E · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ TS · 6 mi N · \d+ kt/
-    - listitem: /Cleo \d+ Cat 2 · 6 mi E · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · 8 mi N · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi SW · \d+ kt/
-    - listitem: /Sally \d+ Cat 2 · \d+ mi S · \d+ kt/
-    - listitem: /Katrina \d+ Cat 3 · \d+ mi NW · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 4 · \d+ mi SW · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi SE · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi NE · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi NW · \d+ kt/
-    - listitem: /Ivan \d+ Cat 3 · \d+ mi N · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi N · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi S · \d+ kt/
-    - listitem: /Andrew \d+ Cat 5 · \d+ mi S · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi S · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 4 · \d+ mi N · \d+\.\d+ kt/
-    - listitem: /Bonnie \d+ TS · \d+ mi SW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi S · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi NE · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi E · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 4 · \d+ mi SW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi W · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi NW · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi W · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi SW · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 3 · \d+ mi SE · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi SW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi E · \d+ kt/
-    - listitem: /Irene \d+ Cat 1 · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Dottie \d+ TS · \d+ mi NW · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi NE · \d+ kt/
-    - listitem: /Floyd \d+ Cat 1 · \d+ mi S · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Gerda \d+ Cat 1 · \d+ mi N · \d+ kt/
-    - listitem: /Harvey \d+ TS · \d+ mi N · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi N · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi NE · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi N · \d+ kt/
-    - listitem: /Jerry \d+ TS · \d+ mi E · \d+\.\d+ kt/
-    - listitem: /Ernesto \d+ TS · \d+ mi W · \d+\.\d+ kt/
-    - listitem: /Inez \d+ Cat 2 · \d+ mi S · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi E · \d+\.\d+ kt/
-    - listitem: /David \d+ Cat 2 · \d+ mi NE · \d+\.\d+ kt/
-    - listitem: /Isidore \d+ TS · \d+ mi NE · \d+ kt/
-    - listitem: /Isbell \d+ Cat 2 · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Betsy \d+ Cat 4 · \d+ mi S · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi NW · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 4 · \d+ mi NE · \d+ kt/
-    - listitem: /Felice \d+ TS · \d+ mi S · \d+ kt/
-    - listitem: /Gordon \d+ TS · \d+ mi SW · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 3 · \d+ mi S · \d+ kt/
-    - listitem: /Wilma \d+ Cat 3 · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi NE · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi W · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi SW · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi W · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 4 · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 4 · \d+ mi NE · \d+\.\d+ kt/
-    - listitem: /Isaias \d+ Cat 1 · \d+ mi E · \d+ kt/
-    - listitem: /Dennis \d+ TS · \d+ mi W · \d+ kt/
-    - listitem: /Chris \d+ TS · \d+ mi NE · \d+ kt/
-    - listitem: /Eta \d+ TS · \d+ mi SW · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 3 · \d+ mi NE · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi NE · \d+ kt/
-    - listitem: /Bob \d+ Cat 1 · \d+ mi NW · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 5 · \d+ mi SW · \d+ kt/
-    - listitem: /Donna \d+ Cat 4 · \d+ mi SW · \d+\.\d+ kt/
-    - listitem: /Mitch \d+ TS · \d+ mi N · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 3 · \d+ mi N · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi NE · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi NE · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Fay \d+ TS · \d+ mi W · \d+ kt/
-    - listitem: /Judith \d+ TS · \d+ mi N · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi N · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi N · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ Cat 2 · \d+ mi N · \d+ kt/
-    - listitem: /Ana \d+ TS · \d+ mi NE · \d+ kt/
-    - listitem: /Irma \d+ Cat 3 · \d+ mi W · \d+ kt/
-    - listitem: /Sin nombre \d+ Cat 1 · \d+ mi NW · \d+\.\d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi SW · \d+ kt/
-    - listitem: /Frances \d+ Cat 2 · \d+ mi N · \d+\.\d+ kt/
-    - listitem: /Matthew \d+ Cat 1 · \d+ mi NE · \d+\.\d+ kt/
-    - listitem: /Jeanne \d+ Cat 3 · \d+ mi N · \d+ kt/
-    - listitem: /Sin nombre \d+ TS · \d+ mi E · \d+ kt/
+    - listitem: "/Sin nombre \\d+ Cat 1 · 1 mi S · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 1 · 1 mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · 2 mi NW · \\d+ kt Tocó tierra en Florida · más cerca: 5 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/King \\d+ Cat 4 · 2 mi SW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 3 · 4 mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · 4 mi E · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: 2 jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 3 · 5 mi NE · \\d+ kt Tocó tierra en Florida, Louisiana · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · 6 mi E · \\d+ kt Tocó tierra en Massachusetts · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · 6 mi N · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Cleo \\d+ Cat 2 · 6 mi E · \\d+ kt Tocó tierra en Florida, Georgia · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · 8 mi N · \\d+ kt Tocó tierra en Florida · más cerca: 4 nov \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sally \\d+ TS · \\d+ mi S · \\d+ kt Tocó tierra en Florida, Alabama · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Ana \\d+ TD · \\d+ mi N · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Katrina \\d+ Cat 1 · \\d+ mi NW · \\d+ kt Tocó tierra en Florida, Louisiana · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 4 · \\d+ mi SW · \\d+ kt Tocó tierra en Florida, Alabama · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 1 · \\d+ mi SE · \\d+ kt Tocó tierra en North Carolina · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 1 · \\d+ mi NW · \\d+ kt Tocó tierra en Florida, Georgia · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Ivan \\d+ TD · \\d+ mi N · \\d+ kt Tocó tierra en Alabama, Louisiana · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Dolly \\d+ TD · \\d+ mi NE · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 1 · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SE · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ nov \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · \\d+ mi S · \\d+ kt Tocó tierra en Florida · más cerca: 6 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Andrew \\d+ Cat 5 · \\d+ mi S · \\d+ kt Tocó tierra en Florida, Louisiana · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi S · \\d+ kt Tocó tierra en Mississippi · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi NW · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 4 · \\d+ mi N · \\d+ kt Tocó tierra en Florida, Louisiana · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Bonnie \\d+ TS · \\d+ mi SW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: /Ignacio \d+ — · \d+ mi N · — Pasó mar adentro · más cerca:/
+    - listitem: "/Sin nombre \\d+ Cat 1 · \\d+ mi S · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 1 · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi E · \\d+ kt Tocó tierra en North Carolina · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ may \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Dawn \\d+ TD · \\d+ mi E · \\d+ kt Pasó mar adentro · más cerca: 5 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 4 · \\d+ mi SW · \\d+ kt Tocó tierra en Florida, South Carolina · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi W · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Alma \\d+ TD · \\d+ mi E · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 3 · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi W · \\d+ kt Tocó tierra en Florida · más cerca: 6 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SW · \\d+ kt Tocó tierra en Florida, Alabama · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 3 · \\d+ mi SE · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi E · \\d+ kt Tocó tierra en North Carolina · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Irene \\d+ Cat 1 · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Dottie \\d+ TS · \\d+ mi NW · \\d+ kt Tocó tierra en Florida, South Carolina · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NE · \\d+ kt Tocó tierra en Florida, Louisiana, Mississippi · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Floyd \\d+ Cat 1 · \\d+ mi S · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi W · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: 3 feb \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Gerda \\d+ TD · \\d+ mi N · \\d+ kt Tocó tierra en Maine · más cerca: 7 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Harvey \\d+ TS · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: 5 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi E · \\d+ kt Pasó mar adentro · más cerca: 6 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: 1 nov \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Jerry \\d+ TS · \\d+ mi E · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Ernesto \\d+ TS · \\d+ mi W · \\d+ kt Tocó tierra en Florida, North Carolina · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Fabian \\d+ TS · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Inez \\d+ Cat 2 · \\d+ mi S · \\d+ kt Tocó tierra en Florida · más cerca: 4 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 1 · \\d+ mi E · \\d+ kt Tocó tierra en South Carolina · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/David \\d+ Cat 2 · \\d+ mi NE · \\d+ kt Tocó tierra en Florida, Georgia · más cerca: 3 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Isidore \\d+ TS · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Isbell \\d+ Cat 2 · \\d+ mi NW · \\d+ kt Tocó tierra en Florida, North Carolina · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Betsy \\d+ Cat 3 · \\d+ mi S · \\d+ kt Tocó tierra en Florida, Louisiana · más cerca: 8 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi NW · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: 7 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 4 · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Florence \\d+ TS · \\d+ mi NW · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 4 · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: /Irene \d+ — · \d+ mi N · — Pasó mar adentro · más cerca:/
+    - listitem: "/Three \\d+ TD · \\d+ mi E · \\d+ kt Pasó mar adentro · más cerca: \\d+ jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: /Olivia \d+ — · \d+ mi N · — Pasó mar adentro · más cerca:/
+    - listitem: "/Felice \\d+ TD · \\d+ mi S · \\d+ kt Tocó tierra en Texas · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi S · \\d+ kt Pasó mar adentro · más cerca: 2 jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Gordon \\d+ TS · \\d+ mi SW · \\d+ kt Tocó tierra en Florida, Mississippi · más cerca: 3 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Dorian \\d+ TD · \\d+ mi E · \\d+ kt Pasó mar adentro · más cerca: 2 ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 3 · \\d+ mi S · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Wilma \\d+ Cat 3 · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ may \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: 7 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi W · \\d+ kt Tocó tierra en Florida, South Carolina · más cerca: 8 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: 2 jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi W · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ may \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 4 · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 4 · \\d+ mi NE · \\d+ kt Tocó tierra en Florida, South Carolina · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Isaias \\d+ TS · \\d+ mi E · \\d+ kt Tocó tierra en North Carolina · más cerca: 2 ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Nicole \\d+ TS · \\d+ mi E · \\d+ kt Pasó mar adentro · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: 2 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Dennis \\d+ TS · \\d+ mi W · \\d+ kt Tocó tierra en Florida, North Carolina · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Chris \\d+ TD · \\d+ mi NE · \\d+ kt Tocó tierra en Georgia · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Eta \\d+ TS · \\d+ mi SW · \\d+ kt Tocó tierra en Florida · más cerca: 9 nov \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi NE · \\d+ kt Pasó mar adentro · más cerca: \\d+ nov \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Brenda \\d+ TD · \\d+ mi W · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 3 · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: 4 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi NW · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: 7 ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Bob \\d+ TS · \\d+ mi NW · \\d+ kt Tocó tierra en South Carolina · más cerca: \\d+ jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi NW · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 3 · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: 5 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi NW · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: /Debby \d+ — · \d+ mi S · — Pasó mar adentro · más cerca:/
+    - listitem: "/Sin nombre \\d+ Cat 5 · \\d+ mi SW · \\d+ kt Tocó tierra en Florida · más cerca: 3 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi E · \\d+ kt Pasó mar adentro · más cerca: \\d+ jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Donna \\d+ Cat 4 · \\d+ mi SW · \\d+ kt Tocó tierra en Florida, North Carolina, New York, Connecticut · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Mitch \\d+ TS · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: 5 nov \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 3 · \\d+ mi N · \\d+ kt Tocó tierra en Florida, Georgia · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 1 · \\d+ mi NE · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 1 · \\d+ mi NW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · \\d+ mi SE · \\d+ kt Pasó mar adentro · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Fay \\d+ TS · \\d+ mi W · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · \\d+ mi E · \\d+ kt Pasó mar adentro · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Judith \\d+ TS · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: 2 ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 1 · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ jul \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Alex \\d+ TS · \\d+ mi NW · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: 4 jun \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi E · \\d+ kt Pasó mar adentro · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ Cat 2 · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TD · \\d+ mi N · \\d+ kt Pasó sobre tierra, sin tocar tierra en EE\\. UU\\. · más cerca: \\d+ oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Ana \\d+ TD · \\d+ mi NE · \\d+ kt Tocó tierra en South Carolina · más cerca: 6 may \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Irma \\d+ Cat 3 · \\d+ mi W · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi NW · \\d+ kt Tocó tierra en Florida, North Carolina, New York, Connecticut · más cerca: 1 nov \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi SW · \\d+ kt Tocó tierra en Florida · más cerca: \\d+ ago \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Frances \\d+ Cat 2 · \\d+ mi N · \\d+ kt Tocó tierra en Florida · más cerca: 5 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Matthew \\d+ Cat 4 · \\d+ mi NE · \\d+ kt Tocó tierra en South Carolina · más cerca: 6 oct \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Jeanne \\d+ Cat 3 · \\d+ mi N · \\d+ kt Tocó tierra en Puerto Rico, Florida · más cerca: \\d+ sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Ophelia \\d+ TD · \\d+ mi E · \\d+ kt Pasó mar adentro · más cerca: 6 sept \\d+, \\d+:\\d+ UTC/"
+    - listitem: "/Sin nombre \\d+ TS · \\d+ mi E · \\d+ kt Tocó tierra en Georgia · más cerca: 1 jun \\d+, \\d+:\\d+ UTC/"
   - heading "Guía oficial de viento del NHC" [level=3]
   - status:
     - strong: Guía de viento del NHC

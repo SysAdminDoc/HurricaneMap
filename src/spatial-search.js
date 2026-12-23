@@ -1,9 +1,10 @@
-import { ensureStormsLoaded, getStorm, getLandfalls, categoryLabel, categoryStrength } from './data.js';
-import { bearingDeg, closestApproach, compassLabel } from './metrics.js';
+import { categoryLabel, ensureStormsLoaded, formatTime, getAllStorms, getLandfalls, loadNearbyPasses } from './data.js';
+import { bearingDeg, compassLabel, passThroughCircle } from './metrics.js';
 import { getMap } from './map.js';
 import { escapeHtml, formatStormName } from './html-utils.js';
 import { showPanel, hidePanel } from './panels.js';
 import { t } from './i18n.js';
+import { formatWind } from './settings.js';
 import { cancelWindContext, renderWindContextForPoint } from './wind-context.js';
 import { clearUserPoint, loadUserPoint, saveUserPoint } from './user-point.js';
 
@@ -79,40 +80,39 @@ async function performSearch(lat, lon) {
     interactive: false,
   }).addTo(map);
 
-  await ensureStormsLoaded();
+  const [, nearby] = await Promise.all([ensureStormsLoaded(), loadNearbyPasses().catch(() => null)]);
   if (!active || generation !== searchGeneration) return;
-  const peakCatByStorm = new Map();
-  for (const lf of getLandfalls()) {
-    const prev = peakCatByStorm.get(lf.storm_id);
-    if (prev == null || categoryStrength(lf.category) > categoryStrength(prev)) peakCatByStorm.set(lf.storm_id, lf.category);
-  }
-  const seenStorms = new Set();
+  const landfallStorms = getAllStorms();
   const results = [];
-  for (const lf of getLandfalls()) {
-    if (seenStorms.has(lf.storm_id)) continue;
-    const storm = getStorm(lf.storm_id);
-    if (!storm?.track) continue;
-    const ca = closestApproach(storm.track, lat, lon);
-    if (!ca || ca.distance_km > currentRadius.km) continue;
-    seenStorms.add(lf.storm_id);
-    const bearing = ca.track_point && Number.isFinite(ca.track_point.lat) && Number.isFinite(ca.track_point.lon)
-      ? compassLabel(bearingDeg(lat, lon, ca.track_point.lat, ca.track_point.lon))
-      : '';
+  for (const storm of [...landfallStorms, ...(nearby ?? [])]) {
+    const pass = passThroughCircle(storm, lat, lon, currentRadius.km);
+    if (!pass) continue;
     results.push({
-      storm_id: lf.storm_id,
-      name: lf.name,
-      year: lf.year,
-      category: peakCatByStorm.get(lf.storm_id) ?? lf.category,
-      distance_mi: Math.round(ca.distance_mi),
-      bearing,
-      wind_at_closest: ca.track_point?.wind ?? null,
+      // Only a storm with a U.S. landfall has a page to open.
+      storm_id: storm.us_landfalls ? storm.id : null,
+      name: storm.name,
+      year: storm.year,
+      how: describePass(storm, pass),
+      category: pass.category,
+      distance_mi: Math.round(pass.distance_mi),
+      bearing: compassLabel(bearingDeg(lat, lon, pass.track_point.lat, pass.track_point.lon)),
+      peak_wind: pass.peak_wind,
+      when: pass.track_point.t,
     });
   }
   results.sort((a, b) => a.distance_mi - b.distance_mi);
-  const windHost = renderResults(results, lat, lon);
+  const windHost = renderResults(results, lat, lon, { complete: Boolean(nearby && landfallStorms.length) });
   renderWindContextForPoint(windHost, lat, lon, { signal: windContextController.signal }).then(() => {
     if (!active || generation !== searchGeneration) windHost.replaceChildren();
   });
+}
+
+function describePass(storm, pass) {
+  if (storm.us_landfalls) {
+    const states = [...new Set(storm.us_landfalls.map(landfall => landfall.state))];
+    return t('spatial.landfallIn', states.join(', '));
+  }
+  return t(pass.over_land ? 'spatial.passedOverLand' : 'spatial.passedOffshore');
 }
 
 function ensurePanel() {
@@ -216,7 +216,7 @@ function renderPrompt() {
   wireLocateButton(spBody);
 }
 
-function renderResults(results, lat, lon) {
+function renderResults(results, lat, lon, { complete }) {
   const spBody = ensurePanel();
   const countLabel = results.length === 1
     ? t('spatial.countOne', currentRadius.label)
@@ -236,12 +236,16 @@ function renderResults(results, lat, lon) {
     </div>
     <div class="sp-controls">${radiusBtns}<button class="text-btn sp-locate-btn" type="button">📍 ${t('spatial.useMyLocation')}</button></div>
     ${locationPrivacyControls()}
+    ${complete ? '' : `<p class="sp-incomplete" role="alert">${escapeHtml(t('spatial.incomplete'))}
+      <button class="text-btn sp-retry" type="button">${escapeHtml(t('feeds.retry'))}</button></p>`}
     <div class="sp-count">${escapeHtml(countLabel)}</div>
+    <p class="sp-hint">${escapeHtml(t('spatial.resultsHint'))}</p>
     <ul class="sp-list">
       ${results.map(r => `
-        <li data-sid="${escapeHtml(r.storm_id)}" tabindex="0">
+        <li${r.storm_id ? ` data-sid="${escapeHtml(r.storm_id)}" tabindex="0"` : ''}>
           <span class="sp-name">${escapeHtml(formatStormName(r.name))} ${escapeHtml(r.year)}</span>
-          <span class="sp-meta">${escapeHtml(categoryLabel(r.category))} · ${escapeHtml(r.distance_mi)} mi${r.bearing ? ` ${escapeHtml(r.bearing)}` : ''}${r.wind_at_closest ? ` · ${escapeHtml(r.wind_at_closest)} kt` : ''}</span>
+          <span class="sp-meta">${escapeHtml(categoryLabel(r.category))} · ${escapeHtml(r.distance_mi)} mi${r.bearing ? ` ${escapeHtml(r.bearing)}` : ''} · ${escapeHtml(formatWind(r.peak_wind))}</span>
+          <span class="sp-pass">${escapeHtml(r.how)} · ${escapeHtml(t('spatial.closestAt', formatTime(r.when)))}</span>
         </li>
       `).join('')}
     </ul>
@@ -252,6 +256,8 @@ function renderResults(results, lat, lon) {
     clearSearch();
     if (active) toggleSpatialMode();
   });
+
+  spBody.querySelector('.sp-retry')?.addEventListener('click', () => performSearch(lat, lon));
 
   spBody.querySelectorAll('.sp-radius-btn').forEach(btn => {
     btn.addEventListener('click', () => {

@@ -10,6 +10,7 @@ import {
   haversineKm as geodesicDistanceKm,
   initialBearingDeg,
   pointToSegmentProjectionKm,
+  segmentWithinCircle,
 } from './geodesy.js';
 
 // Derived intensity metrics + spatial queries.
@@ -254,24 +255,61 @@ export function closestApproach(track, targetLat, targetLon) {
 /** How near a storm has to pass to count for a city: 50 km, about 31 miles. */
 export const CITY_RADIUS_KM = 50;
 
+// A landfall NHC never marked has no fix of its own in the track, so the wind at
+// the coast would be lost between a stronger fix at sea and a weaker one inland.
+function trackWithLandfalls(storm) {
+  const unmarked = (storm.us_landfalls || []).filter(landfall => landfall.inferred);
+  if (!unmarked.length) return storm.track;
+  return [...storm.track, ...unmarked].sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+}
+
+/**
+ * A storm's pass through a circle: where and when it was closest, the strongest
+ * wind it had inside, and whether it was over land there. Null if it stayed out.
+ *
+ * The wind runs in a straight line between fixes, so inside the circle it peaks
+ * where a segment starts, ends, enters or leaves. `over_land` is only known for
+ * storms from the nearby index; a storm with a U.S. landfall has no need of it.
+ */
+export function passThroughCircle(storm, lat, lon, radiusKm) {
+  const track = trackWithLandfalls(storm);
+  const approach = closestApproach(track, lat, lon);
+  if (!approach || approach.distance_km > radiusKm) return null;
+  let peak = approach.track_point.wind ?? -Infinity;
+  let overLand = false;
+  track.forEach((fix, index) => {
+    const next = track[index + 1] ?? fix;
+    if (![fix.lat, fix.lon, next.lat, next.lon].every(Number.isFinite)) return;
+    const inside = segmentWithinCircle(lat, lon, radiusKm, fix, next);
+    if (!inside) return;
+    overLand ||= Boolean(fix.over_land);
+    const from = fix.wind ?? next.wind;
+    const to = next.wind ?? fix.wind;
+    if (from != null) peak = Math.max(peak, ...inside.map(fraction => from + (to - from) * fraction));
+  });
+  const wind = Number.isFinite(peak) ? Math.round(peak) : null;
+  return { ...approach, peak_wind: wind, category: wind === null ? null : windToCategory(wind), over_land: overLand };
+}
+
 /**
  * How often hurricanes have passed within CITY_RADIUS_KM of a city.
  *
  * A return period is the length of the record divided by the number of storms.
  * The record is every season up to lastYear, quiet ones included, starting
- * where the city's HURDAT2 file does. Each storm counts once, at its strength
- * when it was nearest. `years` is null when no storm qualifies.
+ * where the city's HURDAT2 file does. Each storm counts once, at the strongest
+ * it was inside the circle. `storms` has to hold the nearby passes as well as
+ * the landfalls, or a coast that storms brush past reads as a quiet one.
+ * `years` is null when no storm qualifies.
  */
-export function computeCityReturnPeriods(city, allStorms, lastYear) {
+export function computeCityReturnPeriods(city, storms, lastYear) {
   const from = city.recordStart ?? 1851;
   const recordYears = lastYear - from + 1;
-  const passes = allStorms
+  const passes = storms
     .filter(storm => storm.year >= from && storm.year <= lastYear)
-    .map(storm => closestApproach(storm.track, city.lat, city.lon))
-    .filter(approach => approach && approach.distance_km <= CITY_RADIUS_KM)
-    .map(approach => windToCategory(approach.track_point?.wind));
+    .map(storm => passThroughCircle(storm, city.lat, city.lon, CITY_RADIUS_KM))
+    .filter(Boolean);
   const atLeast = category => {
-    const count = passes.filter(value => value >= category).length;
+    const count = passes.filter(pass => pass.category >= category).length;
     return { count, years: count ? recordYears / count : null };
   };
   return { from, to: lastYear, recordYears, cat1: atLeast(1), cat3: atLeast(3), cat5: atLeast(5) };

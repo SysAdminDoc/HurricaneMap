@@ -7888,19 +7888,26 @@ body.side-panel-open .leaflet-top.leaflet-right {
 
 .sp-list li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
+  gap: 2px 8px;
   padding: 6px 8px;
   border-bottom: 1px solid var(--surface0);
-  cursor: pointer;
   font-size: 13px;
 }
 
-.sp-list li:hover { background: var(--surface0); }
+.sp-list li[data-sid] { cursor: pointer; }
+
+.sp-list li[data-sid]:hover { background: var(--surface0); }
 
 .sp-name { color: var(--text); font-weight: 500; }
 
 .sp-meta { color: var(--subtext); font-size: 11px; }
+
+.sp-pass { flex-basis: 100%; color: var(--subtext); font-size: 11px; }
+
+.sp-incomplete { margin: 8px 0; color: var(--yellow); font-size: 12px; }
 
 .wind-context {
   margin-top: 12px;
@@ -10078,7 +10085,8 @@ body.poster-open { overflow: hidden; }
 
 @media (max-width: 720px) {
   .prep-panel,
-  .evac-panel {
+  .evac-panel,
+  .spatial-results {
     inset: calc(var(--side-panel-top) - 8px) 8px 124px;
     width: auto;
     max-width: none;

@@ -18,11 +18,14 @@ All notable changes to HurricaneMap.
 - What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.
 
 ### Added
+- Storms that brushed the coast now count. Nearby search, the city averages and the city pages include 1,235 storms that came within 400 miles of the United States without a landfall there. Cape Hatteras goes from 16 hurricanes to 23, and Emily (1993) and Beulah (1967) finally show up. Each result says whether the storm came ashore, passed offshore or crossed land in another country.
 - Pages for the 1976 to 1982 hurricanes say how NOAA's own landfall list rates each state, and what differs from the map.
 
 ### Fixed
+- Nearby search opens at full width on phones. It was a sliver at the edge of the screen.
+- Nearby search and the city pages give the strongest wind a storm had inside the circle, with the time it was closest. They used to show its strongest landfall anywhere, or only the wind at its nearest point.
 - The title and headline say 175 years. The record from 1851 through 2025 holds 175 seasons, and they said 174.
-- City averages count the whole record now. They used to average the gaps between hits, so two hurricanes 25 years apart read as one every 25 years. Corpus Christi has had two Category 3 or stronger hurricanes nearby since 1851, which is one about every 88 years. The storm panel shows the count, the years covered and the distance in miles, in all three languages.
+- City averages count the whole record now. They used to average the gaps between hits, so two hurricanes 25 years apart read as one every 25 years. Corpus Christi has had three Category 3 or stronger hurricanes nearby since 1851, which is one about every 58 years. The storm panel shows the count, the years covered and the distance in miles, in all three languages.
 - Honolulu, Hilo and San Diego count from 1949, when the Pacific record begins.
 - The Cabo San Lucas page is gone, because the map only holds storms that reached the United States. Its address goes to the city list.
 - City pages give miles first, and times on city and storm pages stop at the minute.

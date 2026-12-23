@@ -24,6 +24,7 @@
         "data/hurdat2-nepac.txt",
         "data/hurdat2-sources.json",
         "data/landfalls.json",
+        "data/nearby-passes.json",
         "data/stats.json",
         "data/storms.json",
         "data/storms.json.gz"

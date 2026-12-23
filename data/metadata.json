@@ -53,6 +53,7 @@
         "data/hurdat2-nepac.txt",
         "data/hurdat2-sources.json",
         "data/landfalls.json",
+        "data/nearby-passes.json",
         "data/stats.json",
         "data/storms.json",
         "data/storms.json.gz"
@@ -257,6 +258,12 @@
       "size_bytes": 233806,
       "modified_utc": "2026-12-23T00:00:00Z",
       "sha256": "53d23caf243d7863a8c4c1cfb9b7ad4314a6e1a86694389bfb059e1d2867a491"
+    },
+    "nearby_passes": {
+      "path": "data/nearby-passes.json",
+      "size_bytes": 371813,
+      "modified_utc": "2026-12-23T00:00:00Z",
+      "sha256": "78e172148a3aeab8c4e6d9aaceee4d21bfe7fa0980d1903c175d9238cc0b10f9"
     },
     "stats": {
       "path": "data/stats.json",

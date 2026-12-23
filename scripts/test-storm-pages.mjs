@@ -522,13 +522,13 @@ for (const city of COASTAL_CITIES) {
   );
 
   // The deep link, on every page rather than on the sampled one. It is scoped
-  // to the record this page shows, so the years in it have to be the years in
-  // the page's own table, and any state in it has to be one the app's filter
+  // to the storms on this page that the map can show, the ones with a U.S.
+  // landfall and so a link, and any state in it has to be one the app's filter
   // will accept — a state the archive does not name opens an empty panel.
   const link = /<a href="([^"]*)">Open the interactive map/.exec(page)?.[1];
   assert.ok(link, `${city.name} has no link into the app`);
-  const rows = [...(/<caption>Every archived storm[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/.exec(page)?.[1] || '')
-    .matchAll(/<tr>\s*<td>(\d{4})<\/td>/g)].map(match => match[1]);
+  const rows = [...(/<caption>Every storm[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/.exec(page)?.[1] || '')
+    .matchAll(/<tr>\s*<td>(\d{4})<\/td>\s*<td><a /g)].map(match => match[1]);
   const years = /y=(\d{4})-(\d{4})/.exec(link);
   if (rows.length) {
     assert.ok(years, `${city.name} has ${rows.length} storms but its link carries no year range`);
@@ -586,7 +586,7 @@ for (const [file, page] of cityPages) {
 }
 const corpusChristi = cityPages.get('cities/corpus-christi-tx/index.html');
 assert.match(corpusChristi, /within 31 miles \(50 km\) of Corpus Christi, TX, 1851 to 2025 \(175 years\)/);
-assert.match(corpusChristi, /Category 3 or stronger<\/td>\s*<td>2<\/td>\s*<td>About every 88 years</);
+assert.match(corpusChristi, /Category 3 or stronger<\/td>\s*<td>3<\/td>\s*<td>About every 58 years</);
 assert.match(corpusChristi, /Category 5<\/td>\s*<td>0<\/td>\s*<td>None on record</);
 assert.match(cityPages.get('cities/honolulu-hi/index.html'), /1949 to 2025 \(77 years\)/);
 
@@ -602,8 +602,11 @@ assert.match(
 );
 // The chronological list and the summary have to be counting the same events,
 // or the page argues with itself.
-const miamiRows = (/<caption>Every archived storm[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/.exec(miami)?.[1].match(/<tr>/g) || []).length;
-const miamiSummary = /(\d+) storms in the HurricaneMap archive/.exec(miami)?.[1];
+const miamiRows = (/<caption>Every storm[\s\S]*?<tbody>([\s\S]*?)<\/tbody>/.exec(miami)?.[1].match(/<tr>/g) || []).length;
+const miamiSummary = /(\d+) storms passed within/.exec(miami)?.[1];
 assert.equal(miamiRows, Number(miamiSummary), `Miami's list has ${miamiRows} rows but its summary claims ${miamiSummary}`);
+
+// A storm that stayed at sea is on the list, marked, and has no page to link to.
+assert.match(cityPages.get('cities/cape-hatteras-nc/index.html'), /<td>1993<\/td>\s*<td>Emily<\/td>[\s\S]*?<td>None<\/td>/);
 
 console.log(`storm pages ok (${first.entries.length} storms, ${cityFirst.entries.length} cities, reproducible, ${megabytes.toFixed(1)} MB, ${locations.length} sitemap URLs)`);

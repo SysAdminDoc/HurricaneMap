@@ -16,8 +16,8 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CITY_RADIUS_KM, COASTAL_CITIES, closestApproach, computeCityReturnPeriods, kmToMi } from '../src/metrics.js';
-import { getCoverageYearRange, windToCategory } from '../src/data.js';
+import { CITY_RADIUS_KM, COASTAL_CITIES, computeCityReturnPeriods, kmToMi, passThroughCircle } from '../src/metrics.js';
+import { decodeNearbyPasses, getCoverageYearRange } from '../src/data.js';
 import {
   PAGE_CSS,
   SITE,
@@ -43,7 +43,7 @@ const RETIRED_CITIES = Object.freeze([
   {
     slug: 'cabo-san-lucas-mx',
     name: 'Cabo San Lucas, MX',
-    reason: 'HurricaneMap only covers storms that reached the United States, so it can\'t say how often Cabo San Lucas is hit.',
+    reason: 'HurricaneMap only covers storms that came near the United States, so it can\'t say how often Cabo San Lucas is hit.',
   },
 ]);
 
@@ -84,22 +84,24 @@ function formatDistance(km) {
   return Number.isFinite(km) ? `${Math.round(kmToMi(km))} mi (${Math.round(km)} km)` : 'Not recorded';
 }
 
-/** Every storm in the archive whose track came within CITY_RADIUS_KM of the city. */
+/** Every storm whose track came within CITY_RADIUS_KM of the city, ashore or not. */
 export function cityPasses(city, storms) {
   const passes = [];
   for (const storm of storms) {
-    const approach = closestApproach(storm.track, city.lat, city.lon);
-    if (!approach || approach.distance_km > CITY_RADIUS_KM) continue;
-    const point = approach.track_point || {};
+    const pass = passThroughCircle(storm, city.lat, city.lon, CITY_RADIUS_KM);
+    if (!pass) continue;
+    const states = [...new Set((storm.us_landfalls || []).map(landfall => landfall.state))];
     passes.push({
       id: storm.id,
-      slug: stormSlug(storm),
+      // Only a storm with a U.S. landfall has a page.
+      slug: states.length ? stormSlug(storm) : '',
       name: displayName(storm),
       year: storm.year,
-      when: point.t || '',
-      distanceKm: approach.distance_km,
-      wind: point.wind,
-      category: windToCategory(point.wind),
+      when: pass.track_point.t || '',
+      distanceKm: pass.distance_km,
+      wind: pass.peak_wind,
+      category: pass.category,
+      landfall: states.join(', ') || 'None',
     });
   }
   // Oldest first: the point of the list is reading a record forwards.
@@ -112,7 +114,7 @@ export function cityPasses(city, storms) {
 function summarySentence(city, passes, periods) {
   const short = cityShortName(city);
   if (!passes.length) {
-    return `No storm in the HurricaneMap archive passed within ${RADIUS} of ${city.name} from ${periods.from} to ${periods.to}.`;
+    return `No storm on record passed within ${RADIUS} of ${city.name} from ${periods.from} to ${periods.to}.`;
   }
   const first = passes[0].year;
   const last = passes[passes.length - 1].year;
@@ -122,8 +124,8 @@ function summarySentence(city, passes, periods) {
     ? ` That is one hurricane ${formatInterval(periods.cat1, periods.recordYears).toLowerCase()} over ${span}.`
     : '';
   const storms = passes.length === 1
-    ? `1 storm in the HurricaneMap archive passed within ${RADIUS} of ${short}, in ${first}, and ${hurricanes ? 'it was a hurricane' : 'it was below hurricane strength'} there.`
-    : `${passes.length} storms in the HurricaneMap archive passed within ${RADIUS} of ${short} between ${first} and ${last}, ${hurricanes || 'none'} of them at hurricane strength.`;
+    ? `1 storm passed within ${RADIUS} of ${short}, in ${first}, and ${hurricanes ? 'it was a hurricane' : 'it was below hurricane strength'} there.`
+    : `${passes.length} storms passed within ${RADIUS} of ${short} between ${first} and ${last}, ${hurricanes || 'none'} of them at hurricane strength.`;
   return `${storms}${rate}`;
 }
 
@@ -140,7 +142,7 @@ function returnPeriodTable(city, periods) {
   return `    <table>
       <caption>Hurricanes that passed within ${RADIUS} of ${escapeHtml(city.name)}, ${periods.from} to ${periods.to} (${periods.recordYears} years)</caption>
       <thead>
-        <tr><th scope="col">Intensity at closest approach</th><th scope="col">Hurricanes</th><th scope="col">Average interval</th></tr>
+        <tr><th scope="col">Strongest within the circle</th><th scope="col">Hurricanes</th><th scope="col">Average interval</th></tr>
       </thead>
       <tbody>
 ${rows}
@@ -150,20 +152,21 @@ ${rows}
 
 function passTable(city, passes) {
   if (!passes.length) {
-    return `    <p>The archive only holds storms that made a U.S. landfall. One that passed nearby without coming ashore isn't listed.</p>`;
+    return '    <p>No storm on record came that close.</p>';
   }
   const rows = passes.map(pass => `      <tr>
         <td>${escapeHtml(pass.year)}</td>
-        <td><a href="../../storms/${escapeHtml(pass.slug)}/">${escapeHtml(pass.name)}</a></td>
+        <td>${pass.slug ? `<a href="../../storms/${escapeHtml(pass.slug)}/">${escapeHtml(pass.name)}</a>` : escapeHtml(pass.name)}</td>
         <td>${escapeHtml(formatUtc(pass.when))}</td>
         <td>${escapeHtml(formatDistance(pass.distanceKm))}</td>
         <td>${escapeHtml(categoryLabel(pass.category))}</td>
         <td>${escapeHtml(formatWind(pass.wind))}</td>
+        <td>${escapeHtml(pass.landfall)}</td>
       </tr>`).join('\n');
   return `    <table>
-      <caption>Every archived storm that passed within ${RADIUS} of ${escapeHtml(city.name)}, oldest first</caption>
+      <caption>Every storm that passed within ${RADIUS} of ${escapeHtml(city.name)}, oldest first</caption>
       <thead>
-        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">Closest approach (UTC)</th><th scope="col">Distance</th><th scope="col">Intensity there</th><th scope="col">Wind there</th></tr>
+        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">Closest approach (UTC)</th><th scope="col">Distance</th><th scope="col">Strongest within the circle</th><th scope="col">Wind</th><th scope="col">U.S. landfall</th></tr>
       </thead>
       <tbody>
 ${rows}
@@ -172,9 +175,11 @@ ${rows}
 }
 
 // The map cannot be filtered to a city: no hash key carries a location. What it
-// can be filtered to is the city's state and the years the city's own record
-// spans, so that is what the link does and what the link text says.
-function mapLink(city, passes, stateName) {
+// can be filtered to is the city's state and the years of the storms it shows,
+// so that is what the link does and what the link text says. The map only has
+// storms with a U.S. landfall, and a range with none in it would open empty.
+function mapLink(city, cityStorms, stateName) {
+  const passes = cityStorms.filter(pass => pass.slug);
   const parts = [];
   if (passes.length) parts.push(`y=${passes[0].year}-${passes[passes.length - 1].year}`);
   if (stateName) parts.push(`s=${encodeURIComponent(stateName)}`);
@@ -208,7 +213,7 @@ function renderCityPage(city, passes, periods, stateName, context) {
   const summary = summarySentence(city, passes, periods);
   const link = mapLink(city, passes, stateName);
   const strongest = passes.reduce(
-    (best, pass) => (best === null || (pass.category ?? -9) > (best.category ?? -9) ? pass : best),
+    (best, pass) => (best === null || (pass.wind ?? 0) > (best.wind ?? 0) ? pass : best),
     null,
   );
   const mostRecent = passes.length ? passes[passes.length - 1] : null;
@@ -273,7 +278,7 @@ function renderCityPage(city, passes, periods, stateName, context) {
     <div><dt>Storms within ${Math.round(kmToMi(CITY_RADIUS_KM))} miles</dt><dd>${escapeHtml(passes.length)}</dd></div>
     <div><dt>Hurricane-strength passes</dt><dd>${escapeHtml(passes.filter(pass => pass.category >= 1).length)}</dd></div>
     <div><dt>Most recent</dt><dd>${mostRecent ? escapeHtml(`${mostRecent.name} (${mostRecent.year})`) : 'None recorded'}</dd></div>
-    <div><dt>Strongest at closest approach</dt><dd>${strongest ? escapeHtml(`${strongest.name} (${strongest.year}), ${categoryLabel(strongest.category)}`) : 'None recorded'}</dd></div>
+    <div><dt>Strongest within the circle</dt><dd>${strongest ? escapeHtml(`${strongest.name} (${strongest.year}), ${categoryLabel(strongest.category)}`) : 'None recorded'}</dd></div>
     <div><dt>Longest gap between hurricanes</dt><dd>${gap === null ? 'Not enough events' : escapeHtml(`${gap} years`)}</dd></div>
     <div><dt>Coordinates</dt><dd>${escapeHtml(`${city.lat.toFixed(4)}, ${city.lon.toFixed(4)}`)}</dd></div>
   </dl>
@@ -282,7 +287,7 @@ function renderCityPage(city, passes, periods, stateName, context) {
   <div class="table-scroll">
 ${returnPeriodTable(city, periods)}
   </div>
-${passes.length ? `  <p>${intervals}Each storm counts at its strength when it was nearest. A storm that never came ashore in the United States isn't counted.</p>
+${passes.length ? `  <p>${intervals}Each storm counts at the strongest it was inside the circle, whether or not it came ashore.</p>
 ` : ''}
   <h2>Every storm on record</h2>
   <div class="table-scroll">
@@ -335,12 +340,16 @@ ${items}
 }
 
 export async function buildCityPages({ write = true } = {}) {
-  const [stormsGz, landfallsRaw, metadataRaw] = await Promise.all([
+  const [stormsGz, nearbyRaw, landfallsRaw, metadataRaw] = await Promise.all([
     readFile(path.join(root, 'data', 'storms.json.gz')),
+    readFile(path.join(root, 'data', 'nearby-passes.json'), 'utf8'),
     readFile(path.join(root, 'data', 'landfalls.json'), 'utf8'),
     readFile(path.join(root, 'data', 'metadata.json'), 'utf8'),
   ]);
-  const storms = JSON.parse(gunzipSync(stormsGz).toString('utf8'));
+  const storms = [
+    ...JSON.parse(gunzipSync(stormsGz).toString('utf8')),
+    ...decodeNearbyPasses(JSON.parse(nearbyRaw)),
+  ];
   const metadata = JSON.parse(metadataRaw);
   const lastYear = getCoverageYearRange(metadata)[1];
   const knownStates = new Set(

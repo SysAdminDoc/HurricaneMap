@@ -92,6 +92,18 @@ export function destinationPointNmi(lat, lon, bearing, distanceNmi) {
   return destinationPointKm(lat, lon, bearing, Number(distanceNmi) * KM_PER_NAUTICAL_MILE);
 }
 
+/** How far a point lies off the great circle from a to b, and how far along it, in radians. */
+function trackAngles(lat, lon, a, b) {
+  const pointAngle = angularDistance(a.lat, a.lon, lat, lon);
+  const bearingDelta = toRadians(
+    initialBearingDeg(a.lat, a.lon, lat, lon) - initialBearingDeg(a.lat, a.lon, b.lat, b.lon),
+  );
+  return {
+    crossTrack: Math.asin(clampUnit(Math.sin(pointAngle) * Math.sin(bearingDelta))),
+    alongTrack: Math.atan2(Math.sin(pointAngle) * Math.cos(bearingDelta), Math.cos(pointAngle)),
+  };
+}
+
 // Shortest great-circle distance and projected point on a finite great-circle
 // segment. GeoJSON positions use [longitude, latitude].
 export function pointToSegmentProjectionKm(lat, lon, start, end) {
@@ -110,16 +122,7 @@ export function pointToSegmentProjectionKm(lat, lon, start, end) {
     };
   }
 
-  const pointAngle = angularDistance(a.lat, a.lon, point.lat, point.lon);
-  const bearingDelta = toRadians(
-    initialBearingDeg(a.lat, a.lon, point.lat, point.lon)
-    - initialBearingDeg(a.lat, a.lon, b.lat, b.lon),
-  );
-  const crossTrackAngle = Math.asin(clampUnit(Math.sin(pointAngle) * Math.sin(bearingDelta)));
-  const alongTrackAngle = Math.atan2(
-    Math.sin(pointAngle) * Math.cos(bearingDelta),
-    Math.cos(pointAngle),
-  );
+  const { crossTrack: crossTrackAngle, alongTrack: alongTrackAngle } = trackAngles(point.lat, point.lon, a, b);
   if (alongTrackAngle < 0 || alongTrackAngle > segmentAngle) {
     const distanceA = haversineKm(point.lat, point.lon, a.lat, a.lon);
     const distanceB = haversineKm(point.lat, point.lon, b.lat, b.lon);
@@ -139,4 +142,21 @@ export function pointToSegmentProjectionKm(lat, lon, start, end) {
 // segment. GeoJSON positions use [longitude, latitude].
 export function pointToSegmentDistanceKm(lat, lon, start, end) {
   return pointToSegmentProjectionKm(lat, lon, start, end).distance_km;
+}
+
+/**
+ * The part of a great-circle segment inside a circle, as the fractions along it
+ * where the segment enters and leaves. Null when it stays outside. A segment
+ * that starts or ends inside enters at 0 or leaves at 1.
+ */
+export function segmentWithinCircle(lat, lon, radiusKm, start, end) {
+  const length = angularDistance(start.lat, start.lon, end.lat, end.lon);
+  if (length === 0) return haversineKm(lat, lon, start.lat, start.lon) <= radiusKm ? [0, 1] : null;
+  const { crossTrack, alongTrack } = trackAngles(lat, lon, start, end);
+  const reach = Math.cos(radiusKm / EARTH_RADIUS_KM) / Math.cos(crossTrack);
+  if (reach > 1) return null;
+  const halfChord = Math.acos(clampUnit(reach));
+  const enter = Math.max(0, (alongTrack - halfChord) / length);
+  const leave = Math.min(1, (alongTrack + halfChord) / length);
+  return enter <= leave ? [enter, leave] : null;
 }

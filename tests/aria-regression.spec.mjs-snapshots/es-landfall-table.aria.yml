@@ -1622,6 +1622,13 @@
         - cell "Louisiana"
         - cell /\d+ kt/
         - cell /\d+ mb/
+      - row /\d+ Bret Tormenta tropical Virginia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Bret"
+        - cell "Tormenta tropical"
+        - cell "Virginia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
       - row /\d+ Dennis Tormenta tropical Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Dennis"
@@ -1678,13 +1685,6 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ David Categoría 2 Florida \d+ kt \d+ mb/:
-        - cell /\d+/
-        - cell "David"
-        - cell "Categoría 2"
-        - cell "Florida"
-        - cell /\d+ kt/
-        - cell /\d+ mb/
       - row /\d+ David Categoría 2 Georgia \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "David"
@@ -1706,11 +1706,25 @@
         - cell "Alabama"
         - cell /\d+ kt/
         - cell /\d+ mb/
+      - row /\d+ Elena Tormenta tropical Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Elena"
+        - cell "Tormenta tropical"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
       - row /\d+ Amelia Tormenta tropical Texas \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Amelia"
         - cell "Tormenta tropical"
         - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Debra Tormenta tropical Louisiana \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Debra"
+        - cell "Tormenta tropical"
+        - cell "Louisiana"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Babe Categoría 1 Louisiana \d+ kt \d+ mb/:

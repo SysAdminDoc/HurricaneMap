@@ -193,6 +193,43 @@ export function ensureStormsLoaded() {
   return stormsPromise;
 }
 
+/**
+ * Storms that came near the United States without a landfall there, in the shape
+ * of a storm record: enough track to measure a pass by, and nothing else. The
+ * file keeps each fix as a change from the one before, and a storm that left and
+ * came back has a gap in its track, which no distance is measured across.
+ */
+export function decodeNearbyPasses({ storms }) {
+  return storms.map(({ id, name, runs }) => ({
+    id,
+    name,
+    year: Number(id.slice(-4)),
+    track: runs.flatMap(({ t: start, fixes }, index) => {
+      let time = Date.parse(start);
+      let lat = 0;
+      let lon = 0;
+      const run = fixes.map(([minutes, latChange, lonChange, wind, overLand]) => {
+        time += minutes * 60_000;
+        lat += latChange;
+        lon += lonChange;
+        return { t: new Date(time).toISOString(), lat: lat / 10, lon: lon / 10, wind, over_land: overLand === 1 };
+      });
+      return index ? [{ lat: null, lon: null }, ...run] : run;
+    }),
+  }));
+}
+
+let nearbyPromise = null;
+
+/** Rejects when the file cannot be read, so a caller can say its list is short. */
+export function loadNearbyPasses() {
+  nearbyPromise ??= fetchJson('data/nearby-passes.json').then(decodeNearbyPasses).catch(error => {
+    nearbyPromise = null;
+    throw error;
+  });
+  return nearbyPromise;
+}
+
 export function getStorm(id) {
   return DATA.stormsById.get(id);
 }

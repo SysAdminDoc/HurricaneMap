@@ -175,7 +175,7 @@ function sourceDate(relative, buildMetadata, aomlData) {
   if (relative === 'data/outlook.json') return handMaintainedIssued(relative, record => record?.issued);
   if (relative.includes('hurdat2-atlantic')) return buildMetadata.sources.find(source => source.basin === 'AL').source_date;
   if (relative.includes('hurdat2-nepac')) return buildMetadata.sources.find(source => source.basin === 'EP').source_date;
-  if (['data/landfalls.json', 'data/storms.json', 'data/storms.json.gz', 'data/stats.json', 'data/metadata.json', 'data/coverage.json'].includes(relative)) {
+  if (['data/landfalls.json', 'data/nearby-passes.json', 'data/storms.json', 'data/storms.json.gz', 'data/stats.json', 'data/metadata.json', 'data/coverage.json'].includes(relative)) {
     return buildMetadata.generated_at_utc.slice(0, 10);
   }
   try {

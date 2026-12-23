@@ -1622,6 +1622,13 @@
         - cell "Louisiana"
         - cell /\d+ kt/
         - cell /\d+ mb/
+      - row /\d+ Bret Tanpèt twopikal Virginia \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Bret"
+        - cell "Tanpèt twopikal"
+        - cell "Virginia"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
       - row /\d+ Dennis Tanpèt twopikal Florida \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Dennis"
@@ -1678,13 +1685,6 @@
         - cell "Florida"
         - cell /\d+ kt/
         - cell /\d+ mb/
-      - row /\d+ David Kategori 2 Florida \d+ kt \d+ mb/:
-        - cell /\d+/
-        - cell "David"
-        - cell "Kategori 2"
-        - cell "Florida"
-        - cell /\d+ kt/
-        - cell /\d+ mb/
       - row /\d+ David Kategori 2 Georgia \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "David"
@@ -1706,11 +1706,25 @@
         - cell "Alabama"
         - cell /\d+ kt/
         - cell /\d+ mb/
+      - row /\d+ Elena Tanpèt twopikal Texas \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Elena"
+        - cell "Tanpèt twopikal"
+        - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
       - row /\d+ Amelia Tanpèt twopikal Texas \d+ kt \d+ mb/:
         - cell /\d+/
         - cell "Amelia"
         - cell "Tanpèt twopikal"
         - cell "Texas"
+        - cell /\d+ kt/
+        - cell /\d+ mb/
+      - row /\d+ Debra Tanpèt twopikal Louisiana \d+ kt \d+ mb/:
+        - cell /\d+/
+        - cell "Debra"
+        - cell "Tanpèt twopikal"
+        - cell "Louisiana"
         - cell /\d+ kt/
         - cell /\d+ mb/
       - row /\d+ Babe Kategori 1 Louisiana \d+ kt \d+ mb/:

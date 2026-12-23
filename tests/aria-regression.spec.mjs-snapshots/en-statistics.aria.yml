@@ -20,7 +20,7 @@
     - /url: https://www.cpc.ncep.noaa.gov/products/outlooks/hurricane.shtml
   - group: What the season labels mean
   - heading "Landfalls by state" [level=3]
-  - text: /Florida \d+ Louisiana \d+ Texas \d+ North Carolina \d+ South Carolina \d+ Alabama \d+ Mississippi \d+ New York \d+ Georgia \d+ Puerto Rico \d+ Massachusetts \d+ Connecticut \d+ Rhode Island \d+ Maine 6 Virginia 5 Hawaii 4 New Jersey 4 Maryland 1/
+  - text: /Florida \d+ Louisiana \d+ Texas \d+ North Carolina \d+ South Carolina \d+ Alabama \d+ Mississippi \d+ New York \d+ Georgia \d+ Puerto Rico \d+ Massachusetts \d+ Connecticut \d+ Rhode Island \d+ Maine 6 Virginia 6 Hawaii 4 New Jersey 4 Maryland 1/
   - heading "Landfalls by category" [level=3]
   - text: /TS \/ sub-hurricane \d+ Category 1 \d+ Category 2 \d+ Category 3 \d+ Category 4 \d+ Category 5 5/
   - heading "Coastal states with no recorded hurricane landfall" [level=3]

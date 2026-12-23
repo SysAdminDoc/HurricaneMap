@@ -77,6 +77,7 @@ const MODULE_IMPORT_RE = /\bimport(?:\s+(?:(?:[\s\S]*?\sfrom\s+)?['"]([^'"]+)['"
 const OFFLINE_DATA_ASSETS = [
   './data/landfalls.json',
   './data/storms.json.gz',
+  './data/nearby-passes.json',
   './data/enso.json',
   './data/outlook.json',
   './data/cone-radii.json',

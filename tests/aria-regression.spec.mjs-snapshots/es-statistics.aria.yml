@@ -12,20 +12,20 @@
   - text: El Niño (fuerte)
   - link "NOAA":
     - /url: https://www.noaa.gov/news-release/noaa-maintains-prediction-for-below-normal-atlantic-hurricane-season
-  - text: /7–\d+ con nombre · 2–6 huracanes · 0–2 intensos \d+% de probabilidad de una temporada por debajo de lo normal · emitido el \d+-\d+-\d+ · válido hasta \d+-\d+-\d+/
+  - text: "/7–\\d+ con nombre · 2–6 huracanes · intensos: 0–2 \\d+% de probabilidad de una temporada por debajo de lo normal · emitido el \\d+-\\d+-\\d+ · válido hasta \\d+-\\d+-\\d+/"
   - link "CSU":
     - /url: https://tropical.colostate.edu/Forecast/2026-08.pdf
-  - text: /9 con nombre · 4 huracanes · 1 intensos emitido el \d+-\d+-\d+ · válido hasta \d+-\d+-\d+/
+  - text: "/9 con nombre · 4 huracanes · intensos: 1 emitido el \\d+-\\d+-\\d+ · válido hasta \\d+-\\d+-\\d+/"
   - link "Abrir la perspectiva estacional de huracanes de la NOAA →":
     - /url: https://www.cpc.ncep.noaa.gov/products/outlooks/hurricane.shtml
   - group: Qué significan las categorías de temporada
   - heading "Toques de tierra por estado" [level=3]
-  - text: /Florida \d+ Louisiana \d+ Texas \d+ North Carolina \d+ South Carolina \d+ Alabama \d+ Mississippi \d+ New York \d+ Georgia \d+ Puerto Rico \d+ Massachusetts \d+ Connecticut \d+ Rhode Island \d+ Maine 6 Virginia 5 Hawaii 4 New Jersey 4 Maryland 1/
+  - text: /Florida \d+ Louisiana \d+ Texas \d+ North Carolina \d+ South Carolina \d+ Alabama \d+ Mississippi \d+ New York \d+ Georgia \d+ Puerto Rico \d+ Massachusetts \d+ Connecticut \d+ Rhode Island \d+ Maine 6 Virginia 6 Hawaii 4 New Jersey 4 Maryland 1/
   - heading "Toques de tierra por categoría" [level=3]
   - text: /TS \/ sub-hurricane \d+ Category 1 \d+ Category 2 \d+ Category 3 \d+ Category 4 \d+ Category 5 5/
   - heading "Estados costeros sin toques de tierra de huracán registrados" [level=3]
   - text: Delaware District of Columbia Maryland New Hampshire Pennsylvania Virginia
-  - paragraph: /Estos estados sí han recibido tormentas tropicales; aquí solo se excluyen los impactos directos de categoría 1 o mayor\. HURDAT2 no marca toques de tierra continentales entre \d+ y \d+; esos años se deducen de las trayectorias\./
+  - paragraph: /Estos estados sí han recibido tormentas tropicales; aquí solo se excluyen los impactos directos de categoría 1 o mayor\. HURDAT2 no marca toques de tierra en el territorio continental de EE\. UU\. entre \d+ y \d+; esos años se deducen de las trayectorias\./
   - heading "Cobertura de datos de impactos" [level=3]
   - paragraph: /\d+ de \d+ huracanes del catálogo tienen registros de impactos \(\d+%\)\./
   - paragraph: Los registros faltantes indican datos comunitarios no disponibles, no cero muertes o daños.

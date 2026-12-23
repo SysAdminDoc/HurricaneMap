@@ -75,8 +75,8 @@
     },
     {
       "path": "data/coverage.json",
-      "bytes": 18105,
-      "sha256": "1b27de25739d331b3aeb2622ce0aa35c3e9331f916632a0343abf45b75fcaeb7",
+      "bytes": 18140,
+      "sha256": "48b76f190a8c68c8098de718668b6e246722c8fbc7437b8842ea10a4abcec23a",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -85,7 +85,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "934d1073ff631e5cd901430e500672bd6671c1e2e525f4bc7ba699a8daaf4a42",
+      "sha256": "69c57ea5e336b0fe5fb42982da82a212b85130539c1ac73956aab89a8d3b7bbe",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -174,8 +174,8 @@
     },
     {
       "path": "data/metadata.json",
-      "bytes": 8432,
-      "sha256": "ecd4c614854d4f835cce30a8727fa291271c035acb69a0e8b6e67587b3c472ae",
+      "bytes": 8695,
+      "sha256": "effe40b5f7aff32d5d9cca763e583e7fb9ef0dd679f32660fa5553d3efc1d980",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -187,6 +187,15 @@
       "sha256": "fd67fb43b0a4c14fbb1ea3e190b76323ebb58ca6203f0bd42241ce50a5ef8709",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-07-09",
+      "generated_at_utc": "2026-12-23T00:00:00Z",
+      "schema_version": 1
+    },
+    {
+      "path": "data/nearby-passes.json",
+      "bytes": 371813,
+      "sha256": "78e172148a3aeab8c4e6d9aaceee4d21bfe7fa0980d1903c175d9238cc0b10f9",
+      "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
+      "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
       "schema_version": 1
     },
@@ -15529,7 +15538,7 @@
     {
       "path": "data/stac/items/hurdat2.json",
       "bytes": 4539,
-      "sha256": "d89129fe0a8903226e6804053de7828c49ece4a0940b61739146911ecef3cc5f",
+      "sha256": "df77608e58117ce13bf636ec6a2aa682e6a66fadcd8c6e0085cf3af07b578745",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",

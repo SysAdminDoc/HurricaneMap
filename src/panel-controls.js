@@ -3,7 +3,7 @@
 // panel.js owns storm data composition and markup. This module owns the
 // controls that are created by that markup so a re-render has one explicit
 // binding boundary and export actions cannot drift into the renderer.
-import { formatTime, getCoverageYearRange } from './data.js';
+import { formatTime, getCoverageYearRange, loadNearbyPasses } from './data.js';
 import { getMap } from './map.js';
 import { exportChartAsPng, exportChartAsSvg } from './chart-export.js';
 import { togglePin } from './compare.js';
@@ -307,13 +307,20 @@ export function wirePanelControls({
   const closestValue = document.getElementById('closest-pass-value');
   const returnPeriods = document.getElementById('return-periods-row');
   if (city && closestValue) {
+    const updateReturnPeriods = async () => {
+      const nearby = await loadNearbyPasses().catch(() => null);
+      // Read after the wait, so the last city chosen is the one shown.
+      const selectedCity = COASTAL_CITIES.find(item => item.name === city.value);
+      if (!returnPeriods?.isConnected || !selectedCity) return;
+      returnPeriods.innerHTML = nearby
+        ? formatReturnPeriods(computeCityReturnPeriods(selectedCity, [...allStorms, ...nearby], getCoverageYearRange()[1]))
+        : escapeHtml(t('panel.returnPeriodUnavailable'));
+    };
     const updateClosestPass = () => {
       const selectedCity = COASTAL_CITIES.find(item => item.name === city.value);
       if (!selectedCity) return;
-      const approach = closestApproach(storm.track, selectedCity.lat, selectedCity.lon);
-      const periods = computeCityReturnPeriods(selectedCity, allStorms, getCoverageYearRange()[1]);
-      closestValue.innerHTML = formatClosest(approach);
-      if (returnPeriods) returnPeriods.innerHTML = formatReturnPeriods(periods);
+      closestValue.innerHTML = formatClosest(closestApproach(storm.track, selectedCity.lat, selectedCity.lon));
+      updateReturnPeriods();
     };
     updateClosestPass();
     city.addEventListener('change', updateClosestPass);
