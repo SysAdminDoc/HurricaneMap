@@ -1279,7 +1279,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 844 
   });
 }
 
-for (const [width, height] of [[360, 640], [390, 844], [667, 375], [844, 390], [915, 412], [1124, 800], [1280, 720], [1600, 900]]) {
+for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375], [844, 390], [915, 412], [1124, 800], [1280, 720], [1600, 900]]) {
   test(`nothing live over the map covers anything else at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await prepareLocalizedPage(page, 'es');
@@ -1318,7 +1318,7 @@ for (const [width, height] of [[360, 640], [390, 844], [667, 375], [844, 390], [
     // What the scrolling box shows of each thing inside it, not its full extent.
     const collisions = () => page.evaluate(() => {
       const area = document.querySelector('.map-live-area').getBoundingClientRect();
-      const boxes = [...document.querySelectorAll('.app-header, .atlas-context-rail, #timeline, .leaflet-top.leaflet-right > *, .active-badge, .optional-feed-status-overlay, .map-legend-stack > *, .radar-controls, .side-panel:not([hidden])')]
+      const boxes = [...document.querySelectorAll('.app-header, .atlas-context-rail, #filters:not(.collapsed), #timeline, .leaflet-top.leaflet-right > *, .active-badge, .optional-feed-status-overlay, .map-legend-stack > *, .radar-controls, .side-panel:not([hidden])')]
         .filter(element => element.checkVisibility({ visibilityProperty: true }))
         .map(element => {
           const { left, top, right, bottom } = element.getBoundingClientRect();
@@ -1336,8 +1336,6 @@ for (const [width, height] of [[360, 640], [390, 844], [667, 375], [844, 390], [
         .filter(box => box.top < 0 || box.left < 0 || box.bottom > innerHeight || box.right > innerWidth)
         .map(({ name }) => `${name} is off screen`);
       boxes.forEach((a, index) => boxes.slice(index + 1).forEach(b => {
-        // A phone's open panel covers the whole map, the dataset strip included.
-        if (innerWidth <= 860 && `${a.name} ${b.name}`.includes('atlas-context-rail') && document.body.classList.contains('side-panel-open')) return;
         if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) found.push(`${a.name} covers ${b.name}`);
       }));
       return { found, badge: boxes.some(({ name }) => name === 'active-storm-badge') };
@@ -1346,6 +1344,9 @@ for (const [width, height] of [[360, 640], [390, 844], [667, 375], [844, 390], [
 
     await crowd(false);
     await expect.poll(collisions, { message: 'map alone' }).toEqual({ found: [], badge: true });
+    await page.locator('#toggle-filters').click();
+    await expect.poll(async () => (await collisions()).found, { message: 'filter drawer' }).toEqual([]);
+    await page.locator('#toggle-filters').click();
     await page.evaluate(() => { location.hash = '#v=1&storm=AL122005'; });
     await expect(page.locator('#storm-panel .panel-min-btn')).toBeVisible();
     await crowd(false);
@@ -1357,6 +1358,52 @@ for (const [width, height] of [[360, 640], [390, 844], [667, 375], [844, 390], [
     await expect.poll(async () => (await collisions()).found, { message: 'radar player' }).toEqual([]);
   });
 }
+
+test('a minimized dashboard leaves only its tab', async ({ page }) => {
+  await prepareLocalizedPage(page, 'en');
+  await page.locator('#toggle-stats').click();
+  await expect(page.locator('#stats-body > .stats-summary')).toBeVisible();
+  await page.locator('#stats-panel .panel-min-btn').click();
+  await expect(page.locator('#stats-panel .panel-restore-bar')).toBeVisible();
+  await expect(page.locator('#stats-body')).toBeHidden();
+});
+
+test('Retry keeps the keyboard when the panel around it is rebuilt', async ({ page }) => {
+  let failing = true;
+  await page.route('**/data/nearby-passes.json', route => failing ? route.fulfill({ status: 503, body: '' }) : route.continue());
+  await page.route('**/data/outlook.json', route => route.fulfill({ status: 503, body: '' }));
+  await prepareLocalizedPage(page, 'en');
+
+  await page.locator('#toggle-stats').click();
+  const outlook = page.locator('[data-feed-status="seasonal"] [data-optional-feed-retry]');
+  await outlook.focus();
+  await outlook.press('Enter');
+  await expect(outlook).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(outlook).toBeFocused();
+
+  await page.evaluate(async () => {
+    const { getMap } = await import('/src/map.js');
+    document.getElementById('toggle-spatial-search').click();
+    await new Promise(resolve => document.addEventListener('spatial-mode:change', resolve, { once: true }));
+    getMap().fire('contextmenu', { latlng: window.L.latLng(28, -82), originalEvent: { preventDefault() {} } });
+  });
+  const nearby = page.locator('#spatial-results .sp-retry');
+  await expect(nearby).toBeVisible();
+  // Marked, so the button that comes back can be told from the one pressed.
+  await nearby.evaluate(button => { button.dataset.pressed = ''; button.focus(); });
+  await nearby.press('Enter');
+  await expect(nearby).not.toHaveAttribute('data-pressed');
+  await expect(nearby).toBeFocused();
+  failing = false;
+  await nearby.press('Enter');
+  await expect(nearby).toHaveCount(0);
+  await expect(page.locator('#spatial-results h2')).toBeFocused();
+  const radius = page.locator('#spatial-results [data-km="321.9"]');
+  await radius.focus();
+  await radius.press('Enter');
+  await expect(radius).toHaveClass(/active/);
+  await expect(radius).toBeFocused();
+});
 
 test('Retry in the glossary keeps the keyboard inside the dialog', async ({ page }) => {
   let answer = 503;
@@ -1401,6 +1448,8 @@ test('a marine feed that half loads says so and is asked again', async ({ page }
     await renderMarineWarnings({ map: getMap(), enabled: true });
     return getOptionalFeedState('marine').state;
   });
+  // The page's own first check runs with the layer off, and would clear it if it came second.
+  await page.evaluate(async () => (await import('/src/active.js')).startActiveStormPolling());
   expect(await render()).toBe('partial');
   await expect(page.locator('#marine-warning-status')).toBeVisible();
   // Not from the cache, which would have kept the gap for hours.

@@ -90,7 +90,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "4f7d26a339e9532187be9d4eda460826fb2222259c3be39f6a0ca339bb6559f4",
+      "sha256": "af887a610c474fe432fb011e4054bf8532862b421147717c440c210fca9efa1c",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -161,8 +161,8 @@
     },
     {
       "path": "data/land-mask.json",
-      "bytes": 180191,
-      "sha256": "fe94d80e702fec228850b3e7021ebf40c1b97629118a3f684dac7430ba015b88",
+      "bytes": 351447,
+      "sha256": "c1086081f049a6c4c8989127d14e150641ba33fee8b8671fecbd7a66ef04eb0b",
       "source_url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/",
       "source_date": "2026-09-10",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -180,7 +180,7 @@
     {
       "path": "data/metadata.json",
       "bytes": 8978,
-      "sha256": "f6a323480cc1ca535020326597f9cbb0d6183df3452b5a4968461c97e13d7ca1",
+      "sha256": "f9cca846025b53397604237df7046546085d708405b1083560ab8c2e5b5543f9",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -197,8 +197,8 @@
     },
     {
       "path": "data/nearby-passes.json",
-      "bytes": 371813,
-      "sha256": "78e172148a3aeab8c4e6d9aaceee4d21bfe7fa0980d1903c175d9238cc0b10f9",
+      "bytes": 354360,
+      "sha256": "025eab80ec8140b5c3b61d6532ef1f6aab7a6f3bb02237617b92b906803dc994",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",

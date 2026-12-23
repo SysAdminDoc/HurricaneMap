@@ -53,6 +53,13 @@ RI_WINDOW_HOURS = 24
 # of the coast has every storm that entered it.
 NEARBY_REACH_MI = 400
 KM_PER_MI = 1.609344
+# The Northwestern Hawaiian Islands and Midway, which the state outlines leave
+# out: Nihoa, Necker, French Frigate Shoals, Laysan, Lisianski, Pearl and Hermes,
+# Midway, Kure.
+OUTLYING_HAWAII = (
+    (23.06, -161.92), (23.57, -164.70), (23.75, -166.15), (25.77, -171.73),
+    (26.06, -173.97), (27.86, -175.85), (28.21, -177.37), (28.42, -178.33),
+)
 SIMILARITY_VECTOR_LENGTH = 8
 SIMILARITY_VECTOR_STATS = {
     "wind_max": 185,
@@ -700,10 +707,11 @@ MAX_FOREIGN_CROSSING_KM = 40.0
 
 
 def load_land_mask():
-    """The North American coastline, as one ring, with the window it covers.
+    """The North American coastline, as one ring, and the islands off it.
 
-    Built by scripts/build_land_mask.py from Natural Earth. Islands are absent
-    on purpose; see that file for why that is the right answer here.
+    Built by scripts/build_land_mask.py from Natural Earth. The landfall
+    inference reads only the ring, on purpose; see that file for why that is the
+    right answer there.
     """
     with LAND_MASK.open("r", encoding="utf-8") as fh:
         mask = json.load(fh)
@@ -717,21 +725,24 @@ def load_land_mask():
             f"{LAND_MASK.name} was built at {mask.get('tolerance_degrees')!r} degrees and this samples "
             f"a segment for {LAND_MASK_TOLERANCE_DEGREES}; the walk would step coarser than the coast"
         )
-    return {"ring": ring, "window": mask["window"]}
+    return (
+        {"ring": ring, "window": mask["window"]},
+        {"ring": ring, "islands": mask["islands"], "window": mask["islands_window"]},
+    )
 
 
 def point_over_land(lon: float, lat: float, mask) -> bool:
-    """Whether a position is on the North American mainland.
+    """Whether a position is on the land the mask holds.
 
-    Outside the mask's window this answers False. Nothing asks it to: the walk
-    below stops at the first fix over water, so it never leaves the coast the
-    storm came ashore on.
+    Outside the mask's window this answers False. The landfall inference never
+    asks it to: the walk below stops at the first fix over water, so it never
+    leaves the coast the storm came ashore on.
     """
     lon_min, lat_min, lon_max, lat_max = mask["window"]
     if not (lon_min <= lon <= lon_max and lat_min <= lat <= lat_max):
         return False
     if "bands" not in mask:
-        mask["bands"] = edges_by_latitude(mask["ring"])
+        mask["bands"] = edges_by_latitude([mask["ring"], *mask.get("islands", ())])
     inside = False
     for xi, yi, xj, yj in mask["bands"].get(math.floor(lat * 10), ()):
         if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
@@ -739,16 +750,17 @@ def point_over_land(lon: float, lat: float, mask) -> bool:
     return inside
 
 
-def edges_by_latitude(ring):
-    """The ring's edges filed under each tenth of a degree they span.
+def edges_by_latitude(rings):
+    """The rings' edges filed under each tenth of a degree they span.
 
     A ray cast only meets edges at its own latitude, so this answers what
     point_in_ring does without walking ten thousand vertices for every point.
     """
     bands = defaultdict(list)
-    for (xj, yj), (xi, yi) in zip([ring[-1], *ring], ring):
-        for band in range(math.floor(min(yi, yj) * 10), math.floor(max(yi, yj) * 10) + 1):
-            bands[band].append((xi, yi, xj, yj))
+    for ring in rings:
+        for (xj, yj), (xi, yi) in zip([ring[-1], *ring], ring):
+            for band in range(math.floor(min(yi, yj) * 10), math.floor(max(yi, yj) * 10) + 1):
+                bands[band].append((xi, yi, xj, yj))
     return bands
 
 
@@ -1147,7 +1159,18 @@ def may_be_ashore(lon, lat, mask):
     )
 
 
-def cells_near_us(states):
+def us_outline(states):
+    """Every vertex of the U.S. outline, filed under its nearest half degree."""
+    outline = defaultdict(list)
+    rings = [ring for state in states for poly in state["polys"] for ring in poly]
+    rings.append([(lon, lat) for lat, lon in OUTLYING_HAWAII])
+    for ring in rings:
+        for lon, lat in ring:
+            outline[round(lat * 2) / 2, round(lon * 2) / 2].append((lat, lon))
+    return outline
+
+
+def cells_near_us(outline):
     """One-degree cells that may hold a point within NEARBY_REACH_MI of U.S. land.
 
     A cell is judged from its center, so the margin covers the way out to its
@@ -1155,10 +1178,6 @@ def cells_near_us(states):
     little.
     """
     reach_km = NEARBY_REACH_MI * KM_PER_MI + 120
-    outline = {
-        (round(lat * 2) / 2, round(lon * 2) / 2)
-        for state in states for poly in state["polys"] for ring in poly for lon, lat in ring
-    }
     return {
         (lat, lon)
         for lat in range(0, 85) for lon in range(-180, 180)
@@ -1170,6 +1189,26 @@ def cells_near_us(states):
     }
 
 
+def came_near_us(track, outline):
+    """Whether any point of a track lies within NEARBY_REACH_MI of the U.S. outline.
+
+    A half-degree corner is within 40 km of every vertex filed under it, so the
+    vertices are only measured where the corner alone cannot settle it.
+    """
+    reach_km = NEARBY_REACH_MI * KM_PER_MI
+    segments = list(zip(track, track[1:])) or [(track[0], track[0])]
+    for lat, lon in (point for a, b in segments for point in segment_samples(a, b)):
+        for corner, vertices in outline.items():
+            if abs(lat - corner[0]) * KM_PER_DEGREE > reach_km + 40:
+                continue
+            distance = haversine_km(lat, lon, *corner)
+            if distance <= reach_km - 40:
+                return True
+            if distance <= reach_km + 40 and any(haversine_km(lat, lon, *vertex) <= reach_km for vertex in vertices):
+                return True
+    return False
+
+
 def segment_samples(a, b):
     """Points along a track segment, at most a quarter degree apart."""
     d_lat, d_lon = b["lat"] - a["lat"], (b["lon"] - a["lon"] + 180) % 360 - 180
@@ -1179,41 +1218,47 @@ def segment_samples(a, b):
         yield lat, (lon + 180) % 360 - 180
 
 
-def nearby_runs(track, cells, states, mask):
+def land_tenths(a, b, mask):
+    """Which tenths of a track segment touch land, as the bits of one number."""
+    d_lat, d_lon = b["lat"] - a["lat"], (b["lon"] - a["lon"] + 180) % 360 - 180
+    per_tenth = max(2, math.ceil(math.hypot(d_lat, d_lon) * 2))
+    return sum(
+        1 << tenth for tenth in range(10)
+        if any(
+            point_over_land((a["lon"] + d_lon * along + 180) % 360 - 180, a["lat"] + d_lat * along, mask)
+            for along in ((tenth + step / per_tenth) / 10 for step in range(per_tenth + 1))
+        )
+    )
+
+
+def nearby_runs(track, cells, mask):
     """The stretches of a track near the United States, one list of fixes each.
 
-    A fix is [minutes, latitude and longitude in tenths, wind in knots, whether
-    the path from here to the next fix touches land]. The first three are changes
+    A fix is [minutes, latitude and longitude in tenths, wind in knots, which
+    tenths of the way to the next fix touch land]. The first three are changes
     from the fix before, which takes a third off the download; a stretch opens
-    with its full position. Islands outside the United States are not on the land
-    mask, so a storm that crossed only the Bahamas or Cuba reads as staying at sea.
+    with its full position.
     """
     segments = list(zip(track, track[1:])) or [(track[0], track[0])]
-    kept, on_land = [], []
-    for a, b in segments:
-        samples = list(segment_samples(a, b))
-        kept.append(any((math.floor(lat), math.floor(lon)) in cells for lat, lon in samples))
-        on_land.append(kept[-1] and any(
-            point_over_land(lon, lat, mask) or state_at_point(lon, lat, states) is not None for lat, lon in samples
-        ))
+    kept = [any((math.floor(lat), math.floor(lon)) in cells for lat, lon in segment_samples(a, b)) for a, b in segments]
     runs = []
     for index, keep in enumerate(kept):
         if not keep:
             continue
         if index == 0 or not kept[index - 1]:
             runs.append([])
-        runs[-1].append((segments[index][0], on_land[index]))
+        runs[-1].append((segments[index][0], land_tenths(*segments[index], mask)))
         if len(track) > 1 and (index + 1 == len(kept) or not kept[index + 1]):
-            runs[-1].append((segments[index][1], False))
+            runs[-1].append((segments[index][1], 0))
     encoded = []
     for run in runs:
         fixes = []
         minutes = lat = lon = 0
-        for fix, touches_land in run:
+        for fix, land in run:
             at = int(parse_track_time(fix["t"]).timestamp()) // 60
             here = (at, round(fix["lat"] * 10), round(fix["lon"] * 10))
             fixes.append([
-                here[0] - minutes if fixes else 0, here[1] - lat, here[2] - lon, fix["wind"], int(touches_land),
+                here[0] - minutes if fixes else 0, here[1] - lat, here[2] - lon, fix["wind"], land,
             ])
             minutes, lat, lon = here
         encoded.append({"t": run[0][0]["t"], "fixes": fixes})
@@ -1375,8 +1420,8 @@ def main():
     print("Loading state polygons...", file=sys.stderr)
     states = load_states()
     print(f"Loaded {len(states)} state/territory polygons.", file=sys.stderr)
-    land_mask = load_land_mask()
-    print(f"Land mask: {len(land_mask['ring'])} coastline vertices.", file=sys.stderr)
+    land_mask, land_and_islands = load_land_mask()
+    print(f"Land mask: {len(land_mask['ring'])} coastline vertices, {len(land_and_islands['islands'])} islands.", file=sys.stderr)
     mexico_first_storms = load_mexico_first_storms()
     print(f"AOML records {len(mexico_first_storms)} storms as coming ashore in Mexico before Texas.", file=sys.stderr)
 
@@ -1384,7 +1429,8 @@ def main():
 
     storms_with_us_landfall = []
     nearby_passes = []  # storms with no U.S. landfall that came near it
-    near_us = cells_near_us(states)
+    outline = us_outline(states)
+    near_us = cells_near_us(outline)
     landfall_events = []  # flat list, one per US landfall record
     source_summaries = []
 
@@ -1439,8 +1485,8 @@ def main():
                     us_landfalls = [lf for lf in us_landfalls if lf["state"] != "Texas"]
 
             if not us_landfalls:
-                runs = nearby_runs(storm["track"], near_us, states, land_mask)
-                if runs:
+                runs = nearby_runs(storm["track"], near_us, land_and_islands)
+                if runs and came_near_us(storm["track"], outline):
                     nearby_passes.append({"id": storm["id"], "name": storm["name"], "runs": runs})
                 continue
 

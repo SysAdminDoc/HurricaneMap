@@ -165,9 +165,12 @@ const unmarked = { track: [weakening[1], weakening[3]], us_landfalls: [hour(9, 2
 assert.equal(passThroughCircle(unmarked, 25, -80, 50).peak_wind, 115);
 assert.equal(passThroughCircle({ track: unmarked.track }, 25, -80, 50).peak_wind, 100);
 // Land only matters where the storm was inside the circle.
-const ashore = [hour(0, 22, -80, 60, { over_land: true }), hour(6, 23, -80, 60), hour(12, 26, -80, 60)];
+const ashore = [hour(0, 22, -80, 60, { land: 0b1000000001 }), hour(6, 23, -80, 60), hour(12, 26, -80, 60)];
 assert.equal(passThroughCircle({ track: ashore }, 25, -80, 50).over_land, false);
-assert.equal(passThroughCircle({ track: ashore }, 22.5, -80, 50).over_land, true);
+assert.equal(passThroughCircle({ track: ashore }, 22, -80, 50).over_land, true);
+assert.equal(passThroughCircle({ track: ashore }, 22.5, -80, 30).over_land, false, 'land at both ends of the segment, none of it inside');
+// A gap in a track is not a fix at 0N 0E.
+assert.equal(closestApproach([{ lat: null, lon: null }], 0, 0), null);
 const unknownWind = passThroughCircle({ track: [hour(0, 25, -80, null)] }, 25, -80, 50);
 assert.deepEqual([unknownWind.peak_wind, unknownWind.category], [null, null]);
 
@@ -194,6 +197,11 @@ for (const storm of nearby) {
     assert.equal([fix.lat, fix.lon, fix.wind].join(), best.get(`${storm.id} ${stamp}`), `${storm.id} at ${fix.t}`);
   }
 }
+assert(nearby.some(storm => storm.track.some(fix => !fix.t)), 'some storm left and came back');
+assert.deepEqual(nearby.filter(storm => passThroughCircle(storm, 0, 0, 1000)).map(storm => storm.id), [], 'nothing near the United States was near 0N 0E');
+const passed = (id, lat, lon) => passThroughCircle(nearby.find(storm => storm.id === id), lat, lon, 160.9).over_land;
+assert.equal(passed('AL152001', 23, -81.5), true, 'Michelle crossed Cuba');
+assert.equal(passed('AL051993', 35.2, -75.5), false, 'Emily stayed off Cape Hatteras');
 const everyStorm = [...storms, ...nearby];
 // Brownsville's four are 1880, 1933, Beulah in 1967 and Allen in 1980.
 for (const [name, cat1, cat3] of [['Cape Hatteras, NC', 23, 6], ['Brownsville, TX', 10, 4]]) {

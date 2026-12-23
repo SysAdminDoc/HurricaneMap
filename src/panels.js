@@ -42,6 +42,9 @@ function isVisibleFocusTarget(element) {
 function focusPanelEntry(el) {
   requestAnimationFrame(() => {
     if (!el || el.hidden || el.classList.contains('minimized')) return;
+    // A reader who has already moved on to something in the panel stays there.
+    const active = document.activeElement;
+    if (el.contains(active) && active.checkVisibility?.({ visibilityProperty: true })) return;
     const labelledBy = el.getAttribute('aria-labelledby');
     const heading = labelledBy ? document.getElementById(labelledBy) : el.querySelector('h1, h2, h3');
     const target = heading || el.querySelector('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])');

@@ -4065,9 +4065,16 @@ select {
   gap: 8px;
   overflow-y: auto;
   pointer-events: none;
+  container: map-live / size;
 }
 
 .map-live-area .glass { pointer-events: auto; }
+
+/* A sliver shows nothing, but the keyboard would still stop at what is in it. */
+@container map-live (max-height: 60px) {
+  .feed-status-stack,
+  .map-legend-stack { display: none; }
+}
 
 .feed-status-stack {
   display: grid;
@@ -4083,6 +4090,8 @@ body:has(.radar-controls:not([hidden])) { --map-live-bottom: calc(var(--radar-bo
 
 body.side-panel-open .map-live-area { right: calc(var(--side-panel-width) + 80px); }
 
+body.filters-open .map-live-area { left: calc(var(--map-first-filter-width) + 24px); }
+
 /* The panel leaves a strip of map, and the cards would fill it. */
 @media (max-width: 1100px) {
   body.side-panel-open .optional-feed-status-overlay { display: none; }
@@ -4090,6 +4099,8 @@ body.side-panel-open .map-live-area { right: calc(var(--side-panel-width) + 80px
 
 @media (max-width: 860px) {
   body.side-panel-open .map-live-area { display: none; }
+
+  body:has(.side-panel:not([hidden])) .atlas-context-rail { display: none; }
 }
 
 /* A phone has room for a popup or for the cards, not both. */
@@ -5977,8 +5988,14 @@ body {
 
 .radar-controls {
   bottom: var(--radar-bottom);
-  max-height: min(290px, calc(100dvh - var(--side-panel-top) - var(--map-strip-room) - var(--radar-bottom)));
+  max-height: min(290px, calc(100dvh - var(--side-panel-top) - var(--panel-tab-drop, var(--map-strip-room)) - var(--radar-bottom)));
   overflow-y: auto;
+}
+
+/* An open panel moves the zoom control into this lane, so the player stops short of it. */
+body.side-panel-open .radar-controls {
+  right: calc(var(--overlay-right-reserve) + 52px);
+  max-width: min(560px, calc(100vw - var(--map-left-reserve) - var(--overlay-right-reserve) - 84px));
 }
 
 /* No room to keep off the filter column as well as the panel. */
@@ -5986,7 +6003,7 @@ body {
   body.side-panel-open .compare-tray,
   body.side-panel-open .radar-controls {
     left: 16px;
-    max-width: calc(100vw - var(--overlay-right-reserve) - 32px);
+    max-width: calc(100vw - var(--overlay-right-reserve) - 84px);
   }
 }
 
@@ -6021,7 +6038,10 @@ body {
   }
 
   /* Clear of the zoom control, which a short screen puts beside it. */
-  .radar-controls { right: 52px; }
+  .radar-controls {
+    right: 52px;
+    min-width: 0;
+  }
 
   body {
     --radar-bottom: calc(var(--overlay-bottom-reserve) + 76px);
@@ -6044,7 +6064,14 @@ body {
 
   .side-panel.minimized { margin-inline-end: 48px; }
 
+  .radar-controls { max-height: calc(100dvh - var(--side-panel-top) - var(--map-strip-room) - var(--radar-bottom)); }
+
   body:has(.side-panel.minimized:not([hidden])) .radar-controls { right: 270px; }
+
+  /* The playback dock takes the whole width that is left. */
+  body.track-playback-active .map-live-area { display: none; }
+
+  .leaflet-top.leaflet-right .leaflet-control + .leaflet-control { margin-top: 6px; }
 
   body:has(.side-panel.minimized:not([hidden])) .atlas-context-source { display: none; }
 }
@@ -6604,7 +6631,7 @@ body.side-panel-open .leaflet-top.leaflet-right {
 
   /* A phone has no room for both. The outlook card sat over the storm panel's
      lower half and the timeline, and the active card over the panel header. */
-  body.filters-open .feed-status-stack,
+  body.filters-open .map-live-area,
   body.track-playback-active .feed-status-stack {
     display: none;
   }
@@ -8134,10 +8161,6 @@ body.side-panel-open .leaflet-top.leaflet-right {
   overflow: hidden;
 }
 
-.side-panel.minimized > *:not(.panel-restore-bar) {
-  display: none;
-}
-
 .side-panel.minimized .panel-restore-bar {
   display: inline-flex;
   align-items: center;
@@ -8446,6 +8469,11 @@ body.filters-open .timeline-toggle {
   }
 }
 
+/* The drawer opens over the dataset strip here. */
+@media (max-width: 1120px) {
+  body.filters-open .atlas-context-rail { display: none; }
+}
+
 @media (max-width: 720px) {
   :root {
     --map-first-header-width: calc(100vw - 16px - var(--safe-left) - var(--safe-right));
@@ -8467,12 +8495,7 @@ body.filters-open .timeline-toggle {
     bottom: 8px;
   }
 
-  body.filters-open .leaflet-top.leaflet-right,
-  body.filters-open .leaflet-top.leaflet-right .leaflet-control {
-    opacity: 0;
-    pointer-events: none;
-    transform: translateX(8px);
-  }
+  body.filters-open .leaflet-top.leaflet-right { display: none; }
 
   /* The tagline used to be hidden here to make room for the storm totals. The
      totals live in the context rail now, and the rail is hidden at this width,
@@ -10212,7 +10235,7 @@ body.poster-open { overflow: hidden; }
   .prep-panel,
   .evac-panel,
   .spatial-results {
-    inset: calc(var(--side-panel-top) - 8px) 8px 124px;
+    inset: var(--side-panel-top) 8px 124px;
     width: auto;
     max-width: none;
     padding: 16px;
@@ -10581,6 +10604,7 @@ html:not(.light-theme) #map .leaflet-tile-pane {
 
   .filters:not(.collapsed) {
     top: 134px;
+    max-height: min(620px, calc(100dvh - 150px));
   }
 
   .storm-panel,

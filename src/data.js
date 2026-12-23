@@ -197,7 +197,8 @@ export function ensureStormsLoaded() {
  * Storms that came near the United States without a landfall there, in the shape
  * of a storm record: enough track to measure a pass by, and nothing else. The
  * file keeps each fix as a change from the one before, and a storm that left and
- * came back has a gap in its track, which no distance is measured across.
+ * came back has a gap in its track, which no distance is measured across. `land`
+ * says which tenths of the way to the next fix touch land, as the bits of a number.
  */
 export function decodeNearbyPasses({ storms }) {
   return storms.map(({ id, name, runs }) => ({
@@ -208,11 +209,11 @@ export function decodeNearbyPasses({ storms }) {
       let time = Date.parse(start);
       let lat = 0;
       let lon = 0;
-      const run = fixes.map(([minutes, latChange, lonChange, wind, overLand]) => {
+      const run = fixes.map(([minutes, latChange, lonChange, wind, land]) => {
         time += minutes * 60_000;
         lat += latChange;
         lon += lonChange;
-        return { t: new Date(time).toISOString(), lat: lat / 10, lon: lon / 10, wind, over_land: overLand === 1 };
+        return { t: new Date(time).toISOString(), lat: lat / 10, lon: lon / 10, wind, land };
       });
       return index ? [{ lat: null, lon: null }, ...run] : run;
     }),

@@ -14,6 +14,10 @@ as a single polygon from Panama to Tierra del Fuego. Every island is left out on
 purpose: a storm that crosses Cuba and then reaches Florida did cross water in
 between, so reading Cuba as water gives the right answer and costs nothing.
 
+The islands are kept in a list of their own, for the one question that needs
+them: whether a storm that only came near the United States crossed land on the
+way. Those are the rings of `islands`, over the wider `islands_window`.
+
 The window. The ring is clipped to the region the inference can ask about, which
 is a few six-hourly steps either side of a US state polygon, and the clip is
 what keeps the file at a couple of hundred kilobytes instead of a megabyte.
@@ -54,6 +58,10 @@ SOURCE_SHA256 = "1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f741
 # whole record, so this carries several degrees of margin on all four sides.
 WINDOW = (-160.0, 10.0, -60.0, 60.0)
 
+# As far as a storm within 400 miles of a U.S. coast can be: Barbados in the
+# east, Kure in the west, Newfoundland in the north.
+ISLANDS_WINDOW = (-180.0, 10.0, -55.0, 52.0)
+
 # A tenth of the 0.1-degree resolution HURDAT2 states its positions to, so the
 # mask is finer than the fixes it judges. Coarser tolerances give the same
 # verdicts; this one also keeps the crossing point it locates honest.
@@ -78,6 +86,15 @@ PROBES = [
     ("Venezuela at the clip edge", -70.0, 10.002, True),
     ("Colombia at the clip edge", -75.0, 10.008, True),
     ("Pacific off Panama at the clip edge", -80.0, 10.002, False),
+]
+
+ISLAND_PROBES = [
+    ("central Cuba", -79.0, 22.0, True),
+    ("Hispaniola", -71.0, 19.0, True),
+    ("Andros", -78.0, 24.5, True),
+    ("Oahu", -158.0, 21.5, True),
+    ("Straits of Florida", -81.0, 24.0, False),
+    ("Windward Passage", -74.0, 20.0, False),
 ]
 
 
@@ -295,6 +312,26 @@ def main() -> int:
         raise SystemExit("the simplified ring answers wrongly for: " + ", ".join(wrong))
     print(f"{len(PROBES)} probes correct", file=sys.stderr)
 
+    lon_min, lat_min, lon_max, lat_max = ISLANDS_WINDOW
+    islands = []
+    for candidate in rings:
+        lons, lats = zip(*candidate)
+        if candidate is americas[0] or max(lons) < lon_min or min(lons) > lon_max or max(lats) < lat_min or min(lats) > lat_max:
+            continue
+        island = [
+            [round(lon, COORDINATE_DECIMALS), round(lat, COORDINATE_DECIMALS)]
+            for lon, lat in simplify_ring(candidate, TOLERANCE_DEGREES)
+        ]
+        if len(island) >= 3:
+            islands.append(island)
+    wrong = [
+        label for label, lon, lat, expected in ISLAND_PROBES
+        if any(point_in_ring(island, lon, lat) for island in islands) is not expected
+    ]
+    if wrong:
+        raise SystemExit("the islands answer wrongly for: " + ", ".join(wrong))
+    print(f"{len(islands)} islands, {sum(map(len, islands))} vertices", file=sys.stderr)
+
     payload = {
         "schema_version": 1,
         "source": {
@@ -309,9 +346,13 @@ def main() -> int:
             "The North American and South American mainland, as one ring, clipped to `window`. "
             "Islands are excluded on purpose: crossing one still means the storm reached the "
             "United States over water. Outside `window` this answers water, and the landfall "
-            "inference never asks, because it stops walking at the first fix over water."
+            "inference never asks, because it stops walking at the first fix over water. "
+            "`islands` holds the rest, over `islands_window`, for telling a storm that crossed an "
+            "island from one that stayed at sea."
         ),
         "ring": ring,
+        "islands_window": list(ISLANDS_WINDOW),
+        "islands": islands,
     }
     OUT_PATH.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
     size_kb = OUT_PATH.stat().st_size / 1024

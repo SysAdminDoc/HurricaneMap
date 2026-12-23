@@ -10,6 +10,7 @@ import {
   renderWindContext,
   cancelWindContext,
 } from '../src/wind-context.js';
+import { getOptionalFeedState } from '../src/optional-feeds.js';
 
 const now = Date.UTC(2026, 6, 25, 18);
 const issuedAt = now - (60 * 60 * 1000);
@@ -114,6 +115,21 @@ renderWindContext(staleHost, stale);
 assert.doesNotMatch(staleHost.innerHTML, /80-90%|Stale time/, 'stale values must never render');
 assert.match(staleHost.innerHTML, /Older values are not shown/);
 assert.match(staleHost.innerHTML, /NHC product guide/);
+
+// Half of it failing is neither a full answer nor "nothing here".
+const halfFetch = async url => {
+  if (Number(new URL(url).pathname.match(/\/(\d+)\/query$/)?.[1]) < 30) throw new TypeError('offline');
+  return response({ features: [{ attributes: { idp_filedate: now - 3_600_000, percentage: '40-50%' } }] });
+};
+const half = await loadWindContext(point.lat, point.lon, { fetchImpl: halfFetch, now });
+assert.equal(half.status, 'current');
+assert.deepEqual(half.incomplete, { probabilities: false, arrivals: true });
+assert.equal(getOptionalFeedState('wind-context').state, 'partial');
+const halfHost = { innerHTML: '' };
+renderWindContext(halfHost, half);
+assert.match(halfHost.innerHTML, /40-50%/);
+assert.match(halfHost.innerHTML, /Part of this didn&#39;t load/);
+assert.doesNotMatch(halfHost.innerHTML, /No current arrival contour/, 'a request that failed found nothing out');
 
 const failed = await loadWindContext(point.lat, point.lon, {
   fetchImpl: async () => { throw new TypeError('offline'); },

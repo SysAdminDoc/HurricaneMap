@@ -26,6 +26,10 @@
 /* `hidden` should always win over our display rules */
 [hidden] { display: none !important; }
 
+/* Here and not with the rest of the minimized panel: a dashboard body is laid out
+   by its id, which outweighs any class in the components layer. */
+.side-panel.minimized > :not(.panel-restore-bar) { display: none; }
+
 .panel-playback-host[hidden] {
   display: none !important;
 }

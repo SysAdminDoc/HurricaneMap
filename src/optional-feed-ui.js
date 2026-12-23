@@ -15,6 +15,11 @@ import {
 // searches accumulated them for the life of the tab.
 const mounts = new Map();
 
+// The feed whose Retry is being answered. Several callers rebuild everything
+// around the card to do that, which takes the button away along with the focus
+// it held, so the next card for the same feed takes the focus back.
+let retrying = null;
+
 // The states a reader can act on or has to know about. Anything else is either
 // drawn on the map already or is nothing at all, and is still listed under
 // Settings with the time of its last check.
@@ -35,7 +40,9 @@ function stateText(feed) {
 
 function renderOptionalFeedStatus(host, feedId, { busyTarget = null, troubleOnly = false, focusAfter = null } = {}) {
   if (!host) return '';
-  const hadFocus = Boolean(document.activeElement && host.contains?.(document.activeElement));
+  const active = document.activeElement;
+  const hadFocus = Boolean(active && host.contains?.(active))
+    || (retrying === feedId && Boolean(host.isConnected) && active === document.body);
   const feed = getOptionalFeedState(feedId);
   const definition = getOptionalFeedDefinition(feedId);
   // A Retry that was just pressed keeps its place, and the keyboard's, while
@@ -147,8 +154,10 @@ export function mountOptionalFeedStatus(host, feedId, { onRetry = null, busyTarg
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
     // Not disabled, which would drop the focus it holds.
     button.setAttribute('aria-disabled', 'true');
+    retrying = feedId;
     await retryOptionalFeed(feedId);
     render();
+    if (retrying === feedId) retrying = null;
   };
   document.addEventListener('hm-optional-feed:change', onChange);
   document.addEventListener('hm-locale:change', onLocale);

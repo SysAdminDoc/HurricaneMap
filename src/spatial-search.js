@@ -218,6 +218,7 @@ function renderPrompt() {
 
 function renderResults(results, lat, lon, { complete }) {
   const spBody = ensurePanel();
+  const held = spBody.contains(document.activeElement) ? document.activeElement : null;
   const countLabel = results.length === 1
     ? t('spatial.countOne', currentRadius.label)
     : t('spatial.countMany', results.length, currentRadius.label);
@@ -266,6 +267,8 @@ function renderResults(results, lat, lon, { complete }) {
     });
   });
   wireLocateButton(spBody);
+  if (held?.dataset.km) spBody.querySelector(`[data-km="${held.dataset.km}"]`).focus({ preventScroll: true });
+  else if (held?.classList.contains('sp-retry')) spBody.querySelector('.sp-retry')?.focus({ preventScroll: true });
 
   if (onSelectStorm) {
     spBody.querySelectorAll('li[data-sid]').forEach(li => {

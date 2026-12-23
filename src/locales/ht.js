@@ -980,6 +980,7 @@ export default {
   'windContext.likely': 'Pi pwobab',
   'windContext.nearest': 'kontou ki pi pre a {0} km',
   'windContext.noProbability': 'Pa gen poligòn pwobabilite aktyèl ki kouvri pwen sa a.',
+  'windContext.incomplete': 'Yon pati pa t chaje.',
   'windContext.noArrival': 'Pa gen kontou arive aktyèl ki tou pre.',
   'windContext.contourNote': 'Lè arive yo soti sou etikèt kontou ofisyèl 34 kt ki pi pre a; se pa yon previzyon egzak pou pwen an.',
   'windContext.productGuide': 'Gid pwodwi NHC',

@@ -252,7 +252,8 @@ export async function renderTidesBlock(host, storm) {
         return;
       }
       const landfallMs = Date.parse(landfall.t);
-      completeOptionalFeed('tides', { itemCount: results.length, requestId: request.requestId });
+      const partial = settled.some(item => item.status === 'rejected');
+      completeOptionalFeed('tides', { itemCount: results.length, partial, requestId: request.requestId });
       block.innerHTML = `
         <div class="tide-legend">
           <span class="tide-key tide-key--observed">${t('tides.observed')}</span>

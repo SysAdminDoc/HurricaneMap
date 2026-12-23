@@ -271,9 +271,9 @@
     },
     "nearby_passes": {
       "path": "data/nearby-passes.json",
-      "size_bytes": 371813,
+      "size_bytes": 354360,
       "modified_utc": "2026-12-23T00:00:00Z",
-      "sha256": "78e172148a3aeab8c4e6d9aaceee4d21bfe7fa0980d1903c175d9238cc0b10f9"
+      "sha256": "025eab80ec8140b5c3b61d6532ef1f6aab7a6f3bb02237617b92b906803dc994"
     },
     "stats": {
       "path": "data/stats.json",

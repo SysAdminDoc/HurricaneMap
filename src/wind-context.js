@@ -188,6 +188,11 @@ export async function loadWindContext(lat, lon, {
   const values = settled.filter(item => item.status === 'fulfilled').map(item => item.value).filter(Boolean);
   const probabilities = values.filter(item => Number.isFinite(item.knots));
   const arrivals = values.filter(item => item.kind);
+  const lost = settled.map(item => item.status === 'rejected');
+  const incomplete = {
+    probabilities: lost.slice(0, WIND_LAYERS.length).includes(true),
+    arrivals: lost.slice(WIND_LAYERS.length).includes(true),
+  };
   const failed = settled.find(item => item.status === 'rejected');
 
   if (!probabilities.length && !arrivals.length) {
@@ -205,8 +210,12 @@ export async function loadWindContext(lat, lon, {
   }
 
   const issuedAt = Math.max(...values.map(item => item.issuedAt));
-  completeOptionalFeed('wind-context', { itemCount: probabilities.length + arrivals.length, requestId: request.requestId });
-  return { status: 'current', probabilities, arrivals, issuedAt, requestId: request.requestId };
+  completeOptionalFeed('wind-context', {
+    itemCount: probabilities.length + arrivals.length,
+    partial: Boolean(failed),
+    requestId: request.requestId,
+  });
+  return { status: 'current', probabilities, arrivals, incomplete, issuedAt, requestId: request.requestId };
 }
 
 function sourceLinks() {
@@ -246,12 +255,16 @@ export function renderWindContext(host, result) {
     timeZone: 'UTC',
     timeZoneName: 'short',
   }).format(new Date(result.issuedAt));
-  const probabilityRows = result.probabilities.length
-    ? result.probabilities.map(item => `<li><strong>${item.knots} kt (${item.mph} mph)</strong><span>${escapeHtml(item.label)}</span></li>`).join('')
-    : `<li class="wind-context-empty">${escapeHtml(t('windContext.noProbability'))}</li>`;
-  const arrivalRows = result.arrivals.length
-    ? result.arrivals.map(item => `<li><strong>${escapeHtml(t(`windContext.${item.kind}`))}</strong><span>${escapeHtml(item.label)} · ${escapeHtml(t('windContext.nearest', Math.round(item.distanceKm)))}</span></li>`).join('')
-    : `<li class="wind-context-empty">${escapeHtml(t('windContext.noArrival'))}</li>`;
+  // "None here" is only true when every request came back.
+  const note = key => `<li class="wind-context-empty">${escapeHtml(t(key))}</li>`;
+  const listRows = (rows, incomplete, emptyKey) =>
+    rows.join('') + (incomplete ? note('windContext.incomplete') : rows.length ? '' : note(emptyKey));
+  const probabilityRows = listRows(result.probabilities.map(item =>
+    `<li><strong>${item.knots} kt (${item.mph} mph)</strong><span>${escapeHtml(item.label)}</span></li>`),
+  result.incomplete.probabilities, 'windContext.noProbability');
+  const arrivalRows = listRows(result.arrivals.map(item =>
+    `<li><strong>${escapeHtml(t(`windContext.${item.kind}`))}</strong><span>${escapeHtml(item.label)} · ${escapeHtml(t('windContext.nearest', Math.round(item.distanceKm)))}</span></li>`),
+  result.incomplete.arrivals, 'windContext.noArrival');
 
   host.innerHTML = `<section class="wind-context" aria-live="polite">
     <h3>${escapeHtml(t('windContext.title'))}</h3>

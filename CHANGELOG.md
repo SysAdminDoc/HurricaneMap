@@ -20,7 +20,7 @@ All notable changes to HurricaneMap.
 
 ### Added
 - This year's storms are on the map, marked provisional. Isaias near Destin, Edouard and both of Bertha's Louisiana landfalls are dashed diamonds, and a list gives Arthur and the three storms that passed Hawaii (Lala, Lowell and Nolo). Pick one to see its track, what it did and a link to the NHC bulletin or report. None of them count in a total, chart or download until NHC's track file includes 2026, and then the layer turns itself off. There's a switch for it in Settings.
-- Storms that brushed the coast now count. Nearby search, the city averages and the city pages include 1,235 storms that came within 400 miles of the United States without a landfall there. Cape Hatteras goes from 16 hurricanes to 23, and Emily (1993) and Beulah (1967) finally show up. Each result says whether the storm came ashore, passed offshore or crossed land in another country.
+- Storms that brushed the coast now count. Nearby search, the city averages and the city pages include 1,070 storms that came within 400 miles of the United States without a landfall there. Cape Hatteras goes from 16 hurricanes to 23, and Emily (1993) and Beulah (1967) finally show up. Each result says whether the storm came ashore, stayed at sea or crossed land somewhere else, like Cuba.
 - Pages for the 1976 to 1982 hurricanes say how NOAA's own landfall list rates each state, and what differs from the map.
 
 ### Fixed
@@ -38,10 +38,11 @@ All notable changes to HurricaneMap.
 - Every tropical outlook X is drawn where NHC puts it. With two or more on the map, each one after the first was pushed down the screen, the third by about 90 pixels. The close button on a map popup is back in its corner too.
 - The keys for the tropical outlook and marine warning layers show up on the map. They used to be drawn below the bottom of the page.
 - The storm count, the feed cards and the map keys share one area between the header and the timeline, so they no longer land on top of each other, the zoom buttons or the radar player at any screen size.
-- Minimizing a panel leaves a tab. The storm panel used to stay behind as a blank box, and its tab sat on the zoom button while a track played.
+- Minimizing a panel leaves a tab. The storm panel used to stay behind as a blank box, Statistics and the state panel stayed on screen whole on a laptop, and the tab sat on the zoom button while a track played.
 - The radar player fits on phones. It stretched over most of the map in portrait and ran off the top of the screen in landscape.
 - When only part of the tropical outlook or the marine warnings loads, the map says so and asks again next time. It used to look like a quiet ocean for up to six hours.
-- The glossary's Retry button is inside the glossary, not behind it, and pressing it keeps the keyboard there.
+- The glossary's Retry button is inside the glossary, not behind it. Pressing any Retry keeps the keyboard where it was.
+- Water levels and NHC wind guidance say when only part of them loaded. A request that failed used to read as "none nearby".
 - The outlook reads fully in Spanish and Haitian Creole. The forecast, the chance and the El Niño label used to stay in English. Opening the definitions no longer hides the link to NOAA.
 - Header buttons no longer run past the edge of the header on tablets, or under the title when the app is in Spanish. No label breaks in the middle of a word.
 - Closing a tool you opened from More actions puts the keyboard focus back on that button. If the tool was slow to load, focus used to be lost.

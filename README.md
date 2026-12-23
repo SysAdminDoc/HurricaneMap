@@ -308,7 +308,7 @@ HurricaneMap/
 │   ├── hurdat2-atlantic.txt    # optional source bundle: raw NOAA Atlantic best-track
 │   ├── hurdat2-nepac.txt       # optional source bundle: raw NOAA Eastern Pacific best-track
 │   ├── us-states.geojson       # US state polygons (point-in-polygon attribution)
-│   ├── land-mask.json          # North American coastline (was the storm over water?)
+│   ├── land-mask.json          # North American coastline and islands (was the storm over water?)
 │   ├── landfalls.json          # flat list, one entry per US landfall event
 │   ├── storms.json             # full track + metadata for every US-landfalling storm
 │   ├── nearby-passes.json      # tracks near the US of storms that never made landfall there

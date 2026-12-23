@@ -203,7 +203,8 @@ export function closestApproach(track, targetLat, targetLon) {
 
   for (let i = 0; i < track.length; i++) {
     const r = track[i];
-    if (!Number.isFinite(Number(r?.lat)) || !Number.isFinite(Number(r?.lon))) {
+    // Not Number(r.lat): that reads the null in a track's gap as 0N 0E.
+    if (!Number.isFinite(r?.lat) || !Number.isFinite(r?.lon)) {
       previous = null;
       continue;
     }
@@ -270,6 +271,7 @@ function trackWithLandfalls(storm) {
  * The wind runs in a straight line between fixes, so inside the circle it peaks
  * where a segment starts, ends, enters or leaves. `over_land` is only known for
  * storms from the nearby index; a storm with a U.S. landfall has no need of it.
+ * It covers whole tenths of a segment, so it can reach a few miles too far.
  */
 export function passThroughCircle(storm, lat, lon, radiusKm) {
   const track = trackWithLandfalls(storm);
@@ -282,7 +284,8 @@ export function passThroughCircle(storm, lat, lon, radiusKm) {
     if (![fix.lat, fix.lon, next.lat, next.lon].every(Number.isFinite)) return;
     const inside = segmentWithinCircle(lat, lon, radiusKm, fix, next);
     if (!inside) return;
-    overLand ||= Boolean(fix.over_land);
+    const [enter, leave] = inside.map(fraction => Math.min(9, Math.floor(fraction * 10)));
+    for (let tenth = enter; tenth <= leave; tenth += 1) overLand ||= Boolean((fix.land ?? 0) >> tenth & 1);
     const from = fix.wind ?? next.wind;
     const to = next.wind ?? fix.wind;
     if (from != null) peak = Math.max(peak, ...inside.map(fraction => from + (to - from) * fraction));

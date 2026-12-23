@@ -1002,6 +1002,7 @@ export default {
   'windContext.likely': 'Más probable',
   'windContext.nearest': 'contorno más cercano a {0} km',
   'windContext.noProbability': 'Ningún polígono de probabilidad vigente cubre este punto.',
+  'windContext.incomplete': 'Una parte no se cargó.',
   'windContext.noArrival': 'No hay un contorno de llegada vigente cercano.',
   'windContext.contourNote': 'Las horas de llegada son etiquetas del contorno oficial de 34 kt más cercano, no un pronóstico exacto para el punto.',
   'windContext.productGuide': 'Guía de productos del NHC',

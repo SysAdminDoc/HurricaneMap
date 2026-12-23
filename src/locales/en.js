@@ -1005,6 +1005,7 @@ export default {
   'windContext.likely': 'Most likely',
   'windContext.nearest': 'nearest contour {0} km away',
   'windContext.noProbability': 'No current probability polygon covers this point.',
+  'windContext.incomplete': 'Part of this didn\'t load.',
   'windContext.noArrival': 'No current arrival contour is nearby.',
   'windContext.contourNote': 'Arrival times are labels from the nearest official 34 kt contour, not an exact point forecast.',
   'windContext.productGuide': 'NHC product guide',

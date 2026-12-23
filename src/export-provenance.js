@@ -9,7 +9,7 @@ const APP_VERSION = '1.11.1';
 const RELEASE = Object.freeze({
   generated_at_utc: '2026-12-23T00:00:00Z',
   source_commit: '985c51585891967d542375faba429b5ae4ddf9c7',
-  manifest_sha256: '5c31215a22086060d1895ca5e42499abab7aad76d9f78d141c8a6162c3bcc303',
+  manifest_sha256: 'edcd5ad603ceb1af3a5bfdbf7c56feb56775a277c4b730dce0cb5d8e1f5ec0c7',
   algorithm: 'SHA-256',
 });
 
@@ -73,7 +73,7 @@ const ARTIFACTS = Object.freeze({
   'data/metadata.json': Object.freeze({
     path: 'data/metadata.json',
     bytes: 8978,
-    sha256: 'f6a323480cc1ca535020326597f9cbb0d6183df3452b5a4968461c97e13d7ca1',
+    sha256: 'f9cca846025b53397604237df7046546085d708405b1083560ab8c2e5b5543f9',
     source_url: 'https://www.nhc.noaa.gov/data/hurdat/',
     source_date: '2026-12-23',
     schema_version: 1,
