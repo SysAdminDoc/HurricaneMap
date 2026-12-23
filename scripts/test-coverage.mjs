@@ -34,7 +34,7 @@ assert.equal(byId.get('storm-impacts').availability.records, 242);
 assert.equal(byId.get('ncei-billions').lifecycle_status, 'closed');
 assert.equal(byId.get('ncei-billions').availability.runnable, false);
 assert.equal(byId.get('ncei-billions').end_date, '2024-12-31');
-assert.equal(byId.get('enso').availability.records, 76);
+assert.equal(byId.get('enso').availability.records, 77);
 assert.equal(byId.get('advisory-replay').availability.storms, 51);
 assert.equal(byId.get('advisory-replay').availability.advisories, 1667);
 assert.deepEqual(byId.get('advisory-replay').year_range, [2008, 2024]);

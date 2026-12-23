@@ -508,7 +508,7 @@
                     "role": "strong",
                     "text": "Storm event reports"
                   },
-                  "Current · 158 records NOAA NCEI Storm Events Last success: 8/8/2026, 4:30:00 PM Next retry: Not scheduled Origin: Bundled offline data",
+                  "Current · 159 records NOAA NCEI Storm Events Last success: 8/8/2026, 4:30:00 PM Next retry: Not scheduled Origin: Bundled offline data",
                   {
                     "role": "button",
                     "name": "Retry"
@@ -751,7 +751,7 @@
             "role": "strong",
             "text": "Archive coverage"
           },
-          "16 datasets · 1851–2025 · 590 storms",
+          "16 datasets · 1851–2025 · 593 storms",
           {
             "role": "list",
             "name": "Archive coverage",
@@ -801,9 +801,9 @@
                 "children": [
                   {
                     "role": "strong",
-                    "text": "NOAA PSL Oceanic Niño Index snapshot"
+                    "text": "NOAA CPC Oceanic Niño Index snapshot"
                   },
-                  "final · 1950–2025"
+                  "final · 1950–2026"
                 ]
               },
               {

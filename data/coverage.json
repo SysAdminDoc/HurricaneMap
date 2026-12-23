@@ -198,7 +198,7 @@
     },
     {
       "id": "enso",
-      "label": "NOAA PSL Oceanic Niño Index snapshot",
+      "label": "NOAA CPC Oceanic Niño Index snapshot",
       "paths": [
         "data/enso.json"
       ],
@@ -206,25 +206,25 @@
         {
           "name": "NOAA CPC Oceanic Niño Index",
           "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php",
-          "revision_date": "2026-09-05"
+          "revision_date": "2026-12-23"
         }
       ],
       "basins": [],
       "year_range": [
         1950,
-        2025
+        2026
       ],
-      "end_date": "2025-12-31",
+      "end_date": "2026-10-31",
       "lifecycle_status": "active",
       "value_status": "final",
       "availability": {
         "runnable": true,
-        "records": 76,
+        "records": 77,
         "storms": null,
         "frames": null,
         "advisories": null,
         "marks": null,
-        "detail": "76 annual snapshot records; valid through 2026-12-31."
+        "detail": "77 annual snapshot records; valid through 2027-11-30."
       },
       "distribution": [
         "core",

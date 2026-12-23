@@ -1,7 +1,7 @@
 {
   "_meta": {
-    "issued": "2026-09-05",
-    "valid_until": "2026-12-31",
+    "issued": "2026-12-23",
+    "valid_until": "2027-11-30",
     "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php"
   },
   "1950": { "oni": -0.56, "phase": "la-nina" },
@@ -79,5 +79,6 @@
   "2022": { "oni": -0.87, "phase": "la-nina" },
   "2023": { "oni": 1.50, "phase": "el-nino" },
   "2024": { "oni": -0.12, "phase": "neutral" },
-  "2025": { "oni": -0.43, "phase": "neutral" }
+  "2025": { "oni": -0.43, "phase": "neutral" },
+  "2026": { "oni": 2.51, "phase": "el-nino" }
 }

@@ -121,10 +121,10 @@ DATASET_STATUSES = [
     },
     {
         "id": "enso",
-        "label": "NOAA PSL Oceanic Niño Index snapshot",
+        "label": "NOAA CPC Oceanic Niño Index snapshot",
         "paths": ["data/enso.json"],
         "status": "active",
-        "end_date": "2025-12-31",
+        "end_date": "2026-10-31",
         "retirement_citation": None,
     },
     {

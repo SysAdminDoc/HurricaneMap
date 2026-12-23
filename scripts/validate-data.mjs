@@ -993,18 +993,21 @@ for (const frame of referencedRadarFrames) {
 }
 
 if (errors.length) printErrorsAndExit();
-
-if (warnings.length) {
-  console.warn(`Data validation warnings (${warnings.length}):`);
-  for (const warning of warnings) console.warn(`- ${warning}`);
-}
+printWarnings();
 
 console.log(
   `data ok (${storms.length} storms, ${landfalls.length} landfalls, ${Object.keys(impacts).length} impact rows, `
   + `${radarFilesOnDisk.length} radar frames all named by the manifest)`,
 );
 
+function printWarnings() {
+  if (!warnings.length) return;
+  console.warn(`Data validation warnings (${warnings.length}):`);
+  for (const warning of warnings) console.warn(`- ${warning}`);
+}
+
 function printErrorsAndExit() {
+  printWarnings();
   console.error(`Data validation failed with ${errors.length} issue${errors.length === 1 ? '' : 's'}:`);
   for (const error of errors.slice(0, 100)) console.error(`- ${error}`);
   if (errors.length > 100) console.error(`- ...and ${errors.length - 100} more`);

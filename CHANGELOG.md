@@ -11,6 +11,7 @@ All notable changes to HurricaneMap.
 - Seven storms joined. Heidi (1971), Alpha (1972) and two without names, AL071971 and AL041972, come from the new tracks. Debra (1978), Elena (1979) and Bret (1981) were left out because they had weakened to depressions by their first position inland.
 - David (1979) counts once in Florida instead of twice. The second landfall rested on a position a mile offshore, closer than the track is precise.
 - NHC removed AL021974, so its old page now sends you to the 1974 season.
+- The El Niño record runs through 2026. This year's Pacific warmth over the peak months averaged about 4.5 °F above normal, a strong El Niño and warmer than the same months of 1997 or 2015.
 - Rain totals and storm damage were matched against the new tracks. Damage reports use NCEI's latest files, which cover 159 storms (up from 155). Agnes has four tornadoes listed instead of three.
 - The seasonal outlook says when the season is over, keeps the last forecast labeled as the last one, and tells you NOAA's next outlook is due in May. An old forecast is never marked Current.
 - What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.

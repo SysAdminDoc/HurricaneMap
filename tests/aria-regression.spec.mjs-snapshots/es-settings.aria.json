@@ -508,7 +508,7 @@
                     "role": "strong",
                     "text": "Informes de eventos de tormenta"
                   },
-                  "Actual · 158 registros NOAA NCEI Storm Events Último éxito: 8/8/2026, 16:30:00 Próximo intento: No programado Origen: Datos sin conexión incluidos",
+                  "Actual · 159 registros NOAA NCEI Storm Events Último éxito: 8/8/2026, 16:30:00 Próximo intento: No programado Origen: Datos sin conexión incluidos",
                   {
                     "role": "button",
                     "name": "Reintentar"
@@ -751,7 +751,7 @@
             "role": "strong",
             "text": "Cobertura del archivo"
           },
-          "16 conjuntos · 1851–2025 · 590 tormentas",
+          "16 conjuntos · 1851–2025 · 593 tormentas",
           {
             "role": "list",
             "name": "Cobertura del archivo",
@@ -801,9 +801,9 @@
                 "children": [
                   {
                     "role": "strong",
-                    "text": "NOAA PSL Oceanic Niño Index snapshot"
+                    "text": "NOAA CPC Oceanic Niño Index snapshot"
                   },
-                  "final · 1950–2025"
+                  "final · 1950–2026"
                 ]
               },
               {

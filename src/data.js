@@ -235,8 +235,8 @@ export function getEnsoForYear(year) {
   if (!DATA.enso) return null;
   const entry = DATA.enso[String(year)];
   if (!entry) return null;
-  // A bare number was an older shape of data/enso.json. All 76 entries the
-  // builder emits today are {oni, phase}, and an entry that is neither falls
+  // A bare number was an older shape of data/enso.json. Every entry the
+  // builder emits is {oni, phase}, and an entry that is neither falls
   // through to null below, which is what an unreadable entry should do.
   if (typeof entry.oni === 'number') {
     const LABELS = { 'el-nino': 'El Nino', 'la-nina': 'La Nina', 'neutral': 'Neutral' };

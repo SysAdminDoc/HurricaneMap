@@ -508,7 +508,7 @@
                     "role": "strong",
                     "text": "Rapò evènman tanpèt"
                   },
-                  "Aktyèl · 158 anrejistreman NOAA NCEI Storm Events Dènye siksè: 08/08/2026 16:30:00 Pwochen tantativ: Pa pwograme Orijin: Done san entènèt ki vini ladan",
+                  "Aktyèl · 159 anrejistreman NOAA NCEI Storm Events Dènye siksè: 08/08/2026 16:30:00 Pwochen tantativ: Pa pwograme Orijin: Done san entènèt ki vini ladan",
                   {
                     "role": "button",
                     "name": "Eseye ankò"
@@ -751,7 +751,7 @@
             "role": "strong",
             "text": "Kouvèti achiv la"
           },
-          "16 done · 1851–2025 · 590 tanpèt",
+          "16 done · 1851–2025 · 593 tanpèt",
           {
             "role": "list",
             "name": "Kouvèti achiv la",
@@ -801,9 +801,9 @@
                 "children": [
                   {
                     "role": "strong",
-                    "text": "NOAA PSL Oceanic Niño Index snapshot"
+                    "text": "NOAA CPC Oceanic Niño Index snapshot"
                   },
-                  "final · 1950–2025"
+                  "final · 1950–2026"
                 ]
               },
               {

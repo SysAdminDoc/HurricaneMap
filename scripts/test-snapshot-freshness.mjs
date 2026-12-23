@@ -65,39 +65,33 @@ for (const { label, snapshot } of windows) {
 
 const outlookIssued = parseSnapshotDate(outlook.issued);
 const outlookValidUntil = parseSnapshotDate(outlook.valid_until);
-const earliestExpiry = windows
-  .map(({ snapshot }) => parseSnapshotDate(snapshot.valid_until))
-  .reduce((earliest, candidate) => candidate < earliest ? candidate : earliest);
-// The snapshots are refreshed on their own schedules, so a probe date has to
-// clear the most recently issued one or the validator rejects it as a future
-// issue date rather than exercising the window it is aimed at.
 const latestIssued = windows
   .map(({ snapshot }) => parseSnapshotDate(snapshot.issued))
   .reduce((latest, candidate) => candidate > latest ? candidate : latest);
 
-// Probe dates derived from the snapshots themselves.
-const freshDay = addDays(latestIssued, 1);
-const outlookAgeLimit = addDays(outlookIssued, SNAPSHOT_MAX_AGE_DAYS + 1);
-const staleDay = outlookAgeLimit > freshDay ? outlookAgeLimit : freshDay;
-const expiredDay = addDays(earliestExpiry, 1);
+// Probe dates derived from the snapshots themselves. Each snapshot is probed in
+// its own window: the two are refreshed on separate schedules, and one refreshed
+// in winter is newer than every day the seasonal outlook covered.
+const freshDay = addDays(outlookIssued, 1);
+const staleDay = addDays(outlookIssued, SNAPSHOT_MAX_AGE_DAYS + 1);
+const outlookExpiredDay = addDays(outlookValidUntil, 1);
+const ensoExpiredDay = addDays(parseSnapshotDate(enso._meta.valid_until), 1);
 const nextSeasonDay = new Date(Date.UTC(outlook.season + 1, 5, 1));
 
-// The stale probe only proves the age gate if it is still inside every window
-// and still inside the season; otherwise it would be testing expiry instead.
+// The stale probe only proves the age gate if it is still inside the outlook's
+// window and its season; otherwise it would be testing expiry instead.
 assert.ok(
-  staleDay <= earliestExpiry,
-  `the snapshot windows are too short to exercise the >${SNAPSHOT_MAX_AGE_DAYS}-day age gate; `
+  staleDay <= outlookValidUntil,
+  `the outlook window is too short to exercise the >${SNAPSHOT_MAX_AGE_DAYS}-day age gate; `
   + `extend valid_until past ${iso(staleDay)}`,
 );
 assert.equal(isInAtlanticHurricaneSeason(outlook.season, staleDay), true);
 assert.equal(isInAtlanticHurricaneSeason(outlook.season, new Date(Date.UTC(outlook.season, 0, 15))), false);
 
-const freshAgeDays = Math.round((freshDay.getTime() - outlookIssued.getTime()) / DAY_MS);
-assert.ok(freshAgeDays <= SNAPSHOT_MAX_AGE_DAYS, 'the outlook is already stale on the day after the newest snapshot was issued');
 assert.deepEqual(
   getSnapshotStatus(outlook, freshDay),
   {
-    daysOld: freshAgeDays,
+    daysOld: 1,
     expired: false,
     stale: false,
     issued: outlookIssued,
@@ -106,9 +100,9 @@ assert.deepEqual(
 );
 assert.equal(getSnapshotStatus(outlook, staleDay).stale, true);
 assert.equal(getSnapshotStatus(outlook, staleDay).expired, false);
-assert.equal(getSnapshotStatus(outlook, expiredDay).expired, true);
-assert.equal(getSnapshotStatus(enso._meta, freshDay).expired, false);
-assert.equal(getSnapshotStatus(enso._meta, addDays(parseSnapshotDate(enso._meta.valid_until), 1)).expired, true);
+assert.equal(getSnapshotStatus(outlook, outlookExpiredDay).expired, true);
+assert.equal(getSnapshotStatus(enso._meta, addDays(ensoExpiredDay, -1)).expired, false);
+assert.equal(getSnapshotStatus(enso._meta, ensoExpiredDay).expired, true);
 
 const banner = renderOutlookBanner({ current: outlook }, { now: freshDay });
 assert.ok(banner.includes(`valid through ${outlook.valid_until}`), 'the banner must publish the live outlook window');
@@ -117,29 +111,35 @@ const staleBanner = renderOutlookBanner({ current: outlook }, { now: staleDay })
 assert.match(staleBanner, /days old; check the current NOAA CPC product/);
 
 function validateAt(date) {
-  return spawnSync(process.execPath, ['scripts/validate-data.mjs'], {
+  const run = spawnSync(process.execPath, ['scripts/validate-data.mjs'], {
     cwd: root,
     env: { ...process.env, HURRICANEMAP_VALIDATION_DATE: iso(date) },
     encoding: 'utf8',
   });
+  const output = `${run.stdout}\n${run.stderr}`;
+  const [, failures = ''] = output.split(/Data validation failed with[^\n]*\n/);
+  return { status: run.status, output, failures: failures.split(/\r?\n/).filter(line => line.startsWith('- ')) };
 }
 
-const clean = validateAt(freshDay);
-assert.equal(clean.status, 0, `${clean.stdout}\n${clean.stderr}`);
+const clean = validateAt(addDays(latestIssued, 1));
+assert.equal(clean.status, 0, clean.output);
 
+// On the stale day another snapshot may not have been issued yet, which the
+// validator rejects by design. An aging outlook must add a warning, never a failure.
 const stale = validateAt(staleDay);
-assert.equal(stale.status, 0, `${stale.stdout}\n${stale.stderr}`);
-assert.match(`${stale.stdout}\n${stale.stderr}`, /Data validation warnings/);
-assert.match(`${stale.stdout}\n${stale.stderr}`, />45 days/);
+assert.deepEqual(stale.failures.filter(line => !/issued cannot be in the future/.test(line)), [], stale.output);
+assert.match(stale.output, /Data validation warnings/);
+assert.match(stale.output, />45 days/);
 
 // The outlook runs out with its season and is only overdue once the next one
 // starts. The ENSO snapshot has no such pause.
-const offSeason = validateAt(expiredDay);
-assert.doesNotMatch(`${offSeason.stdout}\n${offSeason.stderr}`, /outlook\.json[^\n]*past valid_until/);
-const expired = validateAt(nextSeasonDay);
-assert.notEqual(expired.status, 0);
-assert.match(`${expired.stdout}\n${expired.stderr}`, /data\/outlook\.json is past valid_until/);
-assert.match(`${expired.stdout}\n${expired.stderr}`, /data\/enso\.json _meta is past valid_until/);
+assert.doesNotMatch(validateAt(outlookExpiredDay).output, /outlook\.json[^\n]*past valid_until/);
+const overdueOutlook = validateAt(nextSeasonDay);
+assert.notEqual(overdueOutlook.status, 0);
+assert.match(overdueOutlook.output, /data\/outlook\.json is past valid_until/);
+const expiredEnso = validateAt(ensoExpiredDay);
+assert.notEqual(expiredEnso.status, 0);
+assert.match(expiredEnso.output, /data\/enso\.json _meta is past valid_until/);
 
 // Off-season runs from December 1 to May 31, and only for the snapshot's own season.
 const at = (year, month, day) => new Date(Date.UTC(year, month - 1, day));
@@ -301,6 +301,6 @@ assert.match(complain([])[0], /must be an object/);
 }
 
 console.log(
-  `snapshot freshness contracts ok (${windows.length} windows, earliest expiry ${iso(earliestExpiry)}, `
-  + `age gate at ${iso(staleDay)}, validator expiry at ${iso(expiredDay)})`,
+  `snapshot freshness contracts ok (${windows.length} windows, ENSO runs to ${enso._meta.valid_until}, `
+  + `age gate at ${iso(staleDay)}, outlook overdue from ${iso(nextSeasonDay)})`,
 );
