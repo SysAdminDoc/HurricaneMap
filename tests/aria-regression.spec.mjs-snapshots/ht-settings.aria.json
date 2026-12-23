@@ -218,6 +218,12 @@
           "Pèspektiv twopikal NHC Montre deranjman ofisyèl aktyèl yo ak chans pou yo fòme.",
           {
             "role": "checkbox",
+            "name": "Tanpèt sezon sa a (pwovizwa) Tanpèt ki touche tè oswa pase toupre, NHC poko mete yo nan fichye trajektwa li. Yo pa janm konte nan total yo.",
+            "checked": true
+          },
+          "Tanpèt sezon sa a (pwovizwa) Tanpèt ki touche tè oswa pase toupre, NHC poko mete yo nan fichye trajektwa li. Yo pa janm konte nan total yo.",
+          {
+            "role": "checkbox",
             "name": "Pèspektiv avètisman van sou lanmè Montre zòn risk avètisman van NHC sou lanmè pou yon peryod prevwazyon."
           },
           "Pèspektiv avètisman van sou lanmè Montre zòn risk avètisman van NHC sou lanmè pou yon peryod prevwazyon.",
@@ -751,7 +757,7 @@
             "role": "strong",
             "text": "Kouvèti achiv la"
           },
-          "16 done · 1851–2025 · 593 tanpèt",
+          "17 done · 1851–2025 · 593 tanpèt",
           {
             "role": "list",
             "name": "Kouvèti achiv la",
@@ -812,6 +818,16 @@
                   {
                     "role": "strong",
                     "text": "NOAA/CPC and CSU seasonal outlook snapshot"
+                  },
+                  "operational · 2026–2026"
+                ]
+              },
+              {
+                "role": "listitem",
+                "children": [
+                  {
+                    "role": "strong",
+                    "text": "NOAA/NHC preliminary storms of the season not yet in HURDAT2"
                   },
                   "operational · 2026–2026"
                 ]

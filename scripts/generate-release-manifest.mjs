@@ -15,6 +15,7 @@ const dataRoot = path.join(root, 'data');
 const HAND_MAINTAINED = [
   { path: 'data/enso.json', pick: record => record?._meta?.issued },
   { path: 'data/outlook.json', pick: record => record?.issued },
+  { path: 'data/provisional-season.json', pick: record => record?.retrieved_at },
 ];
 
 const generatedAtFlag = process.argv.indexOf('--generated-at');
@@ -135,6 +136,7 @@ function sourceUrl(relative) {
   if (relative === 'data/enso.json') return 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php';
   if (relative === 'data/oni.ascii.txt') return 'https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt';
   if (relative === 'data/outlook.json') return 'https://www.cpc.ncep.noaa.gov/products/outlooks/hurricane.shtml';
+  if (relative === 'data/provisional-season.json') return 'https://ftp.nhc.noaa.gov/atcf/btk/';
   if (relative === 'data/distribution.json') return 'https://github.com/SysAdminDoc/HurricaneMap';
   if (relative === 'data/advisories.json') return 'https://www.nhc.noaa.gov/archive/';
   if (relative === 'data/coverage.json') return 'https://github.com/SysAdminDoc/HurricaneMap';
@@ -173,6 +175,7 @@ function sourceDate(relative, buildMetadata, aomlData) {
   // The CPC table and the file derived from it are refreshed in the same pass.
   if (relative === 'data/oni.ascii.txt') return handMaintainedIssued('data/enso.json', record => record?._meta?.issued);
   if (relative === 'data/outlook.json') return handMaintainedIssued(relative, record => record?.issued);
+  if (relative === 'data/provisional-season.json') return handMaintainedIssued(relative, record => record?.retrieved_at);
   if (relative.includes('hurdat2-atlantic')) return buildMetadata.sources.find(source => source.basin === 'AL').source_date;
   if (relative.includes('hurdat2-nepac')) return buildMetadata.sources.find(source => source.basin === 'EP').source_date;
   if (['data/landfalls.json', 'data/nearby-passes.json', 'data/storms.json', 'data/storms.json.gz', 'data/stats.json', 'data/metadata.json', 'data/coverage.json'].includes(relative)) {

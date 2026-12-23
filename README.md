@@ -80,6 +80,7 @@ That runs every release gate through `scripts/run-gates.mjs` and reports every o
 - **593 storms · 757 landfall events · 378 hurricane-strength landfalls** spanning 1851-2025.
 - **Layer depth is not the same as best-track depth.** The best track reaches back to 1851. The archived radar loop covers 1995-2025 (138 storms), advisory replay 2008-2024 (51 storms), and surveyed high-water marks 2003-2024 (25 storms). The About dialog states both tiers from `data/coverage.json`, and `npm run test:coverage-claims` fails if this paragraph and that file disagree.
 - HURDAT2 was last revised 2026-09-29. NHC can correct older years at any time, and a weekly check watches for a new file. The 2026 season is due early in 2027.
+- **This year's storms, marked provisional**: until then, the 2026 landfalls and the storms that brushed Hawaii are drawn from NHC's preliminary tracks, each with a link to the NHC bulletin or report behind it. They sit in their own layer and never count in a total, chart, citation or export.
 - Both **Atlantic** and **Eastern North Pacific** HURDAT2 basins ingested (so storms like Iniki '92 on Kauai are included).
 - **Inferred-landfall detection** for storms whose 6-hourly track grazes U.S. land between synoptic times, which fixes Iniki and similar Pacific landfalls that don't carry an explicit `L` marker in HURDAT2.
 - **Hotspot / cold-spot analysis**: ranks every coastal state, lists ones that have never recorded a hurricane-strength landfall (Delaware, Maryland, Virginia, New Hampshire, Pennsylvania, DC).
@@ -311,6 +312,7 @@ HurricaneMap/
 │   ├── landfalls.json          # flat list, one entry per US landfall event
 │   ├── storms.json             # full track + metadata for every US-landfalling storm
 │   ├── nearby-passes.json      # tracks near the US of storms that never made landfall there
+│   ├── provisional-season.json # this season's storms from NHC's preliminary tracks, not in any total
 │   ├── stats.json              # pre-computed stats: by state, decade, category, cold spots
 │   ├── metadata.json           # generated source provenance, coverage, and output metadata
 │   ├── coverage.json           # per-dataset archive ranges, counts, statuses, and distribution
@@ -509,7 +511,7 @@ curl -sSL -o data/hurdat2-nepac.txt \
 python scripts/preprocess_hurdat2.py --generated-at 2026-08-02T00:00:00Z
 ```
 
-The preprocessor refreshes `data/landfalls.json`, `data/storms.json`, `data/stats.json`, and `data/metadata.json`. `data/enso.json` is derived, not typed: `python scripts/build_enso.py` takes each year's ONI anomaly for its ASO season, August through October, from the checked-in CPC table at `data/oni.ascii.txt`, and names the phase by NOAA's thresholds of +0.5 and -0.5. To refresh it, replace that table from `cpc.ncep.noaa.gov/data/indices/oni.ascii.txt` and re-run the script with `--issued` set to the retrieval date. `npm run check:enso` fails if the two ever disagree. Impact rows can be refreshed with `python scripts/scrape_impacts.py`; use `python scripts/scrape_impacts.py --normalize-existing` after source-format fixes that should be applied to the existing `data/impacts.json` without a network scrape. Then run `npm test`, bump the version, update `CHANGELOG.md`, commit, and create a release.
+The preprocessor refreshes `data/landfalls.json`, `data/storms.json`, `data/stats.json`, and `data/metadata.json`. `data/enso.json` is derived, not typed: `python scripts/build_enso.py` takes each year's ONI anomaly for its ASO season, August through October, from the checked-in CPC table at `data/oni.ascii.txt`, and names the phase by NOAA's thresholds of +0.5 and -0.5. To refresh it, replace that table from `cpc.ncep.noaa.gov/data/indices/oni.ascii.txt` and re-run the script with `--issued` set to the retrieval date. `npm run check:enso` fails if the two ever disagree. Impact rows can be refreshed with `python scripts/scrape_impacts.py`; use `python scripts/scrape_impacts.py --normalize-existing` after source-format fixes that should be applied to the existing `data/impacts.json` without a network scrape. `data/provisional-season.json` holds the season HURDAT2 doesn't have yet. After a U.S. landfall, or when NHC posts a final report, add the storm to `scripts/build-provisional-season.mjs` with a link to the product it came from and run `node scripts/build-provisional-season.mjs`. Then run `npm test`, bump the version, update `CHANGELOG.md`, commit, and create a release.
 
 ## License & Attribution
 

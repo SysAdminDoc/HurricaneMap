@@ -10,6 +10,7 @@ const settings = normalizeSettings({
   damageMode: 'invalid',
   nhcForecastCone: false,
   nhcOutlook: false,
+  provisionalSeason: false,
   marineWarnings: true,
   marineHorizon: 'next week',
   goesRealtime: true,
@@ -31,6 +32,7 @@ assert.equal(normalizeSettings({ trackColorBy: 'month' }).trackColorBy, 'month')
 assert.equal(settings.damageMode, 'real');
 assert.equal(settings.nhcForecastCone, false);
 assert.equal(settings.nhcOutlook, false);
+assert.equal(settings.provisionalSeason, false);
 assert.equal(settings.marineWarnings, true);
 // A band nobody publishes must fall back, not build an NHC URL that 404s.
 assert.equal(settings.marineHorizon, '00to24');
@@ -53,6 +55,7 @@ const EXPECTED_DEFAULTS = {
   damageMode: 'real',
   nhcForecastCone: true,
   nhcOutlook: true,
+  provisionalSeason: true,
   marineWarnings: false,
   marineHorizon: '00to24',
   goesRealtime: false,

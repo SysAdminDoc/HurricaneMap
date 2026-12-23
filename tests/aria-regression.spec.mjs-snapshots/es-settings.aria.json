@@ -218,6 +218,12 @@
           "Perspectiva tropical del NHC Muestra las perturbaciones oficiales actuales y sus probabilidades de formación.",
           {
             "role": "checkbox",
+            "name": "Tormentas de esta temporada (provisional) Impactos y pasos cercanos que el NHC aún no agregó a su archivo de trayectorias. Nunca cuentan en los totales.",
+            "checked": true
+          },
+          "Tormentas de esta temporada (provisional) Impactos y pasos cercanos que el NHC aún no agregó a su archivo de trayectorias. Nunca cuentan en los totales.",
+          {
+            "role": "checkbox",
             "name": "Perspectiva de avisos de viento marino Muestra las zonas de riesgo de avisos de viento mar adentro del NHC para un periodo de pronóstico."
           },
           "Perspectiva de avisos de viento marino Muestra las zonas de riesgo de avisos de viento mar adentro del NHC para un periodo de pronóstico.",
@@ -751,7 +757,7 @@
             "role": "strong",
             "text": "Cobertura del archivo"
           },
-          "16 conjuntos · 1851–2025 · 593 tormentas",
+          "17 conjuntos · 1851–2025 · 593 tormentas",
           {
             "role": "list",
             "name": "Cobertura del archivo",
@@ -812,6 +818,16 @@
                   {
                     "role": "strong",
                     "text": "NOAA/CPC and CSU seasonal outlook snapshot"
+                  },
+                  "operational · 2026–2026"
+                ]
+              },
+              {
+                "role": "listitem",
+                "children": [
+                  {
+                    "role": "strong",
+                    "text": "NOAA/NHC preliminary storms of the season not yet in HURDAT2"
                   },
                   "operational · 2026–2026"
                 ]

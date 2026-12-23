@@ -9,7 +9,7 @@ const APP_VERSION = '1.11.1';
 const RELEASE = Object.freeze({
   generated_at_utc: '2026-12-23T00:00:00Z',
   source_commit: 'caa122ec84c134789a2b15fba483400bfd058081',
-  manifest_sha256: 'fff27d6b7752799f2953f6b4d2a6f6106c4c718e2418b3055d36b7dbad2f6d1e',
+  manifest_sha256: 'a28d179f38d8f866164d3383d1ac16f9320252a620690840569f202d060def8d',
   algorithm: 'SHA-256',
 });
 
@@ -24,8 +24,8 @@ const ARTIFACTS = Object.freeze({
   }),
   'data/coverage.json': Object.freeze({
     path: 'data/coverage.json',
-    bytes: 18140,
-    sha256: 'cabe37c5baede2c2f1d0b09644fbe36efc6dad83d3ede6639da00911f3fbaac5',
+    bytes: 19202,
+    sha256: '6f2850fe00db7bb1f7699e26aec1b15f69bdc81246b9bf62b6aba3f55f3cf8ac',
     source_url: 'https://github.com/SysAdminDoc/HurricaneMap',
     source_date: '2026-12-23',
     schema_version: 1,
@@ -72,8 +72,8 @@ const ARTIFACTS = Object.freeze({
   }),
   'data/metadata.json': Object.freeze({
     path: 'data/metadata.json',
-    bytes: 8695,
-    sha256: 'a211be810e2977d995bb1361d36ad6e89fd55878d1aecd561a1ee3349d5d6673',
+    bytes: 8978,
+    sha256: '7ebb6d433b8866b907d51ea94db78d11580fc6003e2afaa19505cd6922bdf739',
     source_url: 'https://www.nhc.noaa.gov/data/hurdat/',
     source_date: '2026-12-23',
     schema_version: 1,
@@ -114,6 +114,7 @@ const COVERAGE = Object.freeze({
     Object.freeze({ id: 'ncei-billions', value_status: 'closed', lifecycle_status: 'closed', basins: ['AL', 'EP'], year_range: [1980, 2024], end_date: '2024-12-31', availability: Object.freeze({ runnable: false, records: 65, storms: 65, frames: null, advisories: null, marks: null }) }),
     Object.freeze({ id: 'enso', value_status: 'final', lifecycle_status: 'active', basins: [], year_range: [1950, 2026], end_date: '2026-10-31', availability: Object.freeze({ runnable: true, records: 77, storms: null, frames: null, advisories: null, marks: null }) }),
     Object.freeze({ id: 'seasonal-outlook', value_status: 'operational', lifecycle_status: 'active', basins: ['AL'], year_range: [2026, 2026], end_date: '2026-12-31', availability: Object.freeze({ runnable: true, records: 2, storms: null, frames: null, advisories: null, marks: null }) }),
+    Object.freeze({ id: 'provisional-season', value_status: 'operational', lifecycle_status: 'active', basins: ['AL', 'EP'], year_range: [2026, 2026], end_date: '2026-12-31', availability: Object.freeze({ runnable: true, records: 4, storms: 7, frames: null, advisories: null, marks: null }) }),
     Object.freeze({ id: 'forecast-skill', value_status: 'final', lifecycle_status: 'active', basins: ['AL', 'EP'], year_range: [2021, 2025], end_date: '2025-12-31', availability: Object.freeze({ runnable: true, records: 18, storms: null, frames: null, advisories: null, marks: null }) }),
     Object.freeze({ id: 'advisory-replay', value_status: 'operational', lifecycle_status: 'active', basins: ['AL'], year_range: [2008, 2024], end_date: '2024-12-31', availability: Object.freeze({ runnable: true, records: null, storms: 51, frames: null, advisories: 1667, marks: null }) }),
     Object.freeze({ id: 'storm-events', value_status: 'final', lifecycle_status: 'active', basins: ['AL'], year_range: [1953, 2024], end_date: '2025-12-31', availability: Object.freeze({ runnable: true, records: 159, storms: 159, frames: null, advisories: null, marks: null }) }),

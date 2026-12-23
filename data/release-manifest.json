@@ -15,6 +15,11 @@
         "path": "data/outlook.json",
         "issued": "2026-08-06",
         "sha256": "20bf16610bea50253d4f5bb75cfc6197700badd3b84d93aebb83b66fbc44b994"
+      },
+      {
+        "path": "data/provisional-season.json",
+        "issued": "2026-12-23",
+        "sha256": "a2c2d1bde3b5ec2f97d2bfd84e2496b8f6483b38a0323b9aa24c656b7a300a3f"
       }
     ]
   },
@@ -75,8 +80,8 @@
     },
     {
       "path": "data/coverage.json",
-      "bytes": 18140,
-      "sha256": "cabe37c5baede2c2f1d0b09644fbe36efc6dad83d3ede6639da00911f3fbaac5",
+      "bytes": 19202,
+      "sha256": "6f2850fe00db7bb1f7699e26aec1b15f69bdc81246b9bf62b6aba3f55f3cf8ac",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -85,7 +90,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "6fe9e41e3fe4533be2290029cbfc203e860a277d20f24c208081960d7514c803",
+      "sha256": "514f4c6b76833f895dbd88b127ef2a79ed70f7fb988d2a7ebe45ef43ee7dd7d8",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -174,8 +179,8 @@
     },
     {
       "path": "data/metadata.json",
-      "bytes": 8695,
-      "sha256": "a211be810e2977d995bb1361d36ad6e89fd55878d1aecd561a1ee3349d5d6673",
+      "bytes": 8978,
+      "sha256": "7ebb6d433b8866b907d51ea94db78d11580fc6003e2afaa19505cd6922bdf739",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -216,6 +221,15 @@
       "source_date": "2026-08-06",
       "generated_at_utc": "2026-12-23T00:00:00Z",
       "schema_version": 2
+    },
+    {
+      "path": "data/provisional-season.json",
+      "bytes": 18267,
+      "sha256": "a2c2d1bde3b5ec2f97d2bfd84e2496b8f6483b38a0323b9aa24c656b7a300a3f",
+      "source_url": "https://ftp.nhc.noaa.gov/atcf/btk/",
+      "source_date": "2026-12-23",
+      "generated_at_utc": "2026-12-23T00:00:00Z",
+      "schema_version": 1
     },
     {
       "path": "data/radar/Alberto-2006/t_200606111800.png",
@@ -15538,7 +15552,7 @@
     {
       "path": "data/stac/items/hurdat2.json",
       "bytes": 4539,
-      "sha256": "33bfbf1ae29443cd1502c296b0cf5546ee84abb74e2ded9fe85f91a8ef2df98d",
+      "sha256": "d4e93d41912407040efebb800fdc0d852087b8079c7209aaa9ccf734abc7505b",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",

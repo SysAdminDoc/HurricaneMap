@@ -218,6 +218,12 @@
           "NHC tropical outlook Shows current official disturbance areas and formation chances.",
           {
             "role": "checkbox",
+            "name": "This season's storms (provisional) Landfalls and close passes that NHC hasn't added to its track file yet. They never count in the totals.",
+            "checked": true
+          },
+          "This season's storms (provisional) Landfalls and close passes that NHC hasn't added to its track file yet. They never count in the totals.",
+          {
+            "role": "checkbox",
             "name": "Marine wind-warning outlook Shows NHC offshore wind-warning risk zones for one forecast band."
           },
           "Marine wind-warning outlook Shows NHC offshore wind-warning risk zones for one forecast band.",
@@ -751,7 +757,7 @@
             "role": "strong",
             "text": "Archive coverage"
           },
-          "16 datasets · 1851–2025 · 593 storms",
+          "17 datasets · 1851–2025 · 593 storms",
           {
             "role": "list",
             "name": "Archive coverage",
@@ -812,6 +818,16 @@
                   {
                     "role": "strong",
                     "text": "NOAA/CPC and CSU seasonal outlook snapshot"
+                  },
+                  "operational · 2026–2026"
+                ]
+              },
+              {
+                "role": "listitem",
+                "children": [
+                  {
+                    "role": "strong",
+                    "text": "NOAA/NHC preliminary storms of the season not yet in HURDAT2"
                   },
                   "operational · 2026–2026"
                 ]

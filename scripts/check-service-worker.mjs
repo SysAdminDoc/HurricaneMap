@@ -69,6 +69,7 @@ for (const required of [
   './data/landfalls.json',
   './data/storms.json.gz',
   './data/nearby-passes.json',
+  './data/provisional-season.json',
   './data/stats.json',
   './data/metadata.json',
   './data/coverage.json',

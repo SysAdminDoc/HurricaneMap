@@ -18,6 +18,7 @@ All notable changes to HurricaneMap.
 - What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.
 
 ### Added
+- This year's storms are on the map, marked provisional. Isaias near Destin, Edouard and both of Bertha's Louisiana landfalls are dashed diamonds, and a list gives Arthur and the three storms that passed Hawaii (Lala, Lowell and Nolo). Pick one to see its track, what it did and a link to the NHC bulletin or report. None of them count in a total, chart or download until NHC's track file includes 2026, and then the layer turns itself off. There's a switch for it in Settings.
 - Storms that brushed the coast now count. Nearby search, the city averages and the city pages include 1,235 storms that came within 400 miles of the United States without a landfall there. Cape Hatteras goes from 16 hurricanes to 23, and Emily (1993) and Beulah (1967) finally show up. Each result says whether the storm came ashore, passed offshore or crossed land in another country.
 - Pages for the 1976 to 1982 hurricanes say how NOAA's own landfall list rates each state, and what differs from the map.
 
@@ -33,6 +34,7 @@ All notable changes to HurricaneMap.
 - The More actions menu opens again. Its eight tools (publication image, summary report, track poster, QGIS export, landfall table, nearby search, evacuation zones and preparedness) were cut off by the header at every screen size and couldn't be clicked.
 - About no longer promises one HURDAT2 revision each spring. NHC corrected older years in September 2026, and the map now checks for new files every week.
 - The years under the timeline line up with their bars. On a laptop, 1950 used to sit under 1911. The color key is shown whole next to an open panel and on phones, and picking 2025 alone outlines it.
+- Every tropical outlook X is drawn where NHC puts it. With two or more on the map, each one after the first was pushed down the screen, the third by about 90 pixels. The close button on a map popup is back in its corner too.
 - The keys for the tropical outlook and marine warning layers show up on the map. They used to be drawn below the bottom of the page.
 - The storm count, the feed cards and the map keys share one area between the header and the timeline, so they no longer land on top of each other, the zoom buttons or the radar player at any screen size.
 - Minimizing a panel leaves a tab. The storm panel used to stay behind as a blank box, and its tab sat on the zoom button while a track played.

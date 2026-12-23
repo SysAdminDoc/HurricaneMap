@@ -67,6 +67,107 @@
   font-weight: 600;
 }
 
+/* A diamond with a dashed edge, so a provisional landfall can't be taken for a
+   dot from the record. */
+.provisional-marker {
+  display: grid;
+  place-items: center;
+}
+
+.provisional-marker > span {
+  width: 13px;
+  height: 13px;
+  border: 1.5px dashed #0a0f1a;
+  outline: 1.5px solid #f7fbff;
+  rotate: 45deg;
+}
+
+.provisional-marker > .cat-ts, .provisional-key.cat-ts { background: var(--cat-ts); }
+.provisional-marker > .cat-1, .provisional-key.cat-1 { background: var(--cat-1); }
+.provisional-marker > .cat-2, .provisional-key.cat-2 { background: var(--cat-2); }
+.provisional-marker > .cat-3, .provisional-key.cat-3 { background: var(--cat-3); }
+.provisional-marker > .cat-4, .provisional-key.cat-4 { background: var(--cat-4); }
+.provisional-marker > .cat-5, .provisional-key.cat-5 { background: var(--cat-5); }
+
+.provisional-popup {
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.provisional-popup h3 {
+  margin: 0 16px 6px 0;
+  font-size: 0.95rem;
+}
+
+.provisional-popup p { margin: 0 0 6px; }
+
+.provisional-badge {
+  padding: 1px 6px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  border: 1px dashed currentColor;
+  border-radius: 999px;
+}
+
+.provisional-popup a {
+  display: inline-block;
+  padding-block: 4px;
+  color: var(--ink-link);
+}
+
+.provisional-popup .provisional-note,
+.provisional-legend p { color: var(--foreground-muted); }
+
+.provisional-legend {
+  padding: 4px 11px;
+  color: var(--text);
+  font-size: 0.74rem;
+  border-radius: 10px;
+}
+
+.provisional-legend summary {
+  padding-block: 5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.provisional-legend p {
+  margin: 2px 0 4px;
+  line-height: 1.4;
+}
+
+.provisional-legend ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.provisional-legend button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 28px;
+  padding: 2px 4px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.provisional-legend button:hover { background: var(--surface-control-hover); }
+
+.provisional-key {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-inline: 2px;
+  rotate: 45deg;
+}
+
 .marine-risk-swatch {
   width: 13px;
   height: 13px;
@@ -2132,6 +2233,11 @@ label > input[type="checkbox"] {
 
 .leaflet-tooltip:before, .leaflet-tooltip-top:before { display: none; }
 
+/* Leaflet hides a popup while it measures it. Reduced motion gives every element
+   a near-zero transition, which would keep each level of it hidden, and so out
+   of reach of focus, for a few frames more. */
+:where(.leaflet-popup, .leaflet-popup *) { transition-property: opacity; }
+
 /* Leaflet hard-codes #757575 on the close button. That was legible on its own
    white popup and is not on the themed one: 3.86:1 in dark, 4.49:1 in light. */
 .leaflet-popup-close-button {
@@ -3054,10 +3160,13 @@ input[type="radio"]:hover {
 
 /* Phase 3: Link & Interactive Text Styling */
 a, [role="button"] {
-  position: relative;
   text-decoration: none;
   transition: color 150ms ease;
 }
+
+/* Not Leaflet's own: it places each marker from the map's corner, and a relative
+   one is pushed down the map by every marker before it. */
+a:not([class*="leaflet-"]), [role="button"]:not([class*="leaflet-"]) { position: relative; }
 
 a:hover, [role="button"]:hover {
   color: var(--ink-accent);
@@ -3981,6 +4090,11 @@ body.side-panel-open .map-live-area { right: calc(var(--side-panel-width) + 80px
 
 @media (max-width: 860px) {
   body.side-panel-open .map-live-area { display: none; }
+}
+
+/* A phone has room for a popup or for the cards, not both. */
+@media (max-width: 720px), (max-height: 500px) {
+  body:has(.leaflet-popup) .feed-status-stack { display: none; }
 }
 
 /* Too narrow for two columns: the cards at the top and the legends within

@@ -143,6 +143,14 @@ DATASET_STATUSES = [
         "retirement_citation": None,
     },
     {
+        "id": "provisional-season",
+        "label": "NOAA/NHC preliminary storms of the season not yet in HURDAT2",
+        "paths": ["data/provisional-season.json"],
+        "status": "active",
+        "end_date": "2026-12-31",
+        "retirement_citation": None,
+    },
+    {
         "id": "forecast-skill",
         "label": "NOAA/NHC official forecast skill summary",
         "paths": ["data/forecast-skill.json"],

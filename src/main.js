@@ -386,6 +386,11 @@ async function boot() {
     lazyStartActiveStormPolling();
   });
   deferNonCritical(async () => {
+    const { createProvisionalLayer } = await import('./provisional.js');
+    drawProvisional = createProvisionalLayer({ map, filters });
+    drawProvisional();
+  });
+  deferNonCritical(async () => {
     const { initSpatialSearch } = await loadSpatialSearch();
     initSpatialSearch((lf) => onLandfallClick(lf, null));
   });
@@ -502,6 +507,7 @@ const SETTING_TOGGLES = Object.freeze([
   ['#toggle-surge-inundation', 'surgeInundation'],
   ['#toggle-continuous-track-color', 'continuousTrackColor'],
   ['#toggle-nhc-outlook', 'nhcOutlook'],
+  ['#toggle-provisional-season', 'provisionalSeason'],
   ['#toggle-marine-warnings', 'marineWarnings'],
   ['#toggle-goes-realtime', 'goesRealtime'],
   ['#toggle-high-contrast', 'highContrast'],
@@ -675,6 +681,8 @@ function refreshTimelineScope(force = false) {
   highlightYearRange(filters.yearMin, filters.yearMax);
 }
 
+let drawProvisional = () => {};
+
 function applyFilters() {
   const visible = filterLandfalls(getLandfalls(), filters);
   currentVisibleLandfalls = visible;
@@ -708,6 +716,7 @@ function applyFilters() {
   const openPanel = document.getElementById('storm-panel');
   if (openStormId && openPanel && openPanel.hidden === false) showTrack(openStormId, { focus: true });
   setHeatmap(filters.showHeatmap, visible);
+  drawProvisional();
   refreshTimelineScope();
   highlightYearRange(filters.yearMin, filters.yearMax);
   refreshSeasonSummary({ yearMin: filters.yearMin, yearMax: filters.yearMax });

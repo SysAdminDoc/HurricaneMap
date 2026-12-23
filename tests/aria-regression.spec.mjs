@@ -1408,6 +1408,102 @@ test('a marine feed that half loads says so and is asked again', async ({ page }
   await expect(page.locator('#marine-warning-status')).toBeHidden();
 });
 
+// Leaflet writes a marker's place as an offset from the map's corner, so a marker
+// that takes up room in the page pushes the next one off its own coordinates.
+const markersOffTheirMark = (page, selector) => page.evaluate(query => {
+  const corner = document.querySelector('.leaflet-map-pane').getBoundingClientRect();
+  return [...document.querySelectorAll(query)].map(marker => {
+    const box = marker.getBoundingClientRect();
+    const place = new DOMMatrix(getComputedStyle(marker).transform);
+    return Math.round(Math.hypot(box.left + box.width / 2 - corner.left - place.e, box.top + box.height / 2 - corner.top - place.f));
+  });
+}, selector);
+
+test('provisional storms are on the map and in no total', async ({ page }) => {
+  await prepareLocalizedPage(page, 'en', { provisionalSeason: true });
+  const markers = page.locator('.provisional-marker');
+  await expect(markers).toHaveCount(4);
+  expect(await markersOffTheirMark(page, '.provisional-marker')).toEqual([0, 0, 0, 0]);
+  const totals = () => page.evaluate(async () => {
+    const { getLandfalls, getStats } = await import('/src/data.js');
+    return [getLandfalls().length, getStats().total_storms, document.getElementById('visible-count').textContent,
+      document.getElementById('storm-count').textContent];
+  });
+  const shown = await totals();
+
+  const legend = page.locator('#provisional-legend');
+  await legend.locator('summary').click();
+  await expect(legend.locator('li')).toHaveText([
+    'Arthur Texas, no landfall', 'Bertha Louisiana', 'Edouard Louisiana', 'Isaias Florida',
+    'Lala Hawaii, no landfall', 'Lowell Hawaii, no landfall', 'Nolo Hawaii, no landfall',
+  ]);
+  const popup = page.locator('.provisional-popup');
+  const isaias = legend.getByRole('button', { name: 'Isaias' });
+  await isaias.press('Enter');
+  await expect(popup).toContainText('Isaias 2026 Provisional');
+  await expect(popup).toContainText('Landfall: Destin, Florida');
+  await expect(popup.getByRole('link', { name: 'NHC landfall bulletin' }))
+    .toHaveAttribute('href', 'https://www.nhc.noaa.gov/archive/2026/al09/al092026.update.10100129.shtml');
+  await expect(popup.getByRole('heading')).toBeFocused();
+  await expect(page.locator('.provisional-track')).not.toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(popup).toHaveCount(0);
+  await expect(page.locator('.provisional-track')).toHaveCount(0);
+  await expect(isaias).toBeFocused();
+  await legend.getByRole('button', { name: 'Lowell' }).click();
+  await expect(popup).toContainText('No landfall. The center passed about 90 mi from Lihue, Hawaii.');
+
+  await page.evaluate(async () => (await import('/src/settings.js')).setSetting('provisionalSeason', false));
+  await expect(markers).toHaveCount(0);
+  await expect(popup).toHaveCount(0);
+  await expect(legend).toBeHidden();
+  expect(await totals()).toEqual(shown);
+});
+
+test('provisional storms step aside once HURDAT2 covers their season', async ({ page }) => {
+  await page.route('**/data/metadata.json', async route => {
+    const response = await route.fetch();
+    const metadata = await response.json();
+    metadata.coverage.year_range[1] = 2026;
+    return route.fulfill({ response, json: metadata });
+  });
+  await prepareLocalizedPage(page, 'en');
+  await expect(page.locator('#toggle-provisional-season').locator('xpath=ancestor::*[contains(@class,"settings-row")]')).toHaveAttribute('hidden', '');
+  await expect(page.locator('.provisional-marker')).toHaveCount(0);
+  await expect(page.locator('#provisional-legend')).toBeHidden();
+});
+
+test('provisional storms that fail to load say so and can be asked for again', async ({ page }) => {
+  let status = 503;
+  await page.route('**/data/provisional-season.json', route => (status === 503 ? route.fulfill({ status, body: '' }) : route.continue()));
+  await prepareLocalizedPage(page, 'en');
+  const legend = page.locator('#provisional-legend');
+  await expect(legend).toContainText("This season's storms didn't load.");
+  status = 200;
+  await legend.getByRole('button', { name: 'Retry' }).click();
+  await expect(legend.locator('summary')).toHaveText('2026 storms, provisional (7)');
+});
+
+test('every outlook disturbance is drawn where NHC puts it', async ({ page }) => {
+  await prepareLocalizedPage(page, 'en');
+  const collection = JSON.parse(await readFile(path.join(root, 'tests/fixtures/nhc-summary-outlook-points.json'), 'utf8'));
+  const [first] = collection.features;
+  collection.features = [0, 6, 12].map(shift => ({
+    ...first,
+    geometry: { ...first.geometry, coordinates: [first.geometry.coordinates[0] - shift, first.geometry.coordinates[1]] },
+  }));
+  await page.route(/NHC_tropical_weather_summary\/MapServer/, route => route.fulfill({
+    status: 200, headers: { 'access-control-allow-origin': '*' }, json: collection,
+  }));
+  await page.evaluate(async () => {
+    const { getMap } = await import('/src/map.js');
+    const { renderTropicalOutlook } = await import('/src/outlook.js');
+    await renderTropicalOutlook({ map: getMap(), enabled: true, force: true });
+  });
+  await expect(page.locator('.nhc-outlook-marker')).toHaveCount(3);
+  expect(await markersOffTheirMark(page, '.nhc-outlook-marker')).toEqual([0, 0, 0]);
+});
+
 test('the radar card marks the timestamp, not the controls around it', async ({ page }) => {
   await prepareLocalizedPage(page, 'en');
   await page.evaluate(async () => {

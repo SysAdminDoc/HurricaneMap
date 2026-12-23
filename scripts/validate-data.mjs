@@ -422,7 +422,7 @@ const bundledDataPaths = new Set([
   'data/billions.json', 'data/cone-radii.json', 'data/enso.json', 'data/forecast-skill.json',
   'data/glossary.json', 'data/hurdat2-atlantic.txt', 'data/hurdat2-nepac.txt',
   'data/hurdat2-sources.json', 'data/impacts.json', 'data/landfalls.json', 'data/nearby-passes.json',
-  'data/ncei-billions-1980-2024.csv', 'data/outlook.json', 'data/rainfall.json',
+  'data/ncei-billions-1980-2024.csv', 'data/outlook.json', 'data/provisional-season.json', 'data/rainfall.json',
   'data/stats.json', 'data/storm-events.json', 'data/storms.json', 'data/storms.json.gz',
   'data/tide-stations.json', 'data/us-states.geojson', 'data/land-mask.json',
   'data/radar/manifest.json',

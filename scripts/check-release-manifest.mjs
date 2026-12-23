@@ -52,6 +52,7 @@ if (!handMaintained || !Array.isArray(handMaintained.snapshots) || !handMaintain
 const HAND_MAINTAINED_ISSUED = {
   'data/enso.json': record => record?._meta?.issued,
   'data/outlook.json': record => record?.issued,
+  'data/provisional-season.json': record => record?.retrieved_at,
 };
 for (const snapshot of handMaintained.snapshots) {
   const pick = HAND_MAINTAINED_ISSUED[snapshot.path];

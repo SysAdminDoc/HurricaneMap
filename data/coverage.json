@@ -283,6 +283,47 @@
       ]
     },
     {
+      "id": "provisional-season",
+      "label": "NOAA/NHC preliminary storms of the season not yet in HURDAT2",
+      "paths": [
+        "data/provisional-season.json"
+      ],
+      "sources": [
+        {
+          "name": "NHC preliminary best tracks",
+          "url": "https://ftp.nhc.noaa.gov/atcf/btk/",
+          "revision_date": "2026-12-23"
+        }
+      ],
+      "basins": [
+        "AL",
+        "EP"
+      ],
+      "year_range": [
+        2026,
+        2026
+      ],
+      "end_date": "2026-12-31",
+      "lifecycle_status": "active",
+      "value_status": "operational",
+      "availability": {
+        "runnable": true,
+        "records": 4,
+        "storms": 7,
+        "frames": null,
+        "advisories": null,
+        "marks": null,
+        "detail": "7 storms of 2026 that reached or closely passed the U.S. coast, read 2026-12-23."
+      },
+      "distribution": [
+        "core",
+        "full"
+      ],
+      "notes": [
+        "Drawn as its own map layer. No total, chart, citation or export counts these storms."
+      ]
+    },
+    {
       "id": "forecast-skill",
       "label": "NOAA/NHC official forecast skill summary",
       "paths": [

@@ -101,6 +101,7 @@ export const GATE_SCRIPTS = Object.freeze([
   'test:evac',
   'test:video-export',
   'test:season-range',
+  'test:provisional-season',
   'test:timeline',
   'test:track-timeline',
   'test:poster',

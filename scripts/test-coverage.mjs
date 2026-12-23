@@ -17,7 +17,7 @@ assert.deepEqual(coverage.catalog, {
   landfall_event_count: 757,
   hurricane_landfall_count: 378,
 });
-assert.equal(coverage.datasets.length, 16);
+assert.equal(coverage.datasets.length, 17);
 for (const dataset of coverage.datasets) {
   assert(dataset.sources.length > 0, `${dataset.id} needs a source`);
   assert(dataset.sources.every(source => /^https:\/\//.test(source.url)), `${dataset.id} has a non-HTTPS source`);
@@ -48,4 +48,4 @@ assert.equal(byId.get('tide-stations').availability.records, 301);
 const regenerated = await buildCoverage();
 assert.deepEqual(regenerated, coverage, 'coverage.json must be generated from the canonical data sources');
 
-console.log('coverage contracts ok (16 datasets, lifecycle/value statuses, archive counts, and deterministic generation)');
+console.log('coverage contracts ok (17 datasets, lifecycle/value statuses, archive counts, and deterministic generation)');

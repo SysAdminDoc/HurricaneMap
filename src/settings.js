@@ -21,6 +21,7 @@ const DEFAULTS = {
   damageMode: 'real',      // 'nominal' | 'real' (CPI-adjusted to 2024 USD)
   nhcForecastCone: true,   // Show official NHC forecast cone/track for active storms
   nhcOutlook: true,        // Show NHC Graphical Tropical Weather Outlook disturbance points
+  provisionalSeason: true, // Show the season HURDAT2 does not hold yet
   marineWarnings: false,  // Opt in to broad marine wind-warning polygons
   marineHorizon: '00to24', // Which NHC forecast band the marine layer draws
   goesRealtime: false,     // Show live NOAA/NESDIS/STAR GOES satellite backdrop
@@ -45,6 +46,7 @@ const VALID_VALUES = {
 const BOOLEAN_KEYS = new Set([
   'nhcForecastCone',
   'nhcOutlook',
+  'provisionalSeason',
   'marineWarnings',
   'goesRealtime',
   'surgeInundation',

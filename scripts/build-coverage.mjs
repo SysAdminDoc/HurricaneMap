@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export async function buildCoverage({ root: base = root } = {}) {
   const readJson = async relative => JSON.parse(await readFile(path.join(base, relative), 'utf8'));
-  const [metadata, manifest, storms, landfalls, advisories, radar, hwm, aoml, impacts, billions, enso, outlook, forecastSkill, stormEvents, rainfall, tideStations, boundaries, landMask, glossary] = await Promise.all([
+  const [metadata, manifest, storms, landfalls, advisories, radar, hwm, aoml, impacts, billions, enso, outlook, forecastSkill, stormEvents, rainfall, tideStations, boundaries, landMask, glossary, provisional] = await Promise.all([
     readJson('data/metadata.json'),
     readJson('data/release-manifest.json'),
     readJson('data/storms.json'),
@@ -26,6 +26,7 @@ export async function buildCoverage({ root: base = root } = {}) {
     readJson('data/us-states.geojson'),
     readJson('data/land-mask.json'),
     readJson('data/glossary.json'),
+    readJson('data/provisional-season.json'),
   ]);
   const datasetById = new Map(metadata.datasets.map(dataset => [dataset.id, dataset]));
   const artifactByPath = new Map(manifest.artifacts.map(artifact => [artifact.path, artifact]));
@@ -156,6 +157,14 @@ export async function buildCoverage({ root: base = root } = {}) {
         value_status: 'operational',
         availability: availability({ records: outlook.sources.length, detail: `${outlook.sources.length} seasonal outlook sources for ${outlook.season}; valid through ${outlook.valid_until}.` }),
         notes: ['This is a dated forecast snapshot, not a historical best-track value.'],
+      }),
+      dataset('provisional-season', {
+        sources: [source('NHC preliminary best tracks', provisional.tracks, provisional.retrieved_at)],
+        basins: basinsFromIds(provisional.storms.map(storm => storm.id)),
+        year_range: [provisional.season, provisional.season],
+        value_status: 'operational',
+        availability: availability({ records: provisional.storms.reduce((sum, storm) => sum + storm.landfalls.length, 0), storms: provisional.storms.length, detail: `${provisional.storms.length} storms of ${provisional.season} that reached or closely passed the U.S. coast, read ${provisional.retrieved_at}.` }),
+        notes: ['Drawn as its own map layer. No total, chart, citation or export counts these storms.'],
       }),
       dataset('forecast-skill', {
         sources: [source('NOAA/NHC official forecast skill summary', forecastSkill.sources.methodology, forecastSkill.sourceUpdated), source('NHC five-year averages', forecastSkill.sources.summary, forecastSkill.sourceUpdated)],
