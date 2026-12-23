@@ -102,7 +102,7 @@ export function headline(storm) {
 
 export function formatUtc(value) {
   if (!value) return 'Not recorded';
-  return String(value).replace('T', ' ').replace(':00Z', ' UTC').replace('Z', ' UTC');
+  return `${String(value).slice(0, 16).replace('T', ' ')} UTC`;
 }
 
 function formatCoordinate(value, positive, negative) {

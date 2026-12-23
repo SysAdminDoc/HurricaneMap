@@ -3,17 +3,17 @@
 // panel.js owns storm data composition and markup. This module owns the
 // controls that are created by that markup so a re-render has one explicit
 // binding boundary and export actions cannot drift into the renderer.
-import { formatTime } from './data.js';
+import { formatTime, getCoverageYearRange } from './data.js';
 import { getMap } from './map.js';
 import { exportChartAsPng, exportChartAsSvg } from './chart-export.js';
 import { togglePin } from './compare.js';
 import { showWindField, hideWindField } from './windfield.js';
 import {
-  closestApproach, COASTAL_CITIES, computeCityReturnPeriods,
+  CITY_RADIUS_KM, closestApproach, COASTAL_CITIES, computeCityReturnPeriods, kmToMi,
   buildExports, downloadBlob,
 } from './metrics.js';
 import { formatWind } from './settings.js';
-import { MISSING_METRIC } from './metric-presenters.js';
+import { MISSING_METRIC, presentNumber } from './metric-presenters.js';
 import { escapeHtml, safeExternalUrl } from './html-utils.js';
 import { getDateLocale, t } from './i18n.js';
 import { replayConeEra } from './url-state.js';
@@ -42,17 +42,14 @@ export function formatClosest(approach) {
     + km.toLocaleString(getDateLocale()) + ' km) · ' + wind + ' · ' + date + '</span>';
 }
 
-function formatReturnPeriods(returnPeriods) {
-  if (!returnPeriods) return '';
-  const items = [];
-  if (returnPeriods.cat5_years) items.push('Cat 5: ~' + returnPeriods.cat5_years + 'y');
-  else if (returnPeriods.cat5_count === 0) items.push('Cat 5: never');
-  if (returnPeriods.cat3_years) items.push('Cat 3+: ~' + returnPeriods.cat3_years + 'y');
-  else if (returnPeriods.cat3_count === 0) items.push('Cat 3+: never');
-  if (returnPeriods.cat1_years) items.push('Cat 1+: ~' + returnPeriods.cat1_years + 'y');
-  else if (returnPeriods.cat1_count === 0) items.push('Cat 1+: never');
-  if (items.length === 0) return '';
-  return `<span class="return-periods-label">${t('panel.returnPeriodLabel')}</span> ` + items.join(' • ');
+function formatReturnPeriods({ from, to, recordYears, cat1, cat3, cat5 }) {
+  const items = [['Cat 1+', cat1], ['Cat 3+', cat3], ['Cat 5', cat5]].map(([label, { count, years }]) => {
+    if (!count) return t('panel.returnPeriodNone', label);
+    if (count === 1) return t('panel.returnPeriodOnce', label, recordYears);
+    return t('panel.returnPeriodMany', label, count, presentNumber(years, years < 10 ? 1 : 0));
+  });
+  const miles = Math.round(kmToMi(CITY_RADIUS_KM));
+  return `<span class="return-periods-label">${t('panel.returnPeriodLabel', miles, from, to)}</span> ${items.join(' • ')}`;
 }
 
 // Exported so the panel can use the same toast rather than growing a second
@@ -314,7 +311,7 @@ export function wirePanelControls({
       const selectedCity = COASTAL_CITIES.find(item => item.name === city.value);
       if (!selectedCity) return;
       const approach = closestApproach(storm.track, selectedCity.lat, selectedCity.lon);
-      const periods = computeCityReturnPeriods(selectedCity, allStorms);
+      const periods = computeCityReturnPeriods(selectedCity, allStorms, getCoverageYearRange()[1]);
       closestValue.innerHTML = formatClosest(approach);
       if (returnPeriods) returnPeriods.innerHTML = formatReturnPeriods(periods);
     };

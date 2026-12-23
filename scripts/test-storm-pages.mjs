@@ -574,9 +574,21 @@ const cityDirs = (await readdir(path.join(root, 'cities'), { withFileTypes: true
   .sort();
 assert.deepEqual(
   cityDirs,
-  COASTAL_CITIES.map(citySlug).sort(),
+  [...COASTAL_CITIES.map(citySlug), 'cabo-san-lucas-mx'].sort(),
   'the cities/ directory does not match COASTAL_CITIES; run npm run generate:city-pages',
 );
+const cabo = cityPages.get('cities/cabo-san-lucas-mx/index.html');
+assert.match(cabo, /http-equiv="refresh" content="0; url=\.\.\/\.\.\/cities\/"/, 'the old Cabo San Lucas page must send readers to the city list');
+assert.doesNotMatch(cityPages.get('cities/index.html'), /cabo-san-lucas/, 'the city list must not offer a page that only redirects');
+
+for (const [file, page] of cityPages) {
+  assert.doesNotMatch(page, /\d{2}:\d{2}:\d{2}/, `${file} gives an interpolated time to the second`);
+}
+const corpusChristi = cityPages.get('cities/corpus-christi-tx/index.html');
+assert.match(corpusChristi, /within 31 miles \(50 km\) of Corpus Christi, TX, 1851 to 2025 \(175 years\)/);
+assert.match(corpusChristi, /Category 3 or stronger<\/td>\s*<td>2<\/td>\s*<td>About every 88 years</);
+assert.match(corpusChristi, /Category 5<\/td>\s*<td>0<\/td>\s*<td>None on record</);
+assert.match(cityPages.get('cities/honolulu-hi/index.html'), /1949 to 2025 \(77 years\)/);
 
 // A sampled city whose record is well known, so the page is checked against
 // facts rather than only against its own shape.

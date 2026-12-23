@@ -16,8 +16,8 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { COASTAL_CITIES, closestApproach, computeCityReturnPeriods } from '../src/metrics.js';
-import { windToCategory } from '../src/data.js';
+import { CITY_RADIUS_KM, COASTAL_CITIES, closestApproach, computeCityReturnPeriods, kmToMi } from '../src/metrics.js';
+import { getCoverageYearRange, windToCategory } from '../src/data.js';
 import {
   PAGE_CSS,
   SITE,
@@ -27,6 +27,7 @@ import {
   escapeHtml,
   escapeJsonLd,
   formatUtc,
+  renderRedirectPage,
   stormSlug,
 } from './build-storm-pages.mjs';
 
@@ -35,10 +36,16 @@ const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(root, 'cities');
 
-// The same radius computeCityReturnPeriods uses. The table on the page and the
-// list underneath it have to be counting the same events, or the page argues
-// with itself.
-const RADIUS_KM = 50;
+const RADIUS = `${Math.round(kmToMi(CITY_RADIUS_KM))} miles (${CITY_RADIUS_KM} km)`;
+
+// Cities that had a page and lost it. Their old address sends the reader on.
+const RETIRED_CITIES = Object.freeze([
+  {
+    slug: 'cabo-san-lucas-mx',
+    name: 'Cabo San Lucas, MX',
+    reason: 'HurricaneMap only covers storms that reached the United States, so it can\'t say how often Cabo San Lucas is hit.',
+  },
+]);
 
 // The archive names states in full, and the city list abbreviates them. Only
 // states that actually appear in data/landfalls.json can be linked, because the
@@ -63,9 +70,10 @@ function cityShortName(city) {
   return String(city.name || '').split(',')[0].trim();
 }
 
-function formatYears(value) {
-  if (!Number.isFinite(value)) return 'Not enough events';
-  return `${value} years`;
+function formatInterval({ count, years }, recordYears) {
+  if (!count) return 'None on record';
+  if (count === 1) return `Once in ${recordYears} years`;
+  return `About every ${years.toFixed(years < 10 ? 1 : 0)} years`;
 }
 
 function formatWind(value) {
@@ -73,15 +81,15 @@ function formatWind(value) {
 }
 
 function formatDistance(km) {
-  return Number.isFinite(km) ? `${Math.round(km)} km (${Math.round(km * 0.621371)} mi)` : 'Not recorded';
+  return Number.isFinite(km) ? `${Math.round(kmToMi(km))} mi (${Math.round(km)} km)` : 'Not recorded';
 }
 
-/** Every storm in the archive whose track came within RADIUS_KM of the city. */
+/** Every storm in the archive whose track came within CITY_RADIUS_KM of the city. */
 export function cityPasses(city, storms) {
   const passes = [];
   for (const storm of storms) {
     const approach = closestApproach(storm.track, city.lat, city.lon);
-    if (!approach || approach.distance_km > RADIUS_KM) continue;
+    if (!approach || approach.distance_km > CITY_RADIUS_KM) continue;
     const point = approach.track_point || {};
     passes.push({
       id: storm.id,
@@ -94,8 +102,7 @@ export function cityPasses(city, storms) {
       category: windToCategory(point.wind),
     });
   }
-  // Oldest first: the point of the list is reading a record forwards, and the
-  // gaps between rows are the return periods the table above states.
+  // Oldest first: the point of the list is reading a record forwards.
   // Code-unit order: localeCompare reads the host's collation, and these bytes
   // are compared against what is checked in.
   passes.sort((a, b) => a.year - b.year || byCodeUnit(String(a.when), String(b.when)));
@@ -105,31 +112,35 @@ export function cityPasses(city, storms) {
 function summarySentence(city, passes, periods) {
   const short = cityShortName(city);
   if (!passes.length) {
-    return `No storm in the HurricaneMap archive of U.S.-landfalling hurricanes passed within ${RADIUS_KM} km of ${city.name}.`;
+    return `No storm in the HurricaneMap archive passed within ${RADIUS} of ${city.name} from ${periods.from} to ${periods.to}.`;
   }
   const first = passes[0].year;
   const last = passes[passes.length - 1].year;
   const hurricanes = passes.filter(pass => pass.category >= 1).length;
-  const rate = Number.isFinite(periods.cat1_years)
-    ? `A hurricane has passed that close about once every ${periods.cat1_years} years.`
-    : 'There are too few hurricane passes to state an interval.';
-  return `${passes.length} storms in the HurricaneMap archive passed within ${RADIUS_KM} km of ${short} between ${first} and ${last}, ${hurricanes} of them at hurricane strength. ${rate}`;
+  const span = `the ${periods.recordYears} years from ${periods.from} to ${periods.to}`;
+  const rate = periods.cat1.count > 1
+    ? ` That is one hurricane ${formatInterval(periods.cat1, periods.recordYears).toLowerCase()} over ${span}.`
+    : '';
+  const storms = passes.length === 1
+    ? `1 storm in the HurricaneMap archive passed within ${RADIUS} of ${short}, in ${first}, and ${hurricanes ? 'it was a hurricane' : 'it was below hurricane strength'} there.`
+    : `${passes.length} storms in the HurricaneMap archive passed within ${RADIUS} of ${short} between ${first} and ${last}, ${hurricanes || 'none'} of them at hurricane strength.`;
+  return `${storms}${rate}`;
 }
 
 function returnPeriodTable(city, periods) {
   const rows = [
-    ['Category 1 or stronger', periods.cat1_years, periods.cat1_count],
-    ['Category 3 or stronger', periods.cat3_years, periods.cat3_count],
-    ['Category 5', periods.cat5_years, periods.cat5_count],
-  ].map(([label, years, count]) => `      <tr>
+    ['Category 1 or stronger', periods.cat1],
+    ['Category 3 or stronger', periods.cat3],
+    ['Category 5', periods.cat5],
+  ].map(([label, tier]) => `      <tr>
         <td>${escapeHtml(label)}</td>
-        <td>${escapeHtml(formatYears(years))}</td>
-        <td>${escapeHtml(count)}</td>
+        <td>${escapeHtml(tier.count)}</td>
+        <td>${escapeHtml(formatInterval(tier, periods.recordYears))}</td>
       </tr>`).join('\n');
   return `    <table>
-      <caption>Average years between passes within ${RADIUS_KM} km of ${escapeHtml(city.name)}, measured over the whole archive</caption>
+      <caption>Hurricanes that passed within ${RADIUS} of ${escapeHtml(city.name)}, ${periods.from} to ${periods.to} (${periods.recordYears} years)</caption>
       <thead>
-        <tr><th scope="col">Intensity at closest approach</th><th scope="col">Average interval</th><th scope="col">Events</th></tr>
+        <tr><th scope="col">Intensity at closest approach</th><th scope="col">Hurricanes</th><th scope="col">Average interval</th></tr>
       </thead>
       <tbody>
 ${rows}
@@ -139,7 +150,7 @@ ${rows}
 
 function passTable(city, passes) {
   if (!passes.length) {
-    return `    <p>The archive covers storms that made a U.S. landfall, so a city the archive has never recorded a pass for is a city those storms did not reach, not a city with no weather.</p>`;
+    return `    <p>The archive only holds storms that made a U.S. landfall. One that passed nearby without coming ashore isn't listed.</p>`;
   }
   const rows = passes.map(pass => `      <tr>
         <td>${escapeHtml(pass.year)}</td>
@@ -150,7 +161,7 @@ function passTable(city, passes) {
         <td>${escapeHtml(formatWind(pass.wind))}</td>
       </tr>`).join('\n');
   return `    <table>
-      <caption>Every archived storm that passed within ${RADIUS_KM} km of ${escapeHtml(city.name)}, oldest first</caption>
+      <caption>Every archived storm that passed within ${RADIUS} of ${escapeHtml(city.name)}, oldest first</caption>
       <thead>
         <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">Closest approach (UTC)</th><th scope="col">Distance</th><th scope="col">Intensity there</th><th scope="col">Wind there</th></tr>
       </thead>
@@ -202,13 +213,16 @@ function renderCityPage(city, passes, periods, stateName, context) {
   );
   const mostRecent = passes.length ? passes[passes.length - 1] : null;
   const gap = longestGap(passes);
+  const intervals = periods.cat1.count
+    ? `The average interval is the ${periods.recordYears} years of the record divided by the number of hurricanes. Two can still arrive in the same season. `
+    : '';
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'Dataset',
-        name: `Storms passing within ${RADIUS_KM} km of ${city.name}`,
+        name: `Storms passing within ${RADIUS} of ${city.name}`,
         description: summary,
         url,
         spatialCoverage: {
@@ -256,7 +270,7 @@ function renderCityPage(city, passes, periods, stateName, context) {
   <h1>${escapeHtml(title)}</h1>
   <p>${escapeHtml(summary)}</p>
   <dl class="facts">
-    <div><dt>Storms within ${RADIUS_KM} km</dt><dd>${escapeHtml(passes.length)}</dd></div>
+    <div><dt>Storms within ${Math.round(kmToMi(CITY_RADIUS_KM))} miles</dt><dd>${escapeHtml(passes.length)}</dd></div>
     <div><dt>Hurricane-strength passes</dt><dd>${escapeHtml(passes.filter(pass => pass.category >= 1).length)}</dd></div>
     <div><dt>Most recent</dt><dd>${mostRecent ? escapeHtml(`${mostRecent.name} (${mostRecent.year})`) : 'None recorded'}</dd></div>
     <div><dt>Strongest at closest approach</dt><dd>${strongest ? escapeHtml(`${strongest.name} (${strongest.year}), ${categoryLabel(strongest.category)}`) : 'None recorded'}</dd></div>
@@ -268,8 +282,8 @@ function renderCityPage(city, passes, periods, stateName, context) {
   <div class="table-scroll">
 ${returnPeriodTable(city, periods)}
   </div>
-  <p>An interval is the average number of years between one qualifying pass and the next, taken across the whole archive. It is a long-run average, not a schedule: two hurricanes can arrive in the same season and the interval will not change.</p>
-
+${passes.length ? `  <p>${intervals}Each storm counts at its strength when it was nearest. A storm that never came ashore in the United States isn't counted.</p>
+` : ''}
   <h2>Every storm on record</h2>
   <div class="table-scroll">
 ${passTable(city, passes)}
@@ -289,7 +303,7 @@ ${passTable(city, passes)}
 function renderIndexPage(entries, context) {
   const { revisionDate, appVersion } = context;
   const url = `${SITE}cities/`;
-  const description = `How often a hurricane passes within ${RADIUS_KM} km of ${entries.length} coastal cities, with the full record behind every interval.`;
+  const description = `How often a hurricane passes within ${RADIUS} of ${entries.length} coastal cities, with every storm behind each number.`;
   const items = entries.map(entry => `    <li><a href="${escapeHtml(entry.slug)}/">${escapeHtml(entry.name)}</a></li>`).join('\n');
   return `<!doctype html>
 <html lang="en">
@@ -328,6 +342,7 @@ export async function buildCityPages({ write = true } = {}) {
   ]);
   const storms = JSON.parse(gunzipSync(stormsGz).toString('utf8'));
   const metadata = JSON.parse(metadataRaw);
+  const lastYear = getCoverageYearRange(metadata)[1];
   const knownStates = new Set(
     JSON.parse(landfallsRaw).map(row => row.state).filter(Boolean),
   );
@@ -352,12 +367,19 @@ export async function buildCityPages({ write = true } = {}) {
     const passes = cityPasses(city, storms);
     // Given the same storms, so the table and the list cannot disagree about
     // which events they counted.
-    const periods = computeCityReturnPeriods(city, storms);
+    const periods = computeCityReturnPeriods(city, storms, lastYear);
     const stateName = cityStateName(city, knownStates);
     entries.push({ slug, name: city.name, passes: passes.length });
     files.push({
       path: path.join('cities', slug, 'index.html'),
       body: renderCityPage(city, passes, periods, stateName, context),
+    });
+  }
+
+  for (const { slug, name, reason } of RETIRED_CITIES) {
+    files.push({
+      path: path.join('cities', slug, 'index.html'),
+      body: renderRedirectPage({ title: name, reason, target: 'cities/', label: 'See the cities it covers' }),
     });
   }
 

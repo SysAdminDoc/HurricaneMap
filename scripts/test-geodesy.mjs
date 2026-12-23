@@ -97,11 +97,29 @@ const segmentOnlyStorms = [2000, 2005].map(year => ({
 const segmentOnlyReturnPeriods = computeCityReturnPeriods(
   { name: 'fixture', lat: 0.3, lon: 0.5 },
   segmentOnlyStorms,
+  2025,
 );
-assert.equal(segmentOnlyReturnPeriods.cat1_count, 2, 'return periods count segment-only Cat 1 events');
-assert.equal(segmentOnlyReturnPeriods.cat3_count, 2, 'return periods count segment-only Cat 3 events');
-assert.equal(segmentOnlyReturnPeriods.cat5_count, 0, 'return periods exclude sub-Cat 5 events');
-assert.equal(segmentOnlyReturnPeriods.cat3_years, 5, 'return periods use one event per storm');
+// Two hits five years apart are two hits in 175 years. Averaging the gap
+// between them said one every five.
+assert.deepEqual(segmentOnlyReturnPeriods, {
+  from: 1851,
+  to: 2025,
+  recordYears: 175,
+  cat1: { count: 2, years: 87.5 },
+  cat3: { count: 2, years: 87.5 },
+  cat5: { count: 0, years: null },
+}, 'a return period is the record length divided by the storm count');
+const pacificReturnPeriods = computeCityReturnPeriods({ lat: 0.3, lon: 0.5, recordStart: 1949 }, segmentOnlyStorms, 2002);
+assert.deepEqual(
+  [pacificReturnPeriods.from, pacificReturnPeriods.recordYears, pacificReturnPeriods.cat3],
+  [1949, 54, { count: 1, years: 54 }],
+  'a Pacific city starts in 1949, and a storm after the last season is not counted',
+);
+for (const city of COASTAL_CITIES) {
+  assert.equal(city.recordStart, /, (HI|CA)$/.test(city.name) ? 1949 : undefined, `${city.name}: first year of its record`);
+}
+const corpusChristi = COASTAL_CITIES.find(city => city.name === 'Corpus Christi, TX');
+assert.deepEqual(computeCityReturnPeriods(corpusChristi, storms, 2025).cat3, { count: 2, years: 87.5 });
 
 // Every consumer of this arithmetic, not just the module that owns it. The
 // independent ground-truth check and the AOML builder each carried a private

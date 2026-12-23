@@ -1429,12 +1429,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://sysadmindoc.github.io/HurricaneMap/cities/cabo-san-lucas-mx/</loc>
-    <lastmod>2026-09-29</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://sysadmindoc.github.io/HurricaneMap/storms/chantal-2025/</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>yearly</changefreq>

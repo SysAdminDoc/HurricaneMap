@@ -15,6 +15,10 @@ All notable changes to HurricaneMap.
 - Pages for the 1976 to 1982 hurricanes say how NOAA's own landfall list rates each state, and what differs from the map.
 
 ### Fixed
+- City averages count the whole record now. They used to average the gaps between hits, so two hurricanes 25 years apart read as one every 25 years. Corpus Christi has had two Category 3 or stronger hurricanes nearby since 1851, which is one about every 88 years. The storm panel shows the count, the years covered and the distance in miles, in all three languages.
+- Honolulu, Hilo and San Diego count from 1949, when the Pacific record begins.
+- The Cabo San Lucas page is gone, because the map only holds storms that reached the United States. Its address goes to the city list.
+- City pages give miles first, and times on city and storm pages stop at the minute.
 - The links to NOAA's landfall list in About and the README work again. NOAA took the original pages down, so they open archived copies.
 - The More actions menu opens again. Its eight tools (publication image, summary report, track poster, QGIS export, landfall table, nearby search, evacuation zones and preparedness) were cut off by the header at every screen size and couldn't be clicked.
 - Header buttons no longer run past the edge of the header on tablets, or under the title when the app is in Spanish. No label breaks in the middle of a word.

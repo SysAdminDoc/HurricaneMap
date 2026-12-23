@@ -85,9 +85,9 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "b2580942ae48ff83d529e8ee3e512e42692831d16d50649c96bf3ea4f2210da7",
+      "sha256": "32632a73fca8a7d69088d99feb3ca1f01d7984a42aa235b0fc77588fa949a9b2",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
-      "source_date": "2026-09-10",
+      "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
       "schema_version": 1
     },
@@ -15495,7 +15495,7 @@
       "bytes": 21291,
       "sha256": "bdffcbc5c71e64ddd2df1777cca6c39ea4086bd102622eae7084bbc1fdf72616",
       "source_url": "https://www.wpc.ncep.noaa.gov/tropical/rain/tcrainfall.html",
-      "source_date": "2026-09-10",
+      "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
       "schema_version": 1
     },
@@ -30822,7 +30822,7 @@
       "bytes": 111332,
       "sha256": "bb6c1822c87685196fbf4006d617fecf22e56991dbd6eb3a7502babcb64a465a",
       "source_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
-      "source_date": "2026-09-10",
+      "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
       "schema_version": 1
     },

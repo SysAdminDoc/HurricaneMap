@@ -128,11 +128,10 @@ export const COASTAL_CITIES = [
   { name: 'Boston, MA',         lat: 42.3601,  lon:  -71.0589 },
   // Caribbean / outlying US
   { name: 'San Juan, PR',       lat: 18.4655,  lon:  -66.1057 },
-  // NEPAC reach
-  { name: 'Honolulu, HI',       lat: 21.3099,  lon: -157.8581 },
-  { name: 'Hilo, HI',           lat: 19.7297,  lon: -155.0900 },
-  { name: 'San Diego, CA',      lat: 32.7157,  lon: -117.1611 },
-  { name: 'Cabo San Lucas, MX', lat: 22.8905,  lon: -109.9167 },
+  // Eastern and Central Pacific, whose HURDAT2 file starts in 1949
+  { name: 'Honolulu, HI',       lat: 21.3099,  lon: -157.8581, recordStart: 1949 },
+  { name: 'Hilo, HI',           lat: 19.7297,  lon: -155.0900, recordStart: 1949 },
+  { name: 'San Diego, CA',      lat: 32.7157,  lon: -117.1611, recordStart: 1949 },
 ];
 
 /** Great-circle distance in km between two lat/lon points (haversine). */
@@ -252,49 +251,30 @@ export function closestApproach(track, targetLat, targetLon) {
   return result;
 }
 
-/** Compute empirical return periods for a given city across all historical storms.
- *  For each category (1, 3, 5), counts the number of storms whose track passed
- *  within 50 km (31 mi) of the city at that intensity or stronger, then computes
- *  the average years between such events.
- *  Returns { cat1_years, cat3_years, cat5_years } with null for "never" cases.
- */
-export function computeCityReturnPeriods(city, allStorms) {
-  const RADIUS_KM = 50;
-  const stormsByCategory = { 1: [], 3: [], 5: [] };
+/** How near a storm has to pass to count for a city: 50 km, about 31 miles. */
+export const CITY_RADIUS_KM = 50;
 
-  // One event per storm per tier. A segment-aware closest approach avoids
-  // missing a city between two six-hourly fixes and keeps multi-pass storms
-  // from contributing duplicate years.
-  for (const storm of allStorms) {
-    const approach = closestApproach(storm.track, city.lat, city.lon);
-    if (!approach || approach.distance_km > RADIUS_KM) continue;
-    const category = windToCategory(approach.track_point?.wind);
-    if (category >= 1) stormsByCategory[1].push(storm.year);
-    if (category >= 3) stormsByCategory[3].push(storm.year);
-    if (category >= 5) stormsByCategory[5].push(storm.year);
-  }
-  
-  // Compute return periods (years between events)
-  const computeReturnPeriod = (events) => {
-    if (events.length === 0) return null;
-    if (events.length === 1) return null; // Need at least 2 events
-    const sorted = events.sort((a, b) => a - b);
-    const intervals = [];
-    for (let i = 1; i < sorted.length; i++) {
-      intervals.push(sorted[i] - sorted[i - 1]);
-    }
-    const mean = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-    return Math.round(mean * 10) / 10; // 1 decimal place
+/**
+ * How often hurricanes have passed within CITY_RADIUS_KM of a city.
+ *
+ * A return period is the length of the record divided by the number of storms.
+ * The record is every season up to lastYear, quiet ones included, starting
+ * where the city's HURDAT2 file does. Each storm counts once, at its strength
+ * when it was nearest. `years` is null when no storm qualifies.
+ */
+export function computeCityReturnPeriods(city, allStorms, lastYear) {
+  const from = city.recordStart ?? 1851;
+  const recordYears = lastYear - from + 1;
+  const passes = allStorms
+    .filter(storm => storm.year >= from && storm.year <= lastYear)
+    .map(storm => closestApproach(storm.track, city.lat, city.lon))
+    .filter(approach => approach && approach.distance_km <= CITY_RADIUS_KM)
+    .map(approach => windToCategory(approach.track_point?.wind));
+  const atLeast = category => {
+    const count = passes.filter(value => value >= category).length;
+    return { count, years: count ? recordYears / count : null };
   };
-  
-  return {
-    cat1_years: computeReturnPeriod(stormsByCategory[1]),
-    cat3_years: computeReturnPeriod(stormsByCategory[3]),
-    cat5_years: computeReturnPeriod(stormsByCategory[5]),
-    cat1_count: stormsByCategory[1].length,
-    cat3_count: stormsByCategory[3].length,
-    cat5_count: stormsByCategory[5].length,
-  };
+  return { from, to: lastYear, recordYears, cat1: atLeast(1), cat3: atLeast(3), cat5: atLeast(5) };
 }
 
 /** Format a number with thousand-separators + N fixed decimals. */
