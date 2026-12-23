@@ -21,7 +21,7 @@ import { escapeHtml as escapeText } from './html-utils.js';
 import { t } from './i18n.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
 import { disposeMapLayer, registerMapLayer } from './layer-registry.js';
-import { mountOptionalFeedStatus } from './optional-feed-ui.js';
+import { ensureMapLegend, mountFloatingFeedStatus } from './optional-feed-ui.js';
 
 const SERVICE_BASE =
   'https://mapservices.weather.noaa.gov/tropical/rest/services/tropical/NHC_tropical_weather_summary/MapServer';
@@ -84,13 +84,7 @@ function ensureLayer(map) {
  * request rather than from the first success.
  */
 export function ensureInundationLegend() {
-  if (legendEl && document.body.contains(legendEl)) return legendEl;
-  legendEl = document.createElement('div');
-  legendEl.id = 'surge-inundation-legend';
-  legendEl.className = 'surge-inundation-legend glass';
-  legendEl.setAttribute('role', 'group');
-  legendEl.hidden = true;
-  document.body.appendChild(legendEl);
+  legendEl = ensureMapLegend('surge-inundation-legend');
   return legendEl;
 }
 
@@ -108,19 +102,11 @@ function renderLegend(featureCount) {
   legend.hidden = false;
 }
 
-let statusEl = null;
-
 function ensureStatus(map) {
   // The legend first: the card names it, and a card mounted before its target
   // exists names nothing until something else re-renders it.
   ensureInundationLegend();
-  if (!statusEl || !document.body.contains(statusEl)) {
-    statusEl = document.createElement('div');
-    statusEl.id = 'surge-inundation-status';
-    statusEl.className = 'optional-feed-status-host optional-feed-status-overlay glass';
-    document.body.appendChild(statusEl);
-  }
-  mountOptionalFeedStatus(statusEl, 'inundation', {
+  mountFloatingFeedStatus('surge-inundation-status', 'inundation', {
     onRetry: () => renderSurgeInundation([], { map, enabled: true, force: true }),
     busyTarget: () => document.getElementById('surge-inundation-legend'),
   });

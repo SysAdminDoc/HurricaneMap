@@ -1310,7 +1310,7 @@ async function assertHeaderStackingAndBlur(browser, baseUrl) {
           headerZ: layer('.app-header'),
           backdrop: getComputedStyle(header).backdropFilter,
           below: Object.fromEntries(
-            ['#filters', '.storm-panel', '.optional-feed-status-overlay', '.atlas-context-rail', '.season-summary', '.radar-controls']
+            ['#filters', '.storm-panel', '.feed-status-stack', '.atlas-context-rail', '.season-summary', '.radar-controls']
               .map(selector => [selector, layer(selector)])
               .filter(([, value]) => value !== null),
           ),
@@ -4442,9 +4442,8 @@ async function assertPremiumChrome(page, label) {
 }
 
 // The map's own zoom control, which nothing held to being usable. It was
-// invisible on every phone viewport for one commit: a rule keyed on
-// `#active-feed-status:not([hidden])` matched from first paint, because
-// src/active.js creates that card unhidden and never sets the attribute.
+// invisible on every phone viewport for one commit: a rule keyed on a feed
+// card being up matched from first paint, because the card started unhidden.
 // assertSidePanelLayout only checks the storm panel does not overlap it, which
 // a 0x0 control satisfies perfectly.
 //

@@ -42,7 +42,7 @@ import {
   isOptionalFeedRequestCurrent,
   reportOptionalFeedResult,
 } from './optional-feeds.js';
-import { mountOptionalFeedStatus } from './optional-feed-ui.js';
+import { mountFloatingFeedStatus } from './optional-feed-ui.js';
 import { isMissingProxyRoute, nhcProxyUrl, reportNhcProxyAvailability } from './nhc-proxy.js';
 import { fetchSummaryActiveStorms } from './nhc-summary.js';
 
@@ -68,7 +68,6 @@ let nextPollAt = null;
 let pollTimer = null;
 let pollingStarted = false;
 let consecutiveFailures = 0;
-let activeStatusEl = null;
 // Settled once per page load by the first probe that gets an untagged 404.
 let relayAbsent = false;
 
@@ -89,13 +88,7 @@ function ensureActiveFeedStatus() {
   // target exists names nothing until something else happens to re-render it,
   // which for this feed is the next poll.
   ensureBadgeElement();
-  if (!activeStatusEl || !document.body.contains(activeStatusEl)) {
-    activeStatusEl = document.createElement('div');
-    activeStatusEl.id = 'active-feed-status';
-    activeStatusEl.className = 'optional-feed-status-overlay glass';
-    document.body.appendChild(activeStatusEl);
-  }
-  mountOptionalFeedStatus(activeStatusEl, 'active', {
+  mountFloatingFeedStatus('active-feed-status', 'active', {
     onRetry: fetchAndRender,
     busyTarget: () => document.getElementById('active-storm-badge'),
   });
@@ -344,16 +337,15 @@ function ensureBadge(count, {
 
   updateAppBadge(count);
 
-  const shouldShow = count > 0 || state === 'error' || state === 'rate-limit';
-  if (!shouldShow) {
+  // With no storms to name, the status card alone says whether that is the
+  // answer or the feed is down.
+  if (!count) {
     badgeEl.hidden = true;
     badgeEl.removeAttribute('data-state');
     return;
   }
 
-  const mainText = count > 0
-    ? t(count === 1 ? 'status.activeStorm' : 'status.activeStorms', count)
-    : t(state === 'rate-limit' ? 'status.feedRateLimited' : 'status.feedDelayed');
+  const mainText = t(count === 1 ? 'status.activeStorm' : 'status.activeStorms', count);
   const statusText = activeFeedStatusText({
     state,
     stormCount: count,
@@ -361,10 +353,10 @@ function ensureBadge(count, {
     nextPollAt: scheduledAt,
     status,
   });
-  const links = count > 0 ? `
+  const links = `
       <a class="ab-link" href="https://www.tropicaltidbits.com/storminfo/" target="_blank" rel="noopener" title="${t('active.spaghettiTitle')}">${t('active.spaghettiModels')}</a>
       <a class="ab-link" href="https://www.trackthetropics.com/" target="_blank" rel="noopener" title="${t('active.spaghettiLabel')}">${t('active.spaghettiTracks')}</a>
-    ` : '';
+    `;
 
   badgeEl.hidden = false;
   badgeEl.dataset.state = advisoryChanged ? 'updated' : state;

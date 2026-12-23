@@ -23,7 +23,7 @@ globalThis.document = {
 };
 
 const { mountOptionalFeedStatus } = await import('../src/optional-feed-ui.js');
-const { beginOptionalFeed, failOptionalFeed, getOptionalFeedState } = await import('../src/optional-feeds.js');
+const { beginOptionalFeed, completeOptionalFeed, failOptionalFeed, getOptionalFeedState } = await import('../src/optional-feeds.js');
 
 function fakeHost() {
   const listeners = new Map();
@@ -93,5 +93,32 @@ assert.match(
   'the surviving listener must render into the current host, not a discarded one',
 );
 assert.equal(getOptionalFeedState('tides').state, 'error');
+
+// A card over the map speaks up for trouble only. One that is up when Retry is
+// pressed stays until the answer is in, so the button never vanishes mid-press.
+const mapCard = fakeHost();
+mountOptionalFeedStatus(mapCard, 'marine', { troubleOnly: true });
+const shown = [];
+const step = (label, change) => {
+  change();
+  for (const handler of documentListeners.get('hm-optional-feed:change')) handler({ detail: { id: 'marine' } });
+  shown.push([label, !mapCard.hidden]);
+};
+step('first load', () => beginOptionalFeed('marine'));
+step('nothing to report', () => completeOptionalFeed('marine', { empty: true, itemCount: 0 }));
+step('refresh', () => beginOptionalFeed('marine'));
+step('records on the map', () => completeOptionalFeed('marine', { itemCount: 3 }));
+step('failed refresh', () => { beginOptionalFeed('marine'); failOptionalFeed('marine', { responseStatus: 503 }); });
+step('retry pressed', () => beginOptionalFeed('marine'));
+step('recovered', () => completeOptionalFeed('marine', { empty: true, itemCount: 0 }));
+assert.deepEqual(shown, [
+  ['first load', false],
+  ['nothing to report', false],
+  ['refresh', false],
+  ['records on the map', false],
+  ['failed refresh', true],
+  ['retry pressed', true],
+  ['recovered', false],
+]);
 
 console.log('optional feed status host ok (one listener pair per feed across re-renders, independent feeds, stale cleanup ignored)');

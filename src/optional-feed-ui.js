@@ -15,6 +15,11 @@ import {
 // searches accumulated them for the life of the tab.
 const mounts = new Map();
 
+// The states a reader can act on or has to know about. Anything else is either
+// drawn on the map already or is nothing at all, and is still listed under
+// Settings with the time of its last check.
+const TROUBLE_STATES = new Set(['stale', 'expired', 'offline', 'rate-limited', 'malformed', 'timeout', 'error']);
+
 function formatTimestamp(value) {
   if (!Number.isFinite(value)) return t('feeds.never');
   return new Intl.DateTimeFormat(getDateLocale(), {
@@ -28,23 +33,26 @@ function stateText(feed) {
   return feed.detail ? `${base} · ${t(`feeds.state.${feed.detail}`)}` : base;
 }
 
-function renderOptionalFeedStatus(host, feedId, { now = Date.now(), busyTarget = null } = {}) {
+function renderOptionalFeedStatus(host, feedId, { busyTarget = null, troubleOnly = false } = {}) {
   if (!host) return '';
   const feed = getOptionalFeedState(feedId);
   const definition = getOptionalFeedDefinition(feedId);
   const showRetry = feed.state !== 'loading' && feed.state !== 'idle' && feed.state !== 'unsupported';
   const itemText = Number.isFinite(feed.itemCount) ? t('feeds.items', feed.itemCount) : t('feeds.itemsUnknown');
+  const wasShown = host.dataset.state !== undefined && !host.hidden;
   const lastGood = Number.isFinite(feed.lastSuccessAt)
     ? t('feeds.lastGoodAt', formatTimestamp(feed.lastSuccessAt))
     : t('feeds.lastGoodNever');
   const retryAt = Number.isFinite(feed.nextRetryAt)
     ? t('feeds.retryAt', formatTimestamp(feed.nextRetryAt))
     : '';
-  const response = feed.responseStatus ? ` · ${t('feeds.httpStatus', feed.responseStatus)}` : '';
+  const response = feed.responseStatus ? t('feeds.httpStatus', feed.responseStatus) : '';
   host.dataset.feed = feedId;
   host.dataset.state = feed.state;
-  host.setAttribute('role', 'status');
-  host.setAttribute('aria-live', 'polite');
+  if (!host.closest?.('.feed-status-stack')) {
+    host.setAttribute('role', 'status');
+    host.setAttribute('aria-live', 'polite');
+  }
   host.innerHTML = `
     <div class="optional-feed-status-head">
       <strong>${escapeHtml(t(definition.labelKey))}</strong>
@@ -52,14 +60,17 @@ function renderOptionalFeedStatus(host, feedId, { now = Date.now(), busyTarget =
     </div>
     <div class="optional-feed-status-meta">
       <span>${escapeHtml(definition.source)}</span>
-      <span>${escapeHtml(itemText)}</span>
+      ${troubleOnly ? '' : `<span>${escapeHtml(itemText)}</span>`}
       <span>${escapeHtml(lastGood)}${escapeHtml(retryAt)}${escapeHtml(response)}</span>
     </div>
     ${feed.state === 'stale' ? `<p class="optional-feed-last-good">${escapeHtml(t('feeds.showingLastGood'))}</p>` : ''}
     ${showRetry ? `<button class="text-btn optional-feed-retry" type="button" data-optional-feed-retry="${escapeHtml(feedId)}">${escapeHtml(t('feeds.retry'))}</button>` : ''}`;
   // An unsupported feed is reported in the diagnostics panel, not as a card
-  // over the map: there is no action a reader could take about it.
-  host.hidden = feed.state === 'idle' || feed.state === 'unsupported';
+  // over the map: there is no action a reader could take about it. A card that
+  // is up when its Retry is pressed stays up until the answer is in.
+  host.hidden = troubleOnly
+    ? !(TROUBLE_STATES.has(feed.state) || (feed.state === 'loading' && wasShown))
+    : feed.state === 'idle' || feed.state === 'unsupported';
   markRegionBusy(host, busyTarget?.() || null);
   return host.innerHTML;
 }
@@ -109,12 +120,14 @@ function markRegionBusy(host, namedTarget) {
  * @param busyTarget A function returning the element this card's feed fills, for
  * a card that floats over the map instead of sitting inside a panel. Looked up
  * on each render because those elements are created lazily and replaced.
+ * @param troubleOnly Show the card only while the feed has failed, gone stale or
+ * expired.
  */
-export function mountOptionalFeedStatus(host, feedId, { onRetry = null, now = Date.now, busyTarget = null } = {}) {
+export function mountOptionalFeedStatus(host, feedId, { onRetry = null, busyTarget = null, troubleOnly = false } = {}) {
   if (!host) return () => {};
   mounts.get(feedId)?.();
   const unregister = onRetry ? registerOptionalFeedRetry(feedId, onRetry) : null;
-  const render = () => renderOptionalFeedStatus(host, feedId, { now: now(), busyTarget });
+  const render = () => renderOptionalFeedStatus(host, feedId, { busyTarget, troubleOnly });
   const onChange = event => {
     if (event.detail?.id === feedId) render();
   };
@@ -141,4 +154,53 @@ export function mountOptionalFeedStatus(host, feedId, { onRetry = null, now = Da
   mounts.set(feedId, cleanup);
   render();
   return cleanup;
+}
+
+/** A column over the map, made the first time something is put in it. */
+function mapColumn(className) {
+  let column = document.querySelector(`.${className}`);
+  if (!column) {
+    column = document.createElement('div');
+    column.className = className;
+    document.body.appendChild(column);
+  }
+  return column;
+}
+
+/**
+ * The status card of a feed that draws on the map. The cards share one column,
+ * so two failures never cover each other, the header or the timeline. The
+ * column is the live region: a card that was hidden is not reliably announced
+ * when it appears, but an addition to a region already on the page is.
+ */
+export function mountFloatingFeedStatus(id, feedId, options = {}) {
+  const column = mapColumn('feed-status-stack');
+  column.setAttribute('aria-live', 'polite');
+  let host = document.getElementById(id);
+  if (!host) {
+    host = document.createElement('div');
+    host.id = id;
+    host.className = 'optional-feed-status-overlay glass';
+    host.hidden = true;
+    column.appendChild(host);
+  }
+  mountOptionalFeedStatus(host, feedId, { ...options, troubleOnly: true });
+  return host;
+}
+
+/**
+ * The legend of a map layer, hidden until the layer has something to explain.
+ * It exists before the layer's first request, because the status card names it.
+ */
+export function ensureMapLegend(id) {
+  let legend = document.getElementById(id);
+  if (!legend) {
+    legend = document.createElement('div');
+    legend.id = id;
+    legend.className = `${id} glass`;
+    legend.setAttribute('role', 'group');
+    legend.hidden = true;
+    mapColumn('map-legend-stack').appendChild(legend);
+  }
+  return legend;
 }

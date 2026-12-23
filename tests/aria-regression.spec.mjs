@@ -1206,6 +1206,75 @@ test('a floating feed card names a surface that exists when it mounts', async ({
   }
 });
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 844 }]) {
+  test(`map feed cards report trouble only and cover nothing at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await prepareLocalizedPage(page, 'en');
+    await page.evaluate(async () => {
+      const { getMap } = await import('/src/map.js');
+      const { renderTropicalOutlook } = await import('/src/outlook.js');
+      const { renderMarineWarnings } = await import('/src/marine-warnings.js');
+      const { startActiveStormPolling } = await import('/src/active.js');
+      await Promise.allSettled([
+        startActiveStormPolling(),
+        renderTropicalOutlook({ map: getMap(), enabled: true, force: true }),
+        renderMarineWarnings({ map: getMap(), enabled: true, force: true }),
+      ]);
+    });
+    const cards = page.locator('.optional-feed-status-overlay');
+    const settle = outcome => page.evaluate(async result => {
+      const feeds = await import('/src/optional-feeds.js');
+      for (const id of ['active', 'outlook', 'marine']) {
+        const { requestId } = feeds.beginOptionalFeed(id);
+        if (result === 'failed') feeds.failOptionalFeed(id, { responseStatus: 503, requestId });
+        else feeds.completeOptionalFeed(id, { empty: result === 'quiet', itemCount: result === 'quiet' ? 0 : 2, requestId });
+      }
+    }, outcome);
+
+    await page.evaluate(async () => {
+      const feeds = await import('/src/optional-feeds.js');
+      for (const id of ['active', 'outlook', 'marine']) feeds.idleOptionalFeed(id);
+    });
+    await settle('failed');
+    await expect(cards).toHaveCount(3);
+    for (const card of await cards.all()) await expect(card).toBeVisible();
+
+    // The legends too: each is also a .glass, whose later position: relative
+    // left two of them below the bottom of the page.
+    const collisions = await page.evaluate(() => {
+      const legends = [...document.querySelectorAll('.map-legend-stack > *')];
+      for (const legend of legends) {
+        legend.hidden = false;
+        legend.innerHTML ||= '<strong>Legend</strong><span>Row</span><span>Row</span>';
+      }
+      const boxes = [...document.querySelectorAll('.optional-feed-status-overlay'), ...legends,
+        ...['.app-header', '#timeline', '.leaflet-control-zoom'].map(selector => document.querySelector(selector))]
+        .map(element => ({ name: element.id || element.className, rect: element.getBoundingClientRect() }));
+      const found = boxes
+        .filter(({ rect }) => rect.top < 0 || rect.left < 0 || rect.bottom > innerHeight || rect.right > innerWidth)
+        .map(({ name }) => `${name} is off screen`);
+      boxes.forEach((a, index) => boxes.slice(index + 1).forEach(b => {
+        if (a.rect.left < b.rect.right && b.rect.left < a.rect.right && a.rect.top < b.rect.bottom && b.rect.top < a.rect.bottom) {
+          found.push(`${a.name} covers ${b.name}`);
+        }
+      }));
+      for (const legend of legends) legend.hidden = true;
+      return found;
+    });
+    expect(collisions).toEqual([]);
+
+    // Loaded with nothing to show, and loaded with something the map now draws.
+    for (const outcome of ['quiet', 'live']) {
+      await settle(outcome);
+      for (const card of await cards.all()) await expect(card).toBeHidden();
+    }
+    await settle('quiet');
+    const diagnostics = page.locator('[data-feed="outlook"]:not(.optional-feed-status-overlay)');
+    await expect(diagnostics).toContainText('no records');
+    await expect(diagnostics).toContainText('Last success');
+  });
+}
+
 test('the radar card marks the timestamp, not the controls around it', async ({ page }) => {
   await prepareLocalizedPage(page, 'en');
   await page.evaluate(async () => {

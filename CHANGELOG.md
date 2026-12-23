@@ -14,6 +14,7 @@ All notable changes to HurricaneMap.
 - The El Niño record runs through 2026. This year's Pacific warmth over the peak months averaged about 4.5 °F above normal, a strong El Niño and warmer than the same months of 1997 or 2015.
 - Rain totals and storm damage were matched against the new tracks. Damage reports use NCEI's latest files, which cover 159 storms (up from 155). Agnes has four tornadoes listed instead of three.
 - The seasonal outlook says when the season is over, keeps the last forecast labeled as the last one, and tells you NOAA's next outlook is due in May. An old forecast is never marked Current.
+- On a quiet day the map is clear. The Active storms, Tropical outlook and marine warning cards only appear when a feed fails or falls behind, and they line up in one column that never covers the header or the timeline. Settings still lists every feed with its last check.
 - What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.
 
 ### Added
@@ -27,6 +28,8 @@ All notable changes to HurricaneMap.
 - The links to NOAA's landfall list in About and the README work again. NOAA took the original pages down, so they open archived copies.
 - The More actions menu opens again. Its eight tools (publication image, summary report, track poster, QGIS export, landfall table, nearby search, evacuation zones and preparedness) were cut off by the header at every screen size and couldn't be clicked.
 - About no longer promises one HURDAT2 revision each spring. NHC corrected older years in September 2026, and the map now checks for new files every week.
+- The keys for the tropical outlook and marine warning layers show up on the map. They used to be drawn below the bottom of the page.
+- The glossary's Retry button is inside the glossary, not behind it.
 - The outlook reads fully in Spanish and Haitian Creole. The forecast, the chance and the El Niño label used to stay in English. Opening the definitions no longer hides the link to NOAA.
 - Header buttons no longer run past the edge of the header on tablets, or under the title when the app is in Spanish. No label breaks in the middle of a word.
 - Closing a tool you opened from More actions puts the keyboard focus back on that button. If the tool was slow to load, focus used to be lost.

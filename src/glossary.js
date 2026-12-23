@@ -116,14 +116,12 @@ export async function initGlossary() {
       </div>
       <input type="search" id="glossary-search" class="glossary-search" placeholder="${t('glossary.searchPlaceholder')}" aria-label="${t('glossary.title')}" />
       <p class="content-language-note" data-content-language="en">${t('content.englishSource')}</p>
+      <div id="glossary-feed-status" class="optional-feed-status-host" hidden></div>
       <div id="glossary-list" class="glossary-list"></div>
     </div>
   `;
   document.body.appendChild(modal);
-  const statusHost = document.createElement('div');
-  statusHost.id = 'glossary-feed-status';
-  statusHost.className = 'optional-feed-status-overlay glass';
-  document.body.appendChild(statusHost);
+  const statusHost = document.getElementById('glossary-feed-status');
   
   // Wire up search
   const searchInput = document.getElementById('glossary-search');
@@ -149,6 +147,7 @@ export async function initGlossary() {
   
   renderList();
   mountOptionalFeedStatus(statusHost, 'glossary', {
+    troubleOnly: true,
     busyTarget: () => document.getElementById('glossary-list'),
     onRetry: async () => {
       const data = await loadGlossary();

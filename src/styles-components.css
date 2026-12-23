@@ -23,23 +23,29 @@
 
 .nhc-outlook-x--high { color: #f38ba8; }
 
-.nhc-outlook-legend,
-.marine-warning-legend {
+/* One column for every layer's legend, so two layers never explain themselves
+   on top of each other. The column is positioned rather than the legends: each
+   legend is also a .glass, whose position: relative would win over theirs. */
+.map-legend-stack {
   position: absolute;
   z-index: 998;
   top: 148px;
+  left: 12px;
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  max-width: 260px;
+}
+
+.nhc-outlook-legend,
+.marine-warning-legend {
   display: grid;
   gap: 5px;
-  max-width: 220px;
   padding: 9px 11px;
   color: var(--text);
   font-size: 0.74rem;
   border-radius: 10px;
 }
-
-.nhc-outlook-legend { left: 12px; }
-
-.marine-warning-legend { right: 12px; }
 
 .nhc-outlook-legend strong,
 .marine-warning-legend strong { font-size: 0.78rem; }
@@ -92,17 +98,6 @@
 }
 
 .active-storm-card a { color: var(--ink-link-alt); }
-
-@media (max-width: 720px) {
-  .nhc-outlook-legend,
-  .marine-warning-legend {
-    top: auto;
-    bottom: 158px;
-    max-width: min(42vw, 180px);
-  }
-  .nhc-outlook-legend { left: 8px; }
-  .marine-warning-legend { right: 8px; }
-}
 
 #map {
   position: fixed;
@@ -1003,19 +998,10 @@ label > input[type="checkbox"] {
 /* NHC's potential inundation footprint. One fill, because the vector layer
    carries one shape per product and banding it would invent depth it does not
    have; the legend does the explaining instead. */
-.surge-inundation-legend.glass {
-  /* .glass sets position:relative at equal specificity and later in this file,
-     so an unqualified rule here loses and the legend lands in normal flow at
-     the bottom-left, clipped below the fold. .active-badge.glass carries the
-     same guard for the same reason. */
-  position: absolute;
-  right: 12px;
-  bottom: 132px;
-  z-index: 620;
+.surge-inundation-legend {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  max-width: 20rem;
   padding: 8px 10px;
   border-radius: 10px;
   font-size: 11px;
@@ -1047,14 +1033,6 @@ label > input[type="checkbox"] {
   border-radius: 3px;
   background: rgba(137, 220, 235, 0.35);
   border: 1px solid #89dceb;
-}
-
-@media (max-width: 720px) {
-  .surge-inundation-legend {
-    right: 8px;
-    bottom: 148px;
-    max-width: min(20rem, calc(100vw - 16px));
-  }
 }
 
 .cp-map-compare {
@@ -1480,12 +1458,11 @@ label > input[type="checkbox"] {
    which laid the badge out in normal flow after a full-viewport <main>, i.e.
    entirely below the fold. The badge carries role="status", so it was
    announced to screen readers and visible to nobody. */
-.active-badge,
-.active-badge.glass {
-  position: absolute;
-  /* Below the header row — at top:16px the badge overlapped and intercepted
-     clicks on the right-side header buttons whenever it was visible. */
-  top: 90px;
+/* Qualified, because .glass sets position: relative. Only the position is: the
+   per-width rules further down move the badge and must not have to match it. */
+.active-badge.glass { position: absolute; }
+
+.active-badge {
   left: 50%;
   transform: translateX(-50%);
   z-index: 1000;
@@ -3937,15 +3914,15 @@ select {
   text-align: right;
 }
 
-.optional-feed-status-host[data-state="offline"] .optional-feed-state,
-.optional-feed-status-host[data-state="error"] .optional-feed-state,
-.optional-feed-status-host[data-state="malformed"] .optional-feed-state,
-.optional-feed-status-host[data-state="timeout"] .optional-feed-state,
-.optional-feed-status-host[data-state="rate-limited"] .optional-feed-state {
+:is(.optional-feed-status-host, .optional-feed-status-overlay)[data-state="offline"] .optional-feed-state,
+:is(.optional-feed-status-host, .optional-feed-status-overlay)[data-state="error"] .optional-feed-state,
+:is(.optional-feed-status-host, .optional-feed-status-overlay)[data-state="malformed"] .optional-feed-state,
+:is(.optional-feed-status-host, .optional-feed-status-overlay)[data-state="timeout"] .optional-feed-state,
+:is(.optional-feed-status-host, .optional-feed-status-overlay)[data-state="rate-limited"] .optional-feed-state {
   color: var(--red);
 }
 
-.optional-feed-status-host[data-state="stale"] .optional-feed-state {
+:is(.optional-feed-status-host, .optional-feed-status-overlay)[data-state="stale"] .optional-feed-state {
   color: var(--yellow);
 }
 
@@ -3969,36 +3946,72 @@ select {
   min-height: 44px;
 }
 
-.optional-feed-status-overlay {
+/* Between the header and the timeline, clear of the zoom control. */
+.feed-status-stack {
   position: fixed;
   z-index: 1200;
-  width: var(--active-feed-card-width);
-  padding: 0.65rem 0.75rem;
+  top: var(--side-panel-top);
+  right: 64px;
+  display: grid;
+  gap: 0.5rem;
+  width: min(310px, calc(100vw - 74px));
+  max-height: calc(100dvh - var(--side-panel-top) - var(--side-panel-bottom));
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+body.side-panel-open .feed-status-stack {
+  right: calc(var(--side-panel-width) + 80px);
+}
+
+/* Centered on what is left of the map, not under the panel. */
+body.side-panel-open .active-badge {
+  left: calc((100vw - var(--side-panel-width) - 16px) / 2);
+}
+
+/* Too narrow to sit beside the dataset strip and the storm count. */
+@media (max-width: 1500px) {
+  body.side-panel-open .feed-status-stack { top: calc(var(--side-panel-top) + 40px); }
+
+  body.side-panel-open:has(.active-badge:not([hidden])) .feed-status-stack {
+    top: calc(var(--side-panel-top) + 92px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .map-legend-stack { top: 184px; }
+
+  .feed-status-stack { top: calc(var(--side-panel-top) + 40px); }
+
+  body:has(.active-badge:not([hidden])) .feed-status-stack {
+    top: calc(var(--side-panel-top) + 92px);
+  }
+
+  body.side-panel-open .feed-status-stack { display: none; }
+}
+
+/* The name and state, then the detail, with Retry beside both. */
+.optional-feed-status-overlay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.1rem 0.75rem;
+  align-items: center;
+  padding: 0.45rem 0.75rem;
+  color: var(--subtext);
+  font-size: 0.75rem;
+  line-height: 1.35;
   pointer-events: auto;
 }
 
-#active-feed-status {
-  top: 5.5rem;
-  right: 1rem;
+.optional-feed-status-overlay > * { grid-column: 1; }
+
+.optional-feed-status-overlay > .optional-feed-retry {
+  grid-row: 1 / span 2;
+  grid-column: 2;
 }
 
-#nhc-outlook-status,
-#marine-warning-status {
-  bottom: 1rem;
-}
-
-#nhc-outlook-status {
-  left: 1rem;
-}
-
-#marine-warning-status {
-  right: 1rem;
-}
-
-#glossary-feed-status {
-  top: 5.5rem;
-  left: 1rem;
-}
+/* The state beside the name already says the data is the last good copy. */
+.optional-feed-status-overlay > .optional-feed-last-good { display: none; }
 
 .optional-feed-status-overlay[hidden] {
   display: none;
@@ -6062,25 +6075,6 @@ body.side-panel-open .leaflet-top.leaflet-right {
   transform: none;
 }
 
-/* The active-storm card is fixed to the same top-right corner, one stacking
-   context above the map, so it buries the zoom control. The collision was
-   invisible until 2026-09-09 because vendor/leaflet.css was linked unlayered
-   and its own `.leaflet-top { top: 0 }` beat the rule above, parking the
-   control in the corner over the header instead. The control steps left of the
-   card the same way it already steps left of an open side panel. */
-body:not(.side-panel-open) .leaflet-top.leaflet-right {
-  right: calc(var(--active-feed-card-width) + 32px);
-}
-
-/* Below 374px the card (310px), its 16px margin, a 16px gap and the 32px
-   control stop fitting on one line, so the control goes back to the corner and
-   lets the card cover it. Every phone width the layout targets is wider. */
-@media (max-width: 373px) {
-  .leaflet-top.leaflet-right {
-    right: 10px;
-  }
-}
-
 .leaflet-control-zoom {
   overflow: hidden;
   border: 1px solid var(--border-subtle);
@@ -6461,10 +6455,36 @@ body:not(.side-panel-open) .leaflet-top.leaflet-right {
 
   /* A phone has no room for both. The outlook card sat over the storm panel's
      lower half and the timeline, and the active card over the panel header. */
-  body.filters-open .optional-feed-status-overlay,
-  body.side-panel-open .optional-feed-status-overlay,
-  body.track-playback-active .optional-feed-status-overlay {
+  body.filters-open .feed-status-stack,
+  body.track-playback-active .feed-status-stack {
     display: none;
+  }
+
+  .feed-status-stack {
+    top: var(--side-panel-top);
+    right: 52px;
+    left: 8px;
+    width: auto;
+  }
+
+  .map-legend-stack {
+    top: auto;
+    bottom: 158px;
+    left: 8px;
+    max-width: min(60vw, 240px);
+  }
+
+  /* The storm count keeps its place at the top and the cards follow it. */
+  body:has(.active-badge:not([hidden])) .feed-status-stack {
+    top: calc(var(--side-panel-top) + 84px);
+  }
+
+  .optional-feed-status-overlay .optional-feed-status-meta {
+    display: none;
+  }
+
+  .optional-feed-status-overlay > .optional-feed-retry {
+    grid-row: 1;
   }
 
   .settings-pill,
@@ -9333,16 +9353,8 @@ body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar
   }
 }
 
-/* Tropical watch/warning overlay (2026 NHC cone standard).
-   Stacks below the active-storm badge (top:90px) — both only appear
-   during active storms. */
+/* Tropical watch/warning overlay (2026 NHC cone standard). */
 .tropical-alert-legend {
-  position: absolute;
-  top: 148px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 999;
-  max-width: min(340px, calc(100vw - 32px));
   padding: 8px 12px;
   border-radius: 10px;
   font-size: 11px;
@@ -9368,9 +9380,6 @@ body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar
   display: flex;
   align-items: center;
   gap: 6px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .tal-swatch {

@@ -8,6 +8,7 @@
 // api.weather.gov /zones endpoint and are cached for the session.
 import { t } from './i18n.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
+import { ensureMapLegend } from './optional-feed-ui.js';
 
 const API_BASE = 'https://api.weather.gov';
 const TROPICAL_EVENTS = [
@@ -231,13 +232,7 @@ function updateLegend(present) {
     if (legendEl) legendEl.hidden = true;
     return;
   }
-  if (!legendEl) {
-    legendEl = document.createElement('div');
-    legendEl.id = 'tropical-alert-legend';
-    legendEl.className = 'tropical-alert-legend glass';
-    legendEl.setAttribute('role', 'group');
-    document.body.appendChild(legendEl);
-  }
+  legendEl = ensureMapLegend('tropical-alert-legend');
   legendEl.setAttribute('aria-label', t('alerts.legendTitle'));
   const rows = [...HAZARD_PRIORITY].reverse()
     .filter(hazard => present.has(hazard))
