@@ -64,6 +64,7 @@ async function loadServiceWorker({ validatorThrows = false, cleanupThrows = fals
   const cacheStore = new Map([
     ['hm-shell-hm-v0.0.1-stale', makeCache()],
     ['hm-data-hm-v0.0.1-stale', makeCache()],
+    ['another-site-v1', makeCache()],
   ]);
   // pruneSourceBundle returns immediately unless the source bundle cache
   // exists, and deleteLegacyDataDbs returns immediately unless the worker has
@@ -243,6 +244,10 @@ async function runActivate(options = {}) {
   const clean = await runActivate();
   assert.equal(clean.calls.claimed, 1, 'a passing validator must claim clients');
   assert(clean.calls.deleted.length > 0, 'a passing validator must clean up superseded caches');
+  assert(
+    clean.cacheStore.has('another-site-v1'),
+    'the caches of other sites on the same origin must stay',
+  );
   // Length rather than a deep compare: this array was built inside the vm
   // realm, so it is not an instance of this realm's Array.
   assert.equal(

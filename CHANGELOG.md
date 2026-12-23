@@ -2,6 +2,11 @@
 
 All notable changes to HurricaneMap.
 
+## Unreleased
+
+### Fixed
+- Opening the map no longer deletes the offline copies of other sites hosted at the same address.
+
 ## v1.11.1: Three corrections to the coastline release (2026-09-10)
 
 ### Fixed

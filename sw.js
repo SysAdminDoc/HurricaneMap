@@ -246,7 +246,8 @@ self.addEventListener('activate', (event) => {
         // so they are worth reclaiming even when the bundle did not verify.
         const keys = await caches.keys();
         await Promise.all(keys.map((k) => {
-          if (k !== SHELL_CACHE && k !== DATA_CACHE && k !== TILE_CACHE && k !== RADAR_CACHE && k !== RADAR_PACK_CACHE && k !== SOURCE_BUNDLE_CACHE) return caches.delete(k);
+          // Every site on the same origin shares this storage, and theirs aren't ours to delete.
+          if (k.startsWith('hm-') && k !== SHELL_CACHE && k !== DATA_CACHE && k !== TILE_CACHE && k !== RADAR_CACHE && k !== RADAR_PACK_CACHE && k !== SOURCE_BUNDLE_CACHE) return caches.delete(k);
         }));
         if (self.registration.navigationPreload) {
           await self.registration.navigationPreload.enable();
