@@ -32,7 +32,6 @@ const NHC_PROXY_ALLOWLIST = {
   '/nhc/CurrentStorms.json': 'https://www.nhc.noaa.gov/CurrentStorms.json',
   '/nhc/outlook/atl.kmz': 'https://www.nhc.noaa.gov/xgtwo/gtwo_atl.kmz',
   '/nhc/outlook/pac.kmz': 'https://www.nhc.noaa.gov/xgtwo/gtwo_pac.kmz',
-  '/nhc/outlook/cpac.kmz': 'https://www.nhc.noaa.gov/xgtwo/gtwo_cpac.kmz',
   // NHC publishes each basin's graphical marine wind warnings for two forecast
   // bands, regenerated together four times a day. The path carries the band so
   // a relayed 24-48 h request cannot silently be answered with the 0-24 h file.

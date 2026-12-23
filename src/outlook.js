@@ -22,7 +22,9 @@ import { nhcProxyAvailable, nhcProxyUrl } from './nhc-proxy.js';
 import { fetchSummaryOutlookPoints } from './nhc-summary.js';
 import { MISSING_METRIC } from './metric-presenters.js';
 
-const BASINS = ['atl', 'pac', 'cpac'];
+// The Pacific file covers both Pacific basins. NHC ends the separate Central
+// Pacific one on 2027-02-01 and issues neither before May 15 (SCN 26-106).
+const BASINS = ['atl', 'pac'];
 const CACHE_MS = 6 * 60 * 60 * 1000;
 const KMZ_SOURCE = 'NOAA NHC Tropical Weather Outlook';
 const SUMMARY_SOURCE = 'NOAA NHC tropical weather summary GIS';

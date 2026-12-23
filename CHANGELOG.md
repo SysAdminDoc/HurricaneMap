@@ -15,6 +15,7 @@ All notable changes to HurricaneMap.
 - Rain totals and storm damage were matched against the new tracks. Damage reports use NCEI's latest files, which cover 159 storms (up from 155). Agnes has four tornadoes listed instead of three.
 - The seasonal outlook says when the season is over, keeps the last forecast labeled as the last one, and tells you NOAA's next outlook is due in May. An old forecast is never marked Current.
 - On a quiet day the map is clear. The Active storms, Tropical outlook and marine warning cards only appear when a feed fails, falls behind or loads in part. Settings still lists every feed with its last check.
+- Tropical outlook areas near Hawaii come from the National Hurricane Center's Pacific file, which covers both Pacific basins. NHC retires the separate Central Pacific file on February 1, 2027.
 - What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.
 
 ### Added
