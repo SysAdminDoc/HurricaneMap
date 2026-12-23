@@ -9,3 +9,27 @@ html, body {
   color: var(--text);
   overflow: hidden;
 }
+
+/* Selected and hovered controls in the reader's own highlight colours. The
+   browser paints a Canvas-coloured plate behind text it is forcing colours on,
+   so HighlightText landed on a plate of its own shade and the label vanished.
+   Opting out drops the plate, which is only safe while no theme rule can put
+   its colour back on one side of the pair. The palettes and the app's high
+   contrast mode have !important rules that would, and between two of those the
+   earlier layer wins, so this sits here and not with the other forced-colors
+   rules in the accessibility layer. */
+@media (forced-colors: active) {
+  button:hover:not(:disabled),
+  .leaflet-control-zoom a:hover,
+  button[aria-pressed="true"],
+  button[aria-checked="true"],
+  .cat-btn.on,
+  .settings-pill.on,
+  .settings-action.on,
+  [role="button"][aria-pressed="true"] {
+    background: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight !important;
+    forced-color-adjust: none !important;
+  }
+}

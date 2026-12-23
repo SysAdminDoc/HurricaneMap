@@ -289,29 +289,6 @@ input[type="search"]::placeholder {
 
 .cat-btn.on.cat-5  { background: var(--cat-5);  color: var(--base); border-color: var(--cat-5); }
 
-/* Selected and hovered controls in the reader's own highlight colours. The
-   browser paints a Canvas-coloured plate behind text it is forcing colours on,
-   so HighlightText landed on a plate of its own shade and the label vanished.
-   Opting out drops the plate, which is only safe while no theme rule can put
-   its colour back on one side of the pair. The palettes and the app's high
-   contrast mode have !important rules that would, and between two of those the
-   earlier layer wins, so this can't live with the other forced-colors rules. */
-@media (forced-colors: active) {
-  button:hover:not(:disabled),
-  .leaflet-control-zoom a:hover,
-  button[aria-pressed="true"],
-  button[aria-checked="true"],
-  .cat-btn.on,
-  .settings-pill.on,
-  .settings-action.on,
-  [role="button"][aria-pressed="true"] {
-    background: Highlight !important;
-    color: HighlightText !important;
-    border-color: Highlight !important;
-    forced-color-adjust: none !important;
-  }
-}
-
 .cat-btn:hover { 
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
