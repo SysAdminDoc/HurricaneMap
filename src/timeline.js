@@ -37,6 +37,21 @@ function tierColor(t) {
   return 'var(--cat-ts)';
 }
 
+// Every year gets an equal slot. Where a year's slot starts, as a percentage of
+// the axis: the bars, the labels under them and the selection all use it.
+function slotStart(year) {
+  return ((year - Y0) / (Y1 - Y0 + 1)) * 100;
+}
+
+function axisLabelYears() {
+  const years = [Y0];
+  for (let year = Math.ceil(Y0 / 50) * 50; year < Y1; year += 50) {
+    // A label any closer to an end would run into that end's own.
+    if (year - Y0 >= 12 && Y1 - year >= 12) years.push(year);
+  }
+  return [...years, Y1];
+}
+
 export function mountTimeline(landfalls, callbacks) {
   const requestedMin = Number(callbacks?.yearMin);
   const requestedMax = Number(callbacks?.yearMax);
@@ -60,16 +75,14 @@ export function mountTimeline(landfalls, callbacks) {
         <strong data-i18n="timeline.title">${t('timeline.title')}</strong>
         <span class="timeline-selection-label" id="timeline-selection-label">${Y0}–${Y1}</span>
         <span class="timeline-source" data-i18n="timeline.source">${t('timeline.source')}</span>
-      </div>
-      <div class="timeline-axis" id="timeline-axis" role="slider" aria-label="${t('filters.yearRange')}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y0}" aria-valuetext="${Y0} to ${Y1}" tabindex="0"></div>
-      <div class="timeline-footer">
-        <div class="timeline-labels">
-          <span>${Y0}</span><span>1900</span><span>1950</span><span>2000</span><span>${Y1}</span>
-        </div>
         <div class="timeline-legend" aria-label="${t('timeline.legend')}" data-i18n-aria-label="timeline.legend">
           <span class="timeline-legend-item"><i style="--legend-color:var(--cat-ts)"></i><span data-i18n="timeline.ts">${t('timeline.ts')}</span></span>
           ${[1, 2, 3, 4, 5].map(cat => `<span class="timeline-legend-item"><i style="--legend-color:var(--cat-${cat})"></i><span>${t('timeline.cat', cat)}</span></span>`).join('')}
         </div>
+      </div>
+      <div class="timeline-axis" id="timeline-axis" role="slider" aria-label="${t('filters.yearRange')}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y0}" aria-valuetext="${Y0} to ${Y1}" tabindex="0"></div>
+      <div class="timeline-labels">
+        ${axisLabelYears().map(year => `<span style="left:${(slotStart(year) + slotStart(year + 1)) / 2}%">${year}</span>`).join('')}
       </div>
     </div>
   `;
@@ -206,10 +219,8 @@ function drawSelection(a, b) {
     sel.className = 'tl-selection';
     axis.appendChild(sel);
   }
-  const left = ((lo - Y0) / (Y1 - Y0)) * 100;
-  const right = ((hi - Y0) / (Y1 - Y0)) * 100;
-  sel.style.left = `${left}%`;
-  sel.style.width = `${Math.max(0.3, right - left)}%`;
+  sel.style.left = `${slotStart(lo)}%`;
+  sel.style.width = `${slotStart(hi + 1) - slotStart(lo)}%`;
   // Keep ARIA slider state honest for AT.
   axis.setAttribute('aria-valuenow', String(lo));
   axis.setAttribute('aria-valuetext', `${lo} to ${hi}`);

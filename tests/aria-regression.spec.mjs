@@ -1206,6 +1206,34 @@ test('a floating feed card names a surface that exists when it mounts', async ({
   }
 });
 
+for (const width of [390, 1366, 1920]) {
+  test(`timeline years sit under their own bars at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await prepareLocalizedPage(page, 'en');
+    for (const panel of ['closed', 'open']) {
+      if (panel === 'open') await openStorm(page, 'AL122005');
+      const measure = () => page.evaluate(() => {
+        const ribbon = document.querySelector('#timeline').getBoundingClientRect();
+        const center = rect => rect.left + rect.width / 2;
+        const labels = [...document.querySelectorAll('.timeline-labels span')];
+        return {
+          count: labels.length,
+          astray: labels
+            .map(label => [label.textContent, center(label.getBoundingClientRect())
+              - center(document.querySelector(`.tl-bar[data-year="${label.textContent}"]`).getBoundingClientRect())])
+            .filter(([, offset]) => !(Math.abs(offset) <= 4)),
+          legend: [...document.querySelectorAll('.timeline-legend-item')].filter(item => {
+            const rect = item.getBoundingClientRect();
+            return rect.width > 0 && rect.left >= ribbon.left && rect.right <= ribbon.right
+              && rect.top >= ribbon.top && rect.bottom <= ribbon.bottom;
+          }).length,
+        };
+      });
+      await expect.poll(measure, { message: `panel ${panel}` }).toEqual({ count: 5, astray: [], legend: 6 });
+    }
+  });
+}
+
 for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 844 }]) {
   test(`map feed cards report trouble only and cover nothing at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);

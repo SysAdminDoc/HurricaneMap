@@ -3335,20 +3335,22 @@ a:hover, [role="button"]:hover {
   transition: all 80ms ease;
 }
 
-/* Year labels below the timeline */
+/* Year labels below the timeline, each centered under its own bar. The margin
+   is the axis's border and side padding, so both share one width. */
 .timeline-labels {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  flex: none;
+  height: 1.2em;
+  margin: 0 3px;
   font-size: 11px;
   font-weight: 600;
   color: var(--subtext);
-  padding: 0 4px;
-  text-align: center;
   line-height: 1.2;
 }
 
 .timeline-labels span {
-  flex: 1;
+  position: absolute;
+  transform: translateX(-50%);
 }
 
 /* Responsive timeline */
@@ -10355,15 +10357,12 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   gap: 4px;
 }
 
-.timeline-head,
-.timeline-footer {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-
 .timeline-head {
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-width: 0;
   min-height: 16px;
 }
 
@@ -10393,29 +10392,19 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   font-weight: 650;
 }
 
-.timeline-footer {
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.timeline-footer .timeline-labels {
-  flex: 1 1 auto;
-  min-width: 180px;
-}
-
 .timeline-legend {
   display: flex;
-  flex: 0 0 auto;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 1px 8px;
   color: var(--subtext);
   font-size: 9px;
   font-weight: 700;
-  white-space: nowrap;
 }
 
 .timeline-legend-item {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   gap: 3px;
 }
@@ -10650,13 +10639,9 @@ html:not(.light-theme) #map .leaflet-tile-pane {
     width: min(282px, calc(100vw - 20px));
   }
 
-  .timeline-head,
-  .timeline-legend {
+  /* No room for the title and range, but the colors still need their key. */
+  .timeline-head > :not(.timeline-legend) {
     display: none;
-  }
-
-  .timeline-footer {
-    display: block;
   }
 }
 

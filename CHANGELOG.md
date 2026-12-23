@@ -28,6 +28,7 @@ All notable changes to HurricaneMap.
 - The links to NOAA's landfall list in About and the README work again. NOAA took the original pages down, so they open archived copies.
 - The More actions menu opens again. Its eight tools (publication image, summary report, track poster, QGIS export, landfall table, nearby search, evacuation zones and preparedness) were cut off by the header at every screen size and couldn't be clicked.
 - About no longer promises one HURDAT2 revision each spring. NHC corrected older years in September 2026, and the map now checks for new files every week.
+- The years under the timeline line up with their bars. On a laptop, 1950 used to sit under 1911. The color key is shown whole next to an open panel and on phones, and picking 2025 alone outlines it.
 - The keys for the tropical outlook and marine warning layers show up on the map. They used to be drawn below the bottom of the page.
 - The glossary's Retry button is inside the glossary, not behind it.
 - The outlook reads fully in Spanish and Haitian Creole. The forecast, the chance and the El Niño label used to stay in English. Opening the definitions no longer hides the link to NOAA.

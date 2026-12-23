@@ -208,8 +208,17 @@ function mount({ yearMin = 1851, yearMax = 2025 } = {}) {
     'the slider must announce the same span it reported',
   );
   const selection = axis.querySelector('.tl-selection');
-  assert.equal(selection.style.left, '20%', 'the drawn selection starts where the range does');
-  assert.equal(selection.style.width, '40%', 'and is as wide as the range is long');
+  // 101 years, 101 equal slots: the outline runs from the left edge of the first
+  // bar to the right edge of the last one, so it holds 41 of them.
+  assert.equal(Number.parseFloat(selection.style.left).toFixed(3), ((20 / 101) * 100).toFixed(3), 'the drawn selection starts where the range does');
+  assert.equal(Number.parseFloat(selection.style.width).toFixed(3), ((41 / 101) * 100).toFixed(3), 'and holds every bar of the range');
+
+  // The last year alone. Its outline used to start at 100%, out of sight.
+  axis.fire('pointerdown', { clientX: 100 });
+  axis.fire('pointerup', { clientX: 100 });
+  assert.deepEqual(changes.at(-1), { yearMin: 2000, yearMax: 2000 });
+  const right = Number.parseFloat(selection.style.left) + Number.parseFloat(selection.style.width);
+  assert.ok(Number.parseFloat(selection.style.left) < 99.5 && Math.abs(right - 100) < 1e-6, 'the last year is outlined inside the axis');
 }
 
 console.log(
