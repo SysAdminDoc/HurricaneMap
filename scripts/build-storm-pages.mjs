@@ -18,9 +18,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildCitation } from '../src/citation.js';
-import { windToCategory } from '../src/data.js';
+import { nearCategoryLimit, windToCategory } from '../src/data.js';
 import { formatStormName } from '../src/html-utils.js';
 import { COASTAL_CITIES } from '../src/metrics.js';
+import { renderMethodsPage } from './methods-page.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://sysadmindoc.github.io/HurricaneMap/';
@@ -29,6 +30,15 @@ const OUT_DIR = path.join(root, 'storms');
 // the address forwards to the season it was in rather than going dead.
 const DELETED_STORMS = [{ id: 'AL021974', year: 1974, revision: 'September 2026' }];
 const INDEX_DIRS = ['seasons', 'decades', 'states'].map(name => path.join(root, name));
+
+// The two-letter codes AOML's landfall tables use.
+export const AOML_STATE_CODES = new Map([
+  ['TX', 'Texas'], ['LA', 'Louisiana'], ['MS', 'Mississippi'], ['AL', 'Alabama'],
+  ['FL', 'Florida'], ['GA', 'Georgia'], ['SC', 'South Carolina'], ['NC', 'North Carolina'],
+  ['VA', 'Virginia'], ['MD', 'Maryland'], ['DE', 'Delaware'], ['PA', 'Pennsylvania'],
+  ['NJ', 'New Jersey'], ['NY', 'New York'], ['CT', 'Connecticut'], ['RI', 'Rhode Island'],
+  ['MA', 'Massachusetts'], ['NH', 'New Hampshire'], ['ME', 'Maine'],
+]);
 
 const STATUS_LABELS = new Map([
   ['HU', 'Hurricane'],
@@ -198,6 +208,42 @@ export function aomlNote(storm, landfalls, reference) {
   return `  <p>${escapeHtml(sentences.join(' '))} <a href="${escapeHtml(reference.source.url)}">See AOML's list of U.S. hurricanes</a>.</p>\n`;
 }
 
+/** Landfalls whose category could tip either way on a 5 kt rounding. */
+function categoryLineNote(landfalls) {
+  const near = landfalls.map(row => ({ row, line: nearCategoryLimit(row.wind) })).filter(({ line }) => line);
+  if (!near.length) return '';
+  const parts = near.map(({ row, line }) => `${row.state} at ${row.wind} kt (${categoryLabel(line.category)} starts at ${line.limit} kt)`);
+  return `  <p>${escapeHtml(`Within 5 kt of a category limit: ${parts.join('; ')}.`)} <a href="../../methods/#rounding">Why that matters</a>.</p>\n`;
+}
+
+const landfallText = landfalls => landfalls
+  .map(row => `${row.state}, ${categoryLabel(row.category)} (${row.wind} kt)`).join('; ') || 'None';
+
+/** What NHC's latest file changed about this storm. */
+function revisionNote(storm, landfalls, revisions) {
+  if (!Object.hasOwn(revisions.storms, storm.id)) return '';
+  const before = revisions.storms[storm.id];
+  const source = storm.basin === 'EP' ? 1 : 0;
+  const [from, to] = [revisions.from[source].source_date, revisions.to[source].source_date];
+  if (!before) {
+    return `  <h2>What NHC changed</h2>\n  <p>${escapeHtml(`The file NHC dated ${to} gave this storm its U.S. landfall. It had none in the file dated ${from}.`)}</p>\n`;
+  }
+  return `  <h2>What NHC changed</h2>
+  <div class="table-scroll">
+    <table>
+      <caption>This storm in NHC's file dated ${escapeHtml(from)} and in the one dated ${escapeHtml(to)}</caption>
+      <thead>
+        <tr><th scope="col"></th><th scope="col">Before</th><th scope="col">Now</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Peak wind</th><td>${escapeHtml(before.peak_wind_kt)} kt</td><td>${escapeHtml(storm.peak_wind_kt)} kt</td></tr>
+        <tr><th scope="row">U.S. landfalls</th><td>${escapeHtml(landfallText(before.landfalls))}</td><td>${escapeHtml(landfallText(landfalls))}</td></tr>
+      </tbody>
+    </table>
+  </div>
+`;
+}
+
 /** A page that moved. It needs no script, and says where it went if the refresh is off. */
 export function renderRedirectPage({ title, reason, target, label }) {
   return `<!doctype html>
@@ -248,7 +294,7 @@ nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;pa
 .index-note{color:var(--muted);font-size:.85em}`;
 
 function renderStormPage(storm, landfalls, context) {
-  const { revisionDate, accessDate, appVersion, stateReference } = context;
+  const { revisionDate, accessDate, appVersion, stateReference, revisions } = context;
   const slug = stormSlug(storm);
   const url = `${SITE}storms/${slug}/`;
   const title = `${headline(storm)} landfalls and track`;
@@ -334,7 +380,7 @@ function renderStormPage(storm, landfalls, context) {
   <div class="table-scroll">
 ${landfallTable(landfalls)}
   </div>
-${aomlNote(storm, landfalls, stateReference)}
+${categoryLineNote(landfalls)}${aomlNote(storm, landfalls, stateReference)}${revisionNote(storm, landfalls, revisions)}
   <h2>Track</h2>
   <div class="table-scroll">
 ${trackTable(storm)}
@@ -411,6 +457,7 @@ function renderSitemap(entries, revisionDate, indexes) {
     { loc: SITE, changefreq: 'monthly', priority: '1.0' },
     { loc: `${SITE}storms/`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${SITE}cities/`, changefreq: 'monthly', priority: '0.7' },
+    { loc: `${SITE}methods/`, changefreq: 'monthly', priority: '0.6' },
     { loc: `${SITE}seasons/`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${SITE}decades/`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${SITE}states/`, changefreq: 'monthly', priority: '0.7' },
@@ -672,11 +719,12 @@ export function buildIndexPages(entries, context) {
 }
 
 export async function buildStormPages({ write = true } = {}) {
-  const [stormsGz, landfallsRaw, metadataRaw, aomlRaw] = await Promise.all([
+  const [stormsGz, landfallsRaw, metadataRaw, aomlRaw, revisionsRaw] = await Promise.all([
     readFile(path.join(root, 'data', 'storms.json.gz')),
     readFile(path.join(root, 'data', 'landfalls.json'), 'utf8'),
     readFile(path.join(root, 'data', 'metadata.json'), 'utf8'),
     readFile(path.join(root, 'data', 'aoml-landfalls.json'), 'utf8'),
+    readFile(path.join(root, 'data', 'hurdat2-revisions.json'), 'utf8'),
   ]);
   const storms = JSON.parse(gunzipSync(stormsGz).toString('utf8'));
   const landfalls = JSON.parse(landfallsRaw);
@@ -691,7 +739,10 @@ export async function buildStormPages({ write = true } = {}) {
     .at(-1) || String(metadata.generated_at_utc || '').slice(0, 10);
   const accessDate = String(metadata.generated_at_utc || '').slice(0, 10);
   const appVersion = metadata.generator?.app_version || 'unversioned';
-  const context = { revisionDate, accessDate, appVersion, stateReference: JSON.parse(aomlRaw).state_reference };
+  const aoml = JSON.parse(aomlRaw);
+  const context = {
+    revisionDate, accessDate, appVersion, stateReference: aoml.state_reference, revisions: JSON.parse(revisionsRaw),
+  };
 
   const landfallsByStorm = new Map();
   for (const row of landfalls) {
@@ -736,6 +787,7 @@ export async function buildStormPages({ write = true } = {}) {
   files.push({ path: path.join('storms', 'index.html'), body: renderIndexPage(entries, context) });
   const indexes = buildIndexPages(entries, context);
   files.push(...indexes.files);
+  files.push({ path: path.join('methods', 'index.html'), body: renderMethodsPage({ aoml, storms, revisionDate, appVersion }) });
   files.push({ path: 'sitemap.xml', body: renderSitemap(entries, revisionDate, indexes) });
 
   if (write) {

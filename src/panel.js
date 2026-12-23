@@ -1,7 +1,7 @@
 // Storm details panel + Wikipedia/YouTube quicklinks.
 import {
   ensureStormsLoaded, ensureOptionalData, getStorm, categoryLabel, categoryClass,
-  formatTime, getImpactsFor, getAllStorms, windToCategory,
+  formatTime, getImpactsFor, getAllStorms, nearCategoryLimit, windToCategory,
 } from './data.js';
 import { showTrack, clearFocusTrack, getMap } from './map.js';
 import { TrackAnimator } from './animation.js';
@@ -222,9 +222,13 @@ function render(storm, landfall, allStorms, advisoryReplay = null, renderSeq = s
       const radarBtn = radarApi.available(lfWithYear)
         ? `<button class="radar-quick-btn" data-lf-idx="${idx}" title="${t('panel.showRadarTitle')}" aria-label="${escapeHtml(t('panel.showRadarFor', formatTime(lf.t)))}">${t('panel.radarLabel')}</button>`
         : '';
+      const line = nearCategoryLimit(lf.wind);
+      const lineNote = line
+        ? `<span class="lf-line-note">${escapeHtml(t('panel.categoryLine', formatWind(lf.wind), categoryLabel(line.category), formatWind(line.limit)))} <a href="methods/#rounding">${escapeHtml(t('panel.categoryLineWhy'))}</a></span>`
+        : '';
       return `<li>
         <span class="where"><span class="cat-pill ${cls}">${cat}</span> ${escapeHtml(lf.state || t('state.unknown'))}${inferred}</span>
-        <span class="when">${formatTime(lf.t)}${radarBtn}</span>
+        <span class="when">${formatTime(lf.t)}${radarBtn}</span>${lineNote}
       </li>`;
     }).join('')
     : `<li><em style="color:var(--subtext);">${t('panel.noLandfallsRecord')}</em></li>`;

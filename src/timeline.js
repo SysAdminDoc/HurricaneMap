@@ -8,6 +8,9 @@
 import { t } from './i18n.js';
 import { YEAR_FALLBACK_MAX, YEAR_FALLBACK_MIN } from './url-state.js';
 
+// Daily satellite pictures reach every ocean storm from about here on.
+export const FULL_COVERAGE_YEAR = 1970;
+
 let host = null;
 let onChange = null;
 let collapsed = false;
@@ -79,9 +82,11 @@ export function mountTimeline(landfalls, callbacks) {
         <div class="timeline-legend" aria-label="${t('timeline.legend')}" data-i18n-aria-label="timeline.legend">
           <span class="timeline-legend-item"><i style="--legend-color:var(--cat-ts)"></i><span data-i18n="timeline.ts">${t('timeline.ts')}</span></span>
           ${[1, 2, 3, 4, 5].map(cat => `<span class="timeline-legend-item"><i style="--legend-color:var(--cat-${cat})"></i><span>${t('timeline.cat', cat)}</span></span>`).join('')}
+          <span class="timeline-legend-item timeline-legend-sparse" title="${t('timeline.sparseWhy', FULL_COVERAGE_YEAR)}"><i></i><span>${t('timeline.sparse', FULL_COVERAGE_YEAR)}</span></span>
         </div>
       </div>
-      <div class="timeline-axis" id="timeline-axis" role="slider" aria-label="${t('filters.yearRange')}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y0}" aria-valuetext="${Y0} to ${Y1}" tabindex="0"></div>
+      <div class="timeline-axis" id="timeline-axis" role="slider" aria-label="${t('filters.yearRange')}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y0}" aria-valuetext="${Y0} to ${Y1}" aria-describedby="timeline-sparse-why" style="--sparse-end:${slotStart(FULL_COVERAGE_YEAR)}%" tabindex="0"></div>
+      <span class="visually-hidden" id="timeline-sparse-why">${t('timeline.sparseWhy', FULL_COVERAGE_YEAR)}</span>
       <div class="timeline-labels">
         ${axisLabelYears().map(year => `<span style="left:${(slotStart(year) + slotStart(year + 1)) / 2}%">${year}</span>`).join('')}
       </div>

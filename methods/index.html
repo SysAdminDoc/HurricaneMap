@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why numbers differ from other sources | HurricaneMap</title>
+<meta name="description" content="How HurricaneMap counts U.S. landfalls, and every hurricane where it disagrees with NOAA&#39;s own landfall list.">
+<link rel="canonical" href="https://sysadmindoc.github.io/HurricaneMap/methods/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Why numbers differ from other sources">
+<meta property="og:description" content="How HurricaneMap counts U.S. landfalls, and every hurricane where it disagrees with NOAA&#39;s own landfall list.">
+<meta property="og:url" content="https://sysadmindoc.github.io/HurricaneMap/methods/">
+<style>:root{color-scheme:dark light;--bg:#11111b;--fg:#cdd6f4;--muted:#a6adc8;--line:#313244;--link:#89b4fa}
+@media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#6c6f85;--line:#ccd0dd;--link:#1e66f5}}
+*{box-sizing:border-box}
+body{margin:0;padding:0 1rem 4rem;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main,header{max-width:64rem;margin:0 auto}
+header{padding:1rem 0;border-bottom:1px solid var(--line)}
+a{color:var(--link)}
+h1{font-size:1.6rem;line-height:1.25;margin:1.5rem 0 .5rem}
+h2{font-size:1.15rem;margin:2rem 0 .5rem;border-bottom:1px solid var(--line);padding-bottom:.25rem}
+dl.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem 1rem;margin:1rem 0}
+dl.facts div{border:1px solid var(--line);border-radius:.5rem;padding:.5rem .75rem}
+dl.facts dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+dl.facts dd{margin:.15rem 0 0;font-weight:600}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:.4rem}
+th,td{text-align:left;padding:.35rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+pre{overflow-x:auto;background:rgba(127,127,127,.12);border:1px solid var(--line);border-radius:.5rem;padding:.75rem;font-size:.8rem;white-space:pre-wrap;word-break:break-word}
+footer{max-width:64rem;margin:2.5rem auto 0;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+ul.storm-index{columns:3 14rem;list-style:none;padding:0}
+ul.storm-index li{break-inside:avoid;padding:.1rem 0}
+nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;padding-top:.75rem;border-top:1px solid var(--line)}
+.index-note{color:var(--muted);font-size:.85em}</style>
+</head>
+<body>
+<header><a href="../">HurricaneMap</a> <span aria-hidden="true">·</span> <a href="../storms/">All storms</a> <span aria-hidden="true">·</span> <a href="../cities/">By city</a></header>
+<main>
+  <h1>Why numbers differ from other sources</h1>
+  <p>Two honest counts of U.S. hurricanes can disagree. Most of the time it's because they count different things. Here is what this atlas counts and where it parts ways with NOAA's list.</p>
+
+  <h2 id="counting">What counts as a landfall</h2>
+  <p>A landfall is the moment the center of a storm crosses the U.S. coast. A storm that comes ashore twice adds two landfalls, so there are more landfalls here than storms. Each landfall takes the wind at that moment, not the strongest wind the storm ever had.</p>
+  <p>NOAA's Atlantic Oceanographic and Meteorological Laboratory (AOML) keeps a list of hurricanes that <em>affected</em> each state. A storm can stay offshore and be on that list. It can also be listed for a state it reached over land, which has no separate landfall here.</p>
+
+  <h2 id="unmarked-years">1976 to 1982 is worked out from the track</h2>
+  <p>HURDAT2, the National Hurricane Center's record, marks no continental U.S. landfalls for these seven years. The atlas finds the point where each track crosses the coast and estimates the wind there from the positions on either side. Hurricanes are held to AOML's category for the state where AOML gives one. Pages for these storms say the landfall was inferred.</p>
+
+  <h2 id="early-years">Early years miss storms</h2>
+  <p>Before satellites, a storm was known only if a ship, an island or a coastal town met it. Routine satellite coverage began in the 1960s. Some early storms were never recorded, and others were rated weaker than they were because nobody measured the worst of the wind. A quiet decade in the 1800s may not have been quiet, so be careful reading a trend into it.</p>
+
+  <h2 id="rounding">Winds are rounded to 5 knots</h2>
+  <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong. When a landfall sits within 5 knots of a category limit, the atlas says so.</p>
+
+  <h2 id="aoml">Where this atlas and AOML disagree</h2>
+  <p>AOML's detailed table has 359 hurricane landfalls with a position. The atlas matches 344 of them by storm, time and place. These 15 have no match here.</p>
+  <div class="table-scroll">
+    <table>
+      <caption>AOML landfalls with no match in the atlas</caption>
+      <thead>
+        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">AOML time (UTC)</th><th scope="col">AOML rating</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td>1865</td>
+        <td><a href="../storms/al071865/">Unnamed storm AL071865</a></td>
+        <td>1865-10-23 10:00 UTC</td>
+        <td>Florida (Category 2)</td>
+      </tr>
+      <tr>
+        <td>1870</td>
+        <td><a href="../storms/al091870/">Unnamed storm AL091870</a></td>
+        <td>1870-10-20 14:00 UTC</td>
+        <td>Florida (Category 1)</td>
+      </tr>
+      <tr>
+        <td>1894</td>
+        <td><a href="../storms/al041894/">Unnamed storm AL041894</a></td>
+        <td>1894-09-25 11:00 UTC</td>
+        <td>Florida (Category 1)</td>
+      </tr>
+      <tr>
+        <td>1919</td>
+        <td><a href="../storms/al021919/">Unnamed storm AL021919</a></td>
+        <td>1919-09-10 07:00 UTC</td>
+        <td>Florida (Category 4), Florida (Category 2)</td>
+      </tr>
+      <tr>
+        <td>1944</td>
+        <td><a href="../storms/al131944/">Unnamed storm AL131944</a></td>
+        <td>1944-10-18 21:00 UTC</td>
+        <td>Florida (Category 3)</td>
+      </tr>
+      <tr>
+        <td>1947</td>
+        <td><a href="../storms/al041947/">Unnamed storm AL041947</a></td>
+        <td>1947-09-16 16:30 UTC</td>
+        <td>Florida (Category 4), Florida (Category 2)</td>
+      </tr>
+      <tr>
+        <td>1948</td>
+        <td><a href="../storms/al081948/">Unnamed storm AL081948</a></td>
+        <td>1948-09-21 17:00 UTC</td>
+        <td>Florida (Category 4), Florida (Category 2)</td>
+      </tr>
+      <tr>
+        <td>1966</td>
+        <td><a href="../storms/inez-1966/">Inez</a></td>
+        <td>1966-10-05 02:00 UTC</td>
+        <td>Florida (Category 2)</td>
+      </tr>
+      <tr>
+        <td>1995</td>
+        <td><a href="../storms/erin-1995/">Erin</a></td>
+        <td>1995-08-03 13:30 UTC</td>
+        <td>Florida (Category 2)</td>
+      </tr>
+      <tr>
+        <td>1998</td>
+        <td><a href="../storms/georges-1998/">Georges</a></td>
+        <td>1998-09-25 15:30 UTC</td>
+        <td>Florida (Category 2)</td>
+      </tr>
+      <tr>
+        <td>1999</td>
+        <td><a href="../storms/irene-1999/">Irene</a></td>
+        <td>1999-10-15 13:00 UTC</td>
+        <td>Florida (Category 1)</td>
+      </tr>
+      <tr>
+        <td>2017</td>
+        <td><a href="../storms/irma-2017/">Irma</a></td>
+        <td>2017-09-10 13:00 UTC</td>
+        <td>Florida (Category 4), Florida (Category 1)</td>
+      </tr>
+      <tr>
+        <td>2021</td>
+        <td><a href="../storms/nicholas-2021/">Nicholas</a></td>
+        <td>2021-09-29 05:30 UTC</td>
+        <td>Texas (Category 1)</td>
+      </tr>
+      <tr>
+        <td>2022</td>
+        <td><a href="../storms/ian-2022/">Ian</a></td>
+        <td>2022-09-28 02:00 UTC</td>
+        <td>Florida (Category 3)</td>
+      </tr>
+      <tr>
+        <td>2023</td>
+        <td><a href="../storms/harold-2023/">Harold</a></td>
+        <td>2023-08-30 11:45 UTC</td>
+        <td>Florida (Category 3), Georgia (Category 1)</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>For 1976 to 1982, AOML rates these states too. The atlas has no landfall there because each storm reached them over land or without its center crossing the coast at that strength.</p>
+  <div class="table-scroll">
+    <table>
+      <caption>AOML state ratings with no matching landfall, 1976 to 1982</caption>
+      <thead>
+        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">State</th><th scope="col">AOML rating</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td>1979</td>
+        <td><a href="../storms/david-1979/">David</a></td>
+        <td>South Carolina</td>
+        <td>Category 2</td>
+      </tr>
+      <tr>
+        <td>1979</td>
+        <td><a href="../storms/frederic-1979/">Frederic</a></td>
+        <td>Mississippi</td>
+        <td>Category 3</td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a href="https://web.archive.org/web/20261006170214/https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html">AOML's detailed table</a> <span aria-hidden="true">·</span> <a href="https://web.archive.org/web/20261014113457/https://www.aoml.noaa.gov/hrd/hurdat/All_U.S._Hurricanes.html">AOML's list by state</a> <span aria-hidden="true">·</span> <a href="https://www.nhc.noaa.gov/data/#hurdat">HURDAT2</a></p>
+</main>
+<footer><p>Source: NOAA HURDAT2 best track, revision 2026-09-29. Generated for HurricaneMap 1.11.1.</p></footer>
+</body>
+</html>

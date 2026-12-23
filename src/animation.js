@@ -311,13 +311,13 @@ export class TrackAnimator {
     const radarChip = radarCount
       ? `<label class="anim-radar-toggle" title="${t('anim.radarLockstep')}">
             <input type="checkbox" class="anim-radar-cb" ${this.radarEnabled ? 'checked' : ''}>
-            radar (${radarCount})
+            ${t('anim.radarFrames', radarCount)}
           </label>`
       : `<span class="anim-radar-toggle anim-radar-disabled" title="${escapeHtml(t('anim.radarUnavailableTitle'))}">${t('anim.radarUnavailable')}</span>`;
     el.innerHTML = `
       <button class="anim-btn" data-act="toggle" title="${t('anim.pauseTitle')}" aria-label="${t('anim.pauseTitle')}">${t('anim.pause')}</button>
       <button class="anim-btn" data-act="restart" title="${t('anim.restartTitle')}" aria-label="${t('anim.restartTitle')}">${t('anim.restart')}</button>
-      <input type="range" min="0" max="1000" value="0" class="anim-scrubber" />
+      <input type="range" min="0" max="1000" value="0" class="anim-scrubber" aria-label="${t('anim.scrubber')}" />
       <select class="anim-speed" title="${t('anim.speed')}">
         <option value="0.5">0.5×</option>
         <option value="1" selected>1×</option>
@@ -325,6 +325,7 @@ export class TrackAnimator {
         <option value="4">4×</option>
       </select>
       ${radarChip}
+      ${(this.storm.us_landfalls || []).map((landfall, index) => `<button class="anim-btn anim-jump" data-landfall="${index}" title="${escapeHtml(t('anim.jumpTitle', landfall.state, formatTime(landfall.t)))}" aria-label="${escapeHtml(t('anim.jumpTitle', landfall.state, formatTime(landfall.t)))}">${escapeHtml(t('anim.jump', landfall.state))}</button>`).join('')}
       <div class="anim-hud">
         <div class="anim-title"></div>
         <div class="anim-meta"></div>
@@ -357,27 +358,48 @@ export class TrackAnimator {
     });
     const scrub = el.querySelector('.anim-scrubber');
     scrub.addEventListener('input', (e) => {
-      const t = parseInt(e.target.value, 10) / 1000;
-      // Scrubbing back after the animation ended (rAF chain stopped) must not
-      // leave a zombie "neither playing nor paused" state — land in an
-      // explicit pause so the toggle button resumes with a single click.
-      if (!this.rafId && !this.paused && this.elapsed >= this.duration) {
-        this.paused = true;
-        const btn = this.controls?.querySelector('[data-act="toggle"]');
-        if (btn) {
-          btn.textContent = t('anim.play');
-          btn.title = t('anim.resumeTitle');
-          btn.setAttribute('aria-label', btn.title);
-        }
-        this.emitState();
-      }
-      this.elapsed = t * this.duration;
-      // While scrubbing we want the visual to update immediately, even paused.
-      const sample = this.sampleAt(t);
-      this.updateGlyph(sample);
-      this.updateRadar(sample.t);
-      this.updateControlsHud(sample, t, /*fromScrub*/ true);
+      this.seek(parseInt(e.target.value, 10) / 1000);
     });
+    el.querySelectorAll('[data-landfall]').forEach(button => button.addEventListener('click', () => {
+      const landfall = this.storm.us_landfalls[Number(button.dataset.landfall)];
+      const progress = this.progressAt(landfall.t);
+      this.seek(progress);
+      scrub.value = String(Math.round(progress * 1000));
+      this.map.panTo([landfall.lat, landfall.lon]);
+    }));
+  }
+
+  /** How far through playback a UTC time falls, 0 to 1. */
+  progressAt(iso) {
+    const target = Date.parse(iso);
+    const last = this.densifiedTrack.length - 1;
+    const next = this.densifiedTrack.findIndex(point => Date.parse(point.t) >= target);
+    if (next <= 0) return next < 0 ? 1 : 0;
+    const from = Date.parse(this.densifiedTrack[next - 1].t);
+    const to = Date.parse(this.densifiedTrack[next].t);
+    return (next - 1 + (target - from) / (to - from)) / last;
+  }
+
+  seek(progress) {
+    // Seeking back after the animation ended (rAF chain stopped) must not
+    // leave a zombie "neither playing nor paused" state — land in an
+    // explicit pause so the toggle button resumes with a single click.
+    if (!this.rafId && !this.paused && this.elapsed >= this.duration) {
+      this.paused = true;
+      const btn = this.controls?.querySelector('[data-act="toggle"]');
+      if (btn) {
+        btn.textContent = t('anim.play');
+        btn.title = t('anim.resumeTitle');
+        btn.setAttribute('aria-label', btn.title);
+      }
+      this.emitState();
+    }
+    this.elapsed = progress * this.duration;
+    // While scrubbing we want the visual to update immediately, even paused.
+    const sample = this.sampleAt(progress);
+    this.updateGlyph(sample);
+    this.updateRadar(sample.t);
+    this.updateControlsHud(sample, progress, /*fromScrub*/ true);
   }
 
   updateControlsHud(sample, progress, fromScrub = false) {

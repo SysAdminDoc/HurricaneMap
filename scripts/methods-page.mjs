@@ -1,0 +1,103 @@
+// The page on why this atlas and other sources give different numbers.
+
+import { AOML_STATE_CODES, PAGE_CSS, SITE, categoryLabel, displayName, escapeHtml, formatUtc, stormSlug } from './build-storm-pages.mjs';
+
+// "BFL2" is Category 2 in southwest Florida. A leading I marks an inland county.
+function affectedStates(codes) {
+  return codes.map(code => {
+    const [, state, category] = /([A-Z]{2})(\d)$/.exec(code);
+    return `${AOML_STATE_CODES.get(state) || state} (Category ${category})`;
+  }).join(', ');
+}
+
+export function renderMethodsPage({ aoml, storms, revisionDate, appVersion }) {
+  const url = `${SITE}methods/`;
+  const title = 'Why numbers differ from other sources';
+  const description = 'How HurricaneMap counts U.S. landfalls, and every hurricane where it disagrees with NOAA\'s own landfall list.';
+  const { ground_truth: truth, detected, missed_reference_rows: missed, inferred } = aoml.validation;
+  const byId = new Map(storms.map(storm => [storm.id, storm]));
+  const name = row => {
+    const storm = byId.get(row.storm_id);
+    const label = escapeHtml(row.name && row.name !== 'UNNAMED' ? row.name : `Unnamed storm ${row.storm_id}`);
+    return storm ? `<a href="../storms/${escapeHtml(stormSlug(storm))}/">${escapeHtml(displayName(storm))}</a>` : label;
+  };
+  const missedRows = missed.map(row => `      <tr>
+        <td>${escapeHtml(row.year)}</td>
+        <td>${name(row)}</td>
+        <td>${escapeHtml(formatUtc(row.t))}</td>
+        <td>${escapeHtml(affectedStates(row.states_affected))}</td>
+      </tr>`).join('\n');
+  const stateRows = inferred.unmatched_state_ratings.map(row => {
+    const storm = storms.find(item => item.year === row.year && item.name === row.name);
+    return `      <tr>
+        <td>${escapeHtml(row.year)}</td>
+        <td><a href="../storms/${escapeHtml(stormSlug(storm))}/">${escapeHtml(displayName(storm))}</a></td>
+        <td>${escapeHtml(row.state)}</td>
+        <td>${escapeHtml(categoryLabel(row.category))}</td>
+      </tr>`;
+  }).join('\n');
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${escapeHtml(title)} | HurricaneMap</title>
+<meta name="description" content="${escapeHtml(description)}">
+<link rel="canonical" href="${escapeHtml(url)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${escapeHtml(title)}">
+<meta property="og:description" content="${escapeHtml(description)}">
+<meta property="og:url" content="${escapeHtml(url)}">
+<style>${PAGE_CSS}</style>
+</head>
+<body>
+<header><a href="../">HurricaneMap</a> <span aria-hidden="true">·</span> <a href="../storms/">All storms</a> <span aria-hidden="true">·</span> <a href="../cities/">By city</a></header>
+<main>
+  <h1>${escapeHtml(title)}</h1>
+  <p>Two honest counts of U.S. hurricanes can disagree. Most of the time it's because they count different things. Here is what this atlas counts and where it parts ways with NOAA's list.</p>
+
+  <h2 id="counting">What counts as a landfall</h2>
+  <p>A landfall is the moment the center of a storm crosses the U.S. coast. A storm that comes ashore twice adds two landfalls, so there are more landfalls here than storms. Each landfall takes the wind at that moment, not the strongest wind the storm ever had.</p>
+  <p>NOAA's Atlantic Oceanographic and Meteorological Laboratory (AOML) keeps a list of hurricanes that <em>affected</em> each state. A storm can stay offshore and be on that list. It can also be listed for a state it reached over land, which has no separate landfall here.</p>
+
+  <h2 id="unmarked-years">1976 to 1982 is worked out from the track</h2>
+  <p>HURDAT2, the National Hurricane Center's record, marks no continental U.S. landfalls for these seven years. The atlas finds the point where each track crosses the coast and estimates the wind there from the positions on either side. Hurricanes are held to AOML's category for the state where AOML gives one. Pages for these storms say the landfall was inferred.</p>
+
+  <h2 id="early-years">Early years miss storms</h2>
+  <p>Before satellites, a storm was known only if a ship, an island or a coastal town met it. Routine satellite coverage began in the 1960s. Some early storms were never recorded, and others were rated weaker than they were because nobody measured the worst of the wind. A quiet decade in the 1800s may not have been quiet, so be careful reading a trend into it.</p>
+
+  <h2 id="rounding">Winds are rounded to 5 knots</h2>
+  <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong. When a landfall sits within 5 knots of a category limit, the atlas says so.</p>
+
+  <h2 id="aoml">Where this atlas and AOML disagree</h2>
+  <p>AOML's detailed table has ${truth.record_count} hurricane landfalls with a position. The atlas matches ${detected.matched_count} of them by storm, time and place. These ${missed.length} have no match here.</p>
+  <div class="table-scroll">
+    <table>
+      <caption>AOML landfalls with no match in the atlas</caption>
+      <thead>
+        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">AOML time (UTC)</th><th scope="col">AOML rating</th></tr>
+      </thead>
+      <tbody>
+${missedRows}
+      </tbody>
+    </table>
+  </div>
+  <p>For 1976 to 1982, AOML rates these states too. The atlas has no landfall there because each storm reached them over land or without its center crossing the coast at that strength.</p>
+  <div class="table-scroll">
+    <table>
+      <caption>AOML state ratings with no matching landfall, 1976 to 1982</caption>
+      <thead>
+        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">State</th><th scope="col">AOML rating</th></tr>
+      </thead>
+      <tbody>
+${stateRows}
+      </tbody>
+    </table>
+  </div>
+  <p><a href="${escapeHtml(aoml.source.url)}">AOML's detailed table</a> <span aria-hidden="true">·</span> <a href="${escapeHtml(aoml.state_reference.source.url)}">AOML's list by state</a> <span aria-hidden="true">·</span> <a href="https://www.nhc.noaa.gov/data/#hurdat">HURDAT2</a></p>
+</main>
+<footer><p>Source: NOAA HURDAT2 best track, revision ${escapeHtml(revisionDate)}. Generated for HurricaneMap ${escapeHtml(appVersion)}.</p></footer>
+</body>
+</html>
+`;
+}

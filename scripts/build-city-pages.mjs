@@ -299,7 +299,7 @@ ${passTable(city, passes)}
 </main>
 <footer>
   <p>Source: NOAA HURDAT2 best track, revision ${escapeHtml(revisionDate)}. Generated for HurricaneMap ${escapeHtml(appVersion)}.</p>
-  <p>Distances are measured to the nearest point on the interpolated best track, which is itself an estimate. Positions before the aircraft and satellite eras are reanalysed and carry real uncertainty.</p>
+  <p>Distances are measured to the nearest point on the interpolated best track, which is itself an estimate. Positions before the aircraft and satellite eras are reanalysed and carry real uncertainty. <a href="../../methods/">Why numbers differ from other sources</a>.</p>
 </footer>
 </body>
 </html>

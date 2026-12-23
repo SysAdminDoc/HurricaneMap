@@ -1,0 +1,127 @@
+{
+ "schema_version": 1,
+ "from": [
+  {
+   "source_file": "hurdat2-1851-2025-02272026.txt",
+   "source_date": "2026-02-27"
+  },
+  {
+   "source_file": "hurdat2-nepac-1949-2025-02272026.txt",
+   "source_date": "2026-02-27"
+  }
+ ],
+ "to": [
+  {
+   "source_file": "hurdat2-1851-2025-092326.txt",
+   "source_date": "2026-09-23"
+  },
+  {
+   "source_file": "hurdat2-nepac-1949-2025-092926.txt",
+   "source_date": "2026-09-29"
+  }
+ ],
+ "storms": {
+  "AL071971": null,
+  "AL091971": {
+   "peak_wind_kt": 55,
+   "landfalls": [
+    {
+     "state": "North Carolina",
+     "category": -1,
+     "wind": 55
+    }
+   ]
+  },
+  "AL111971": {
+   "peak_wind_kt": 80,
+   "landfalls": [
+    {
+     "state": "Texas",
+     "category": -1,
+     "wind": 55
+    }
+   ]
+  },
+  "AL131971": {
+   "peak_wind_kt": 140,
+   "landfalls": [
+    {
+     "state": "Louisiana",
+     "category": 2,
+     "wind": 85
+    }
+   ]
+  },
+  "AL141971": {
+   "peak_wind_kt": 95,
+   "landfalls": [
+    {
+     "state": "North Carolina",
+     "category": 1,
+     "wind": 65
+    }
+   ]
+  },
+  "AL171971": {
+   "peak_wind_kt": 55,
+   "landfalls": [
+    {
+     "state": "Maine",
+     "category": -1,
+     "wind": 40
+    }
+   ]
+  },
+  "AL011972": {
+   "peak_wind_kt": 60,
+   "landfalls": [
+    {
+     "state": "Georgia",
+     "category": -1,
+     "wind": 50
+    }
+   ]
+  },
+  "AL021972": {
+   "peak_wind_kt": 75,
+   "landfalls": [
+    {
+     "state": "Florida",
+     "category": 1,
+     "wind": 65
+    },
+    {
+     "state": "New York",
+     "category": -1,
+     "wind": 55
+    }
+   ]
+  },
+  "AL041972": null,
+  "AL101973": {
+   "peak_wind_kt": 60,
+   "landfalls": [
+    {
+     "state": "Texas",
+     "category": -1,
+     "wind": 55
+    },
+    {
+     "state": "Texas",
+     "category": -1,
+     "wind": 45
+    }
+   ]
+  },
+  "AL101974": {
+   "peak_wind_kt": 130,
+   "landfalls": [
+    {
+     "state": "Louisiana",
+     "category": 3,
+     "wind": 105
+    }
+   ]
+  }
+ }
+}

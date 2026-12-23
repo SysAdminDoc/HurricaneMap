@@ -9,6 +9,7 @@ import { fetchSeasonalOutlook, renderOutlookBanner } from './seasonal-outlook.js
 import { escapeHtml } from './html-utils.js';
 import { presentCategory } from './metric-presenters.js';
 import { exportLandfallsPerYear } from './export.js';
+import { FULL_COVERAGE_YEAR } from './timeline.js';
 import { summarizeImpactCoverage } from './impact-coverage.js';
 import { mountOptionalFeedStatus } from './optional-feed-ui.js';
 
@@ -268,12 +269,15 @@ function renderClimateTrendsChart(host, trends) {
           .ct-landfalls { stroke: var(--ink-link); }
           .ct-ace { stroke: var(--ink-accent); }
           .ct-speed { stroke: var(--cat-1); }
+          .ct-sparse { fill: var(--surface1); opacity: 0.35; }
           .ct-axis { stroke: var(--surface0); stroke-width: 1; }
           .ct-label { font-size: 11px; fill: var(--subtext); }
           .ct-title { font-size: 12px; fill: var(--text); font-weight: 600; }
         </style>
       </defs>
       
+      <rect class="ct-sparse" x="${margin.left}" y="${margin.top}" width="${xScale(FULL_COVERAGE_YEAR)}" height="${plotH}" />
+
       <!-- Y axes -->
       <line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}" class="ct-axis" />
       <line x1="${margin.left}" y1="${height - margin.bottom}" x2="${width - margin.right}" y2="${height - margin.bottom}" class="ct-axis" />
@@ -307,6 +311,7 @@ function renderClimateTrendsChart(host, trends) {
   // Add a small text summary of trends
   const trendDir = (slope) => (slope > 0 ? t('stats.trendIncreasing') : slope < 0 ? t('stats.trendDecreasing') : t('stats.trendStable'));
   const summary = `
+    <p class="stats-note">${t('timeline.sparseWhy', FULL_COVERAGE_YEAR)}</p>
     <p class="trend-summary">
       <strong>${t('stats.trendDirectionLabel')}</strong><br/>
       ${t('stats.trendLandfalls')} ${trendDir(trends.trends.landfalls_slope)} · 

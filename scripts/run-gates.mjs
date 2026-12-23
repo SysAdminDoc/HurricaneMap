@@ -70,6 +70,7 @@ export const GATE_SCRIPTS = Object.freeze([
   'test:radar',
   'test:fema',
   'test:on-this-date',
+  'test:landfalls-per-year',
   'test:geodesy',
   'test:network-timeouts',
   'test:diagnostics',

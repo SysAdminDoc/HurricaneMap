@@ -364,6 +364,14 @@ export function categoryColor(cat) {
   return getPaletteColor(cat);
 }
 
+const CATEGORY_LIMITS = [[34, -1], [64, 1], [83, 2], [96, 3], [113, 4], [137, 5]];
+
+/** The category limit within 5 kt of a wind, or null. Best-track winds are rounded to 5 kt. */
+export function nearCategoryLimit(kt) {
+  const near = Number.isFinite(kt) && CATEGORY_LIMITS.find(([limit]) => Math.abs(kt - limit) <= 5);
+  return near ? { limit: near[0], category: near[1] } : null;
+}
+
 export function windToCategory(kt) {
   if (kt == null || !Number.isFinite(kt) || kt < 34) return 0;
   if (kt < 64) return -1;

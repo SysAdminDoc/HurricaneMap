@@ -777,6 +777,7 @@ label > input[type="checkbox"] {
 
 .landfall-list li {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   font-size: 12px;
   padding: 7px 10px;
@@ -10867,4 +10868,19 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   padding: 7px;
   resize: vertical;
   width: 100%;
+}
+
+/* Years the record likely undercounts, behind the bars. */
+.timeline-axis {
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--subtext) 16%, transparent) var(--sparse-end), transparent var(--sparse-end));
+}
+
+.timeline-legend-sparse i {
+  background: color-mix(in srgb, var(--subtext) 40%, transparent);
+}
+
+.lf-line-note {
+  flex-basis: 100%;
+  color: var(--subtext);
+  font-size: 11px;
 }

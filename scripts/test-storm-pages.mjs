@@ -50,7 +50,7 @@ const deleted = [['storms/al021974/index.html', 'seasons/1974/']];
 assert.equal(first.entries.length, storms.length, `expected one page per storm (${storms.length})`);
 assert.equal(
   first.files.length,
-  storms.length + 2 + indexPageCount(storms) + deleted.length,
+  storms.length + 3 + indexPageCount(storms) + deleted.length,
   'the generator wrote a file nothing accounts for, or stopped writing one it should',
 );
 assert.equal(new Set(first.entries.map(entry => entry.slug)).size, storms.length, 'storm slugs are not unique');
@@ -151,8 +151,8 @@ const stateCount = new Set(
 ).size;
 assert.equal(
   locations.length,
-  storms.length + COASTAL_CITIES.length + seasonCount + decadeCount + stateCount + 8,
-  'sitemap must list the site, the four listings, the catalog, the conformance report, every storm, city, season, decade and state',
+  storms.length + COASTAL_CITIES.length + seasonCount + decadeCount + stateCount + 9,
+  'sitemap must list the site, the four listings, the catalog, the conformance report, the methods page, every storm, city, season, decade and state',
 );
 assert.ok(
   locations.includes('https://sysadmindoc.github.io/HurricaneMap/docs/VPAT.html'),
