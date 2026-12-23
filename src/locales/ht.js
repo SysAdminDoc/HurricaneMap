@@ -730,7 +730,7 @@ export default {
   'about.archiveLayerDepth': '{0} kouvri {1}{2}',
   'about.archiveLayerStorms': ' ({0} tanpèt)',
   'about.archiveLayerSeparator': '; ',
-  'about.archiveNextRevision': 'Yo te revize HURDAT2 dènye fwa {0}. NHC pibliye l ankò yon fwa pa ane nan prentan, kidonk pwochen revizyon an ap rive nan {1}.',
+  'about.archiveNextRevision': 'Yo te revize HURDAT2 dènye fwa {0}. NHC ka korije ane ki pase yo nenpòt lè. Sezon {1} an ap rive nan kòmansman {2}.',
   'about.archiveDataset': 'Done',
   'about.archiveSource': 'Sous / revizyon',
   'about.archiveRangeHeading': 'Peryòd / basen',

@@ -1,0 +1,28 @@
+name: HURDAT2 reissue check
+
+# Fails when NHC lists a newer HURDAT2 file than data/hurdat2-sources.json
+# records. It only looks: loading a new file is done by hand, see README.
+on:
+  schedule:
+    - cron: '17 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          # The radar archive is most of the repository and the check reads none of it.
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/refresh-hurdat2.mjs
+            /data/hurdat2-*
+      - run: node scripts/refresh-hurdat2.mjs --check

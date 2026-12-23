@@ -217,6 +217,7 @@ export function createAboutRenderer({
       ? `<p class="archive-coverage-summary">${escapeHtml(t(
         'about.archiveNextRevision',
         formatMetadataDate(revision.revised),
+        String(revision.nextSeason),
         String(revision.expectedYear),
       ))}</p>`
       : '';

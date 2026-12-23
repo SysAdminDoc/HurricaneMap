@@ -822,7 +822,7 @@ export default {
   'about.archiveLayerDepth': '{0} cubre {1}{2}',
   'about.archiveLayerStorms': ' ({0} tormentas)',
   'about.archiveLayerSeparator': '; ',
-  'about.archiveNextRevision': 'HURDAT2 se revisó por última vez el {0}. El NHC la reedita una vez al año en primavera, así que la próxima revisión se espera en {1}.',
+  'about.archiveNextRevision': 'HURDAT2 se revisó por última vez el {0}. El NHC puede corregir años anteriores en cualquier momento. La temporada {1} se espera a principios de {2}.',
   'about.archiveDataset': 'Conjunto de datos',
   'about.archiveSource': 'Fuente / revisión',
   'about.archiveRangeHeading': 'Rango / cuenca',

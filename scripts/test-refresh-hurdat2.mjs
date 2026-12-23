@@ -7,6 +7,7 @@ import path from 'node:path';
 import {
   extractHurdatLinks,
   buildSourceManifest,
+  describeReissues,
   normalizeHurdatText,
   parseHurdatFilename,
   refreshHurdat2Files,
@@ -139,6 +140,18 @@ try {
   assert.equal(await readFile(path.join(sandbox, 'data/hurdat2-atlantic.txt'), 'utf8'), files['hurdat2-1851-2025-092326.txt']);
   const lock = JSON.parse(await readFile(path.join(sandbox, 'data/hurdat2-sources.json'), 'utf8'));
   assert.deepEqual(lock.sources.map(source => source.source_date), ['2026-09-23', '2026-09-29']);
+
+  // The weekly check: quiet on the files it holds, and it names one that is newer.
+  assert.deepEqual(describeReissues(applied.results, lock), []);
+  const [atlantic, nepac] = applied.results;
+  assert.deepEqual(
+    describeReissues([{ ...atlantic, file: 'hurdat2-1851-2026-031527.txt' }, nepac], lock),
+    ['Atlantic: NHC lists hurdat2-1851-2026-031527.txt; this repository holds hurdat2-1851-2025-092326.txt.'],
+  );
+  assert.deepEqual(
+    describeReissues([atlantic, { ...nepac, newSha256: 'f'.repeat(64) }], lock),
+    ['Northeast/Central Pacific: NHC changed hurdat2-nepac-1949-2025-092926.txt without renaming it.'],
+  );
 } finally {
   server.close();
   await rm(sandbox, { recursive: true, force: true });

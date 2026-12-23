@@ -164,6 +164,18 @@ export async function refreshHurdat2Files(options = {}) {
   };
 }
 
+/** One line for each source file NHC has replaced since the lock was written. */
+export function describeReissues(results, lock) {
+  return results.flatMap(result => {
+    const held = lock.sources.find(source => source.id === result.key);
+    if (held?.source_file === result.file && held.sha256 === result.newSha256) return [];
+    const change = held?.source_file === result.file
+      ? `NHC changed ${result.file} without renaming it`
+      : `NHC lists ${result.file}; this repository holds ${held?.source_file || 'no such file'}`;
+    return [`${result.label}: ${change}.`];
+  });
+}
+
 async function writeFileAtomically(filePath, contents, encoding) {
   const temporaryPath = `${filePath}.${process.pid}.tmp`;
   try {
@@ -229,12 +241,14 @@ function sha256(value) {
 function parseArgs(argv) {
   const args = {
     apply: false,
+    check: false,
     sourceUrl: undefined,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--apply') args.apply = true;
     else if (arg === '--dry-run') args.apply = false;
+    else if (arg === '--check') args.check = true;
     else if (arg === '--url') args.sourceUrl = argv[++i];
     else if (arg.startsWith('--url=')) args.sourceUrl = arg.slice('--url='.length);
     else if (arg === '--help' || arg === '-h') {
@@ -248,19 +262,26 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`Usage: node scripts/refresh-hurdat2.mjs [--dry-run] [--apply] [--url URL]
+  console.log(`Usage: node scripts/refresh-hurdat2.mjs [--dry-run] [--check] [--apply] [--url URL]
 
 Detects the latest NOAA HURDAT2 Atlantic and NE/NC Pacific text files,
 downloads them, compares them with data/hurdat2-*.txt, and writes canonical
-local files when --apply is supplied.`);
+local files when --apply is supplied. --check exits 1 and names the file when
+NOAA has a newer one than data/hurdat2-sources.json records.`);
 }
 
 async function main() {
-  const result = await refreshHurdat2Files(parseArgs(process.argv.slice(2)));
+  const args = parseArgs(process.argv.slice(2));
+  if (args.check && args.apply) throw new Error('--check only looks; run --apply on its own.');
+  const result = await refreshHurdat2Files(args);
   console.log(`HURDAT2 refresh ${result.apply ? 'apply' : 'dry-run'} complete (${result.changed ? 'changes detected' : 'no changes'}).`);
   for (const item of result.results) {
     const status = item.changed ? 'changed' : 'unchanged';
     console.log(`- ${item.label}: ${item.file} -> ${item.localPath} (${status}, ${item.bytes.toLocaleString()} bytes, ${item.newSha256.slice(0, 12)})`);
+  }
+  if (args.check) {
+    const reissues = describeReissues(result.results, JSON.parse(await readFile(path.join(root, SOURCE_LOCK), 'utf8')));
+    if (reissues.length) throw new Error(`HURDAT2 has been reissued.\n${reissues.join('\n')}`);
   }
 }
 

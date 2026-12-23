@@ -822,7 +822,7 @@ export default {
   'about.archiveLayerDepth': '{0} covers {1}{2}',
   'about.archiveLayerStorms': ' ({0} storms)',
   'about.archiveLayerSeparator': '; ',
-  'about.archiveNextRevision': 'HURDAT2 was last revised {0}. NHC reissues it once a year in the spring, so the next revision is expected in {1}.',
+  'about.archiveNextRevision': 'HURDAT2 was last revised {0}. NHC can correct older years at any time. The {1} season is due early in {2}.',
   'about.archiveDataset': 'Dataset',
   'about.archiveSource': 'Source / revision',
   'about.archiveRangeHeading': 'Range / basin',

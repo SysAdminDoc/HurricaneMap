@@ -45,7 +45,7 @@ assert.ok(revision, 'data/metadata.json must carry a source revision date');
 assert.ok(readme.includes(revision.revised), `README must state the ${revision.revised} HURDAT2 revision`);
 assert.ok(
   readme.includes(String(revision.expectedYear)),
-  `README must name ${revision.expectedYear} as when the next revision is expected`,
+  `README must name ${revision.expectedYear} as when the next season is due`,
 );
 
 // The helpers themselves, so the assertions above cannot pass by reading a
@@ -68,12 +68,15 @@ assert.deepEqual(
 );
 assert.equal(nextRevisionExpectation({ sources: [] }), null);
 assert.deepEqual(
-  nextRevisionExpectation({ sources: [{ source_date: '2020-02-01' }, { source_date: '2026-02-27' }] }),
-  { revised: '2026-02-27', expectedYear: 2027, expectedMonth: 2 },
-  'the newest revision is the one that matters, and the next is a year on',
+  nextRevisionExpectation({
+    sources: [{ source_date: '2020-02-01' }, { source_date: '2026-09-29' }],
+    coverage: { year_range: [1851, 2025] },
+  }),
+  { revised: '2026-09-29', nextSeason: 2026, expectedYear: 2027 },
+  'the next season follows the last one in the data, whatever month the files were revised',
 );
 
 console.log(
   `coverage claims ok (best track ${best.from}-${best.to}, ${layers.length} shallower layers, `
-  + `next revision ${revision.expectedYear})`,
+  + `${revision.nextSeason} season due ${revision.expectedYear})`,
 );

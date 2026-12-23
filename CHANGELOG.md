@@ -23,6 +23,7 @@ All notable changes to HurricaneMap.
 - City pages give miles first, and times on city and storm pages stop at the minute.
 - The links to NOAA's landfall list in About and the README work again. NOAA took the original pages down, so they open archived copies.
 - The More actions menu opens again. Its eight tools (publication image, summary report, track poster, QGIS export, landfall table, nearby search, evacuation zones and preparedness) were cut off by the header at every screen size and couldn't be clicked.
+- About no longer promises one HURDAT2 revision each spring. NHC corrected older years in September 2026, and the map now checks for new files every week.
 - The outlook reads fully in Spanish and Haitian Creole. The forecast, the chance and the El Niño label used to stay in English. Opening the definitions no longer hides the link to NOAA.
 - Header buttons no longer run past the edge of the header on tablets, or under the title when the app is in Spanish. No label breaks in the middle of a word.
 - Closing a tool you opened from More actions puts the keyboard focus back on that button. If the tool was slow to load, focus used to be lost.

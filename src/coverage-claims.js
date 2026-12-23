@@ -40,11 +40,12 @@ export function layerDepths(coverage, ids = SHALLOW_LAYERS) {
 }
 
 /**
- * When the next HURDAT2 revision is expected.
+ * When the last HURDAT2 revision came out and when the next season is due.
  *
- * NHC reissues the database once a year, in the spring, after the hurricane
- * committee meets. Naming the expectation is the difference between a reader
- * knowing the data is current and assuming it has been abandoned.
+ * NHC adds a season early in the following year, and corrects older ones
+ * whenever a reanalysis is finished (September in 2026), so only the new season
+ * can be given a date. Naming it is the difference between a reader knowing the
+ * data is current and assuming it has been abandoned.
  */
 export function nextRevisionExpectation(metadata) {
   const dates = (metadata?.sources || [])
@@ -52,7 +53,7 @@ export function nextRevisionExpectation(metadata) {
     .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date || ''))
     .sort();
   const latest = dates.at(-1);
-  if (!latest) return null;
-  const [year, month] = latest.split('-');
-  return { revised: latest, expectedYear: Number(year) + 1, expectedMonth: Number(month) };
+  const lastSeason = metadata?.coverage?.year_range?.[1];
+  if (!latest || !Number.isInteger(lastSeason)) return null;
+  return { revised: latest, nextSeason: lastSeason + 1, expectedYear: lastSeason + 2 };
 }
