@@ -29,6 +29,7 @@ function isRetired(name, year) {
 // storms.json    — full track + metadata, keyed by storm id.
 // stats.json     — pre-computed roll-ups (by state, decade, year, category).
 // metadata.json  — generated data provenance, coverage, and source details.
+import { CATALOG_YEAR_RANGE } from './export-provenance.js';
 import { assertSupportedDataSchema } from './schema-contract.js';
 import { getDateLocale } from './i18n.js';
 import { convertWindKnots, presentCategory, roundMetric } from './metric-presenters.js';
@@ -220,15 +221,18 @@ export function getAomlValidation() {
   return DATA.aoml?.validation || null;
 }
 
-export function getCoverageYearRange(metadata = DATA.metadata, {
-  fallbackMin = 1851,
-  fallbackMax = 2025,
-} = {}) {
+export function getCoverageYearRange(metadata = DATA.metadata) {
   const range = metadata?.coverage?.year_range;
   const a = Number(range?.[0]);
   const b = Number(range?.[1]);
-  if (!Number.isFinite(a) || !Number.isFinite(b)) return [fallbackMin, fallbackMax];
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return [...CATALOG_YEAR_RANGE];
   return [Math.min(a, b), Math.max(a, b)];
+}
+
+/** Seasons in the record, first and last included. */
+export function getSeasonCount() {
+  const [first, last] = getCoverageYearRange();
+  return last - first + 1;
 }
 
 export function getEnsoForYear(year) {

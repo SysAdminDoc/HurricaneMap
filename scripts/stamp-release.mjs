@@ -21,6 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { releaseGeneratedAt, releaseSourceCommit } from './release-identity.mjs';
+import { stampCatalogFiles } from './stamp-catalog-text.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PROVENANCE_PATH = 'src/export-provenance.js';
@@ -79,6 +80,10 @@ async function main() {
   const sourceCommit = await releaseSourceCommit(root);
   const generatedAt = await releaseGeneratedAt(root);
   const identity = ['--generated-at', generatedAt, '--source-commit', sourceCommit];
+
+  // First, because the distribution descriptor further down measures these files.
+  const restated = await stampCatalogFiles(root);
+  if (restated.length) console.log(`years and counts updated in ${restated.join(', ')}`);
 
   // Coverage and the manifest each read the other: coverage takes its revision
   // dates from the manifest's source_date, and the manifest hashes coverage.

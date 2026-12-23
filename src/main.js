@@ -366,7 +366,7 @@ async function boot() {
     restoreHash: hash => { location.hash = hash; },
   });
   initHeaderTooltips();
-  // 174-year timeline ribbon along the bottom edge.
+  // Timeline ribbon along the bottom edge.
   mountTimeline(getLandfalls(), {
     yearMin: YEAR_MIN_DEFAULT,
     yearMax: YEAR_MAX_DEFAULT,

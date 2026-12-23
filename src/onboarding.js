@@ -2,6 +2,7 @@
 // so a returning visitor knows what to look for. Persists "seen" state
 // in localStorage via settings.js.
 
+import { getSeasonCount } from './data.js';
 import { getSetting, setSetting } from './settings.js';
 import { t } from './i18n.js';
 
@@ -10,7 +11,7 @@ function getSteps() {
     {
       target: '.app-header',
       title: t('onboarding.welcome'),
-      body: t('onboarding.welcomeBody'),
+      body: t('onboarding.welcomeBody', getSeasonCount()),
       placement: 'bottom',
     },
     {

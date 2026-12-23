@@ -21,6 +21,7 @@ All notable changes to HurricaneMap.
 - Pages for the 1976 to 1982 hurricanes say how NOAA's own landfall list rates each state, and what differs from the map.
 
 ### Fixed
+- The title and headline say 175 years. The record from 1851 through 2025 holds 175 seasons, and they said 174.
 - City averages count the whole record now. They used to average the gaps between hits, so two hurricanes 25 years apart read as one every 25 years. Corpus Christi has had two Category 3 or stronger hurricanes nearby since 1851, which is one about every 88 years. The storm panel shows the count, the years covered and the distance in miles, in all three languages.
 - Honolulu, Hilo and San Diego count from 1949, when the Pacific record begins.
 - The Cabo San Lucas page is gone, because the map only holds storms that reached the United States. Its address goes to the city list.

@@ -10,7 +10,7 @@
 export default {
   // Header & navigation
   'header.title': 'HurricaneMap',
-  'header.subtitle': '174-year U.S. Hurricane Landfall Atlas',
+  'header.subtitle': '{0}-year U.S. Hurricane Landfall Atlas',
   'header.btn.settings': 'Settings',
   'header.btn.info': 'About',
   'header.btn.stats': 'Statistics',
@@ -526,7 +526,7 @@ export default {
   'stats.deadliest': 'Deadliest',
   'stats.costliest': 'Costliest',
   'stats.climatologyChart': 'Annual climatology',
-  'climatology.loading': 'Computing 174-year climatology…',
+  'climatology.loading': 'Computing {0}-year climatology…',
   'stats.decadeTrends': 'Decade trends',
   'stats.climateTrends': 'Climate trends',
   'stats.decadeColumn': 'Decade',
@@ -663,7 +663,7 @@ export default {
 
   // Onboarding
   'onboarding.welcome': 'Welcome to HurricaneMap',
-  'onboarding.welcomeBody': 'Explore 174 years of U.S. hurricane and tropical-storm landfalls. Every dot is a recorded NOAA HURDAT2 event.',
+  'onboarding.welcomeBody': 'Explore {0} years of U.S. hurricane and tropical-storm landfalls. Every dot is a recorded NOAA HURDAT2 event.',
   'onboarding.filters': 'Filter the catalog',
   'onboarding.filtersBody': 'Narrow the map by year, Saffir-Simpson category, U.S. state, or storm name.',
   'onboarding.stats': 'Open the statistics panel',
@@ -1118,7 +1118,7 @@ export default {
   'about.hurricaneLandfalls': 'Hurricane landfalls',
   'about.generated': 'Generated',
   'loading.label': 'Loading HurricaneMap data',
-  'loading.body': 'Charting 174 years of Atlantic and Pacific landfalls…',
+  'loading.body': 'Charting {0} years of Atlantic and Pacific landfalls…',
   'shortcuts.title': 'Keyboard Shortcuts',
   'shortcuts.close': 'Close shortcuts palette',
   'shortcuts.global': 'Global',

@@ -9,7 +9,7 @@
 
 export default {
   'header.title': 'HurricaneMap',
-  'header.subtitle': '174 ane siklòn ki frape Etazini',
+  'header.subtitle': '{0} ane siklòn ki frape Etazini',
   'header.btn.settings': 'Paramèt',
   'header.btn.info': 'Enfòmasyon',
   'header.btn.stats': 'Estatistik',
@@ -575,7 +575,7 @@ export default {
   'content.englishSource': 'Tèks edikatif · sous anglè',
   'content.englishSourceDetail': 'Narasyon sa a disponib an anglè pou kounye a.',
   'onboarding.welcome': 'Byenveni nan HurricaneMap',
-  'onboarding.welcomeBody': 'Eksplore 174 ane siklòn ki frape Etazini. Chak pwen se yon evènman HURDAT2 NOAA.',
+  'onboarding.welcomeBody': 'Eksplore {0} ane siklòn ki frape Etazini. Chak pwen se yon evènman HURDAT2 NOAA.',
   'onboarding.filters': 'Filtre katalòg la',
   'onboarding.filtersBody': 'Filtre kat la pa ane, kategori Saffir-Simpson, eta, oswa non siklòn.',
   'onboarding.stats': 'Panno estatistik',
@@ -774,7 +774,7 @@ export default {
   // Statistics
   'stats.totalACE': 'ACE total',
   'stats.climatologyChart': 'Klimatoloji anyèl',
-  'climatology.loading': 'Ap kalkile klimatoloji 174 ane a…',
+  'climatology.loading': 'Ap kalkile klimatoloji {0} ane a…',
   'stats.decadeTrends': 'Tandans pa deseni',
   'stats.climateTrends': 'Tandans klimatik',
   'stats.decadeColumn': 'Deseni',
@@ -1093,7 +1093,7 @@ export default {
   'about.hurricaneLandfalls': 'Touche tè siklòn',
   'about.generated': 'Jenere',
   'loading.label': 'Ap chaje done HurricaneMap',
-  'loading.body': 'Ap trase 174 ane siklòn ki touche tè nan Atlantik ak Pasifik…',
+  'loading.body': 'Ap trase {0} ane siklòn ki touche tè nan Atlantik ak Pasifik…',
   'shortcuts.title': 'Rakoursi klavye',
   'shortcuts.close': 'Fèmen palèt rakoursi',
   'shortcuts.global': 'Jeneral',

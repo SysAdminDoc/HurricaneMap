@@ -85,7 +85,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "0192245923bd2abf531e3b88b5d47dc7d8e6ddd331e100f419f69552d3f5e8f7",
+      "sha256": "934d1073ff631e5cd901430e500672bd6671c1e2e525f4bc7ba699a8daaf4a42",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",

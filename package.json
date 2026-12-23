@@ -111,6 +111,7 @@
     "test:prep": "node scripts/test-prep.mjs",
     "test:evac": "node scripts/test-evac.mjs",
     "test:video-export": "node scripts/test-video-export.mjs",
+    "test:season-range": "node scripts/test-season-range.mjs",
     "test:timeline": "node scripts/test-timeline.mjs",
     "test:track-timeline": "node scripts/test-track-timeline.mjs",
     "test:poster": "node scripts/test-poster.mjs",

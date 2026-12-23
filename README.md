@@ -16,7 +16,7 @@
   <sub><em>If this project helps you, a coffee helps me keep working on it.</em></sub>
 </p>
 
-> **174 years of U.S. hurricane landfalls**, every dot drawn directly from NOAA's HURDAT2 best-track database (1851-2025).
+> **175 years of U.S. hurricane landfalls**, every dot drawn directly from NOAA's HURDAT2 best-track database (1851-2025).
 >
 > **Live demo:** https://sysadmindoc.github.io/HurricaneMap/
 

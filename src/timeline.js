@@ -1,4 +1,4 @@
-// 174-year timeline ribbon along the bottom of the viewport.
+// Timeline ribbon along the bottom of the viewport.
 //
 // One vertical bar per dataset year. Bar height = number of landfall
 // events that year, color = darkest category that year. Click sets the
@@ -6,14 +6,15 @@
 // Collapsible — saves real estate when not in use.
 
 import { t } from './i18n.js';
+import { YEAR_FALLBACK_MAX, YEAR_FALLBACK_MIN } from './url-state.js';
 
 let host = null;
 let onChange = null;
 let collapsed = false;
 let lastVisible = []; // memoize so we don't repaint on identical state
 
-let Y0 = 1851;
-let Y1 = 2025;
+let Y0 = YEAR_FALLBACK_MIN;
+let Y1 = YEAR_FALLBACK_MAX;
 let selectedMin = Y0;
 let selectedMax = Y1;
 

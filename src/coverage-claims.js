@@ -1,7 +1,7 @@
 // What the archive actually covers, in two tiers.
 //
-// One "1851 to 2025" line implies the whole app reaches back 174 years. The
-// best track does; the radar loop starts in 1995, advisory replay covers a
+// One line giving the full range of years implies every layer reaches back that
+// far. The best track does; the radar loop starts in 1995, advisory replay covers a
 // couple of dozen recent storms, and the surveyed high-water marks fewer
 // still. data/coverage.json has held that truth per dataset for a while, and
 // the headline copy did not use it.

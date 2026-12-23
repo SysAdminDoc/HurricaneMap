@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#11111b" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://tiles.arcgis.com https://cdn.star.nesdis.noaa.gov https://mesonet.agron.iastate.edu https://pae-paha.pacioos.hawaii.edu; connect-src 'self' https://api.weather.gov https://api.tidesandcurrents.noaa.gov https://mapservices.weather.noaa.gov https://pae-paha.pacioos.hawaii.edu https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://tiles.arcgis.com https://services9.arcgis.com https://services.arcgis.com https://geocode.arcgis.com https://cdn.star.nesdis.noaa.gov https://mesonet.agron.iastate.edu https://www.nhc.noaa.gov https://www.fema.gov; font-src 'self'; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta name="description" content="HurricaneMap: an interactive map of every U.S. hurricane landfall on record (1851-present), built from NOAA's HURDAT2 best-track database." />
-  <meta property="og:title" content="HurricaneMap: 174 Years of U.S. Hurricane Landfalls" />
+  <meta property="og:title" content="HurricaneMap: 175 Years of U.S. Hurricane Landfalls" />
   <meta property="og:description" content="Interactive map of 593 storms and 757 landfall events drawn from NOAA's HURDAT2 database (1851-2025). Track animation, archived NEXRAD radar, storm comparison, and publication-ready exports." />
   <meta property="og:image" content="https://sysadmindoc.github.io/HurricaneMap/example.png" />
   <meta property="og:url" content="https://sysadmindoc.github.io/HurricaneMap/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="HurricaneMap: 174 Years of U.S. Hurricane Landfalls" />
+  <meta name="twitter:title" content="HurricaneMap: 175 Years of U.S. Hurricane Landfalls" />
   <meta name="twitter:description" content="Interactive map of every recorded U.S. hurricane landfall (1851-2025) from NOAA HURDAT2." />
   <meta name="twitter:image" content="https://sysadmindoc.github.io/HurricaneMap/example.png" />
-  <title>HurricaneMap: 174 Years of U.S. Hurricane Landfalls</title>
+  <title>HurricaneMap: 175 Years of U.S. Hurricane Landfalls</title>
   <link rel="canonical" href="https://sysadmindoc.github.io/HurricaneMap/" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="alternate" type="application/json" title="HurricaneMap STAC catalog" href="data/stac/catalog.json" />
@@ -127,7 +127,7 @@
     <img class="brand-mark" src="branding/favicon.png" alt="" aria-hidden="true" />
     <div class="title-block">
       <h1 data-i18n="header.title">HurricaneMap</h1>
-      <p class="subtitle"><span data-i18n="header.subtitle">174 years of U.S. landfalls</span></p>
+      <p class="subtitle"><span data-i18n="header.subtitle" data-i18n-arg="175">175 years of U.S. landfalls</span></p>
     </div>
     <div class="header-actions" aria-label="View controls" data-i18n-aria-label="app.viewControls" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
       <button class="icon-btn" id="toggle-filters" title="Filters" aria-label="Filters" data-i18n-title="header.btn.filters" data-i18n-aria-label="header.btn.filters" aria-controls="filters" aria-expanded="true">
@@ -368,7 +368,7 @@
     <span class="atlas-context-state"><span class="atlas-live-dot" aria-hidden="true"></span><span data-i18n="atlas.historical">Historical atlas</span></span>
     <span class="atlas-context-divider" aria-hidden="true"></span>
     <span data-i18n="atlas.scope">U.S. landfalls</span>
-    <span>1851–2025</span>
+    <span class="atlas-context-years">1851–2025</span>
     <span class="atlas-context-count" id="storm-count">…</span>
     <span class="atlas-context-source">NOAA HURDAT2</span>
   </section>
@@ -642,7 +642,7 @@
         <circle cx="12" cy="12" r="2" fill="currentColor" opacity="0.8" />
       </svg>
     </div>
-    <p data-i18n="loading.body">Charting 174 years of Atlantic and Pacific landfalls…</p>
+    <p data-i18n="loading.body" data-i18n-arg="175">Charting 175 years of Atlantic and Pacific landfalls…</p>
   </div>
 
   <!-- Keyboard shortcuts palette -->

@@ -37,7 +37,7 @@ import {
   youtubeUrl,
 } from './panel-impacts.js';
 import { renderStormEventsSummary } from './storm-events.js';
-import { clearRetrospectiveCone } from './cone-retro.js';
+import { clearRetrospectiveCone, coneEraOptions } from './cone-retro.js';
 import { clearAdvisoryReplay } from './advisory-replay.js';
 import { clearRiskTrajectories } from './art-mode.js';
 import { presentPressure, MISSING_METRIC } from './metric-presenters.js';
@@ -433,9 +433,7 @@ function render(storm, landfall, allStorms, advisoryReplay = null, renderSeq = s
           <div class="cone-retro-options">
             <label for="cone-retro-era">${t('coneRetro.era')}</label>
             <select id="cone-retro-era">
-              <option value="2015"${storm.year < 2020 ? ' selected' : ''}>2015</option>
-              <option value="2025"${storm.year >= 2020 && storm.year < 2026 ? ' selected' : ''}>2025</option>
-              <option value="2026"${storm.year >= 2026 ? ' selected' : ''}>2026</option>
+              ${coneEraOptions(storm.year)}
             </select>
             <label class="wf-toggle" id="cone-retro-ellipse-toggle" hidden>
               <input type="checkbox" id="cone-retro-ellipse">
@@ -457,9 +455,7 @@ function render(storm, landfall, allStorms, advisoryReplay = null, renderSeq = s
           <div class="cone-retro-options">
             <label for="art-mode-era">${t('coneRetro.era')}</label>
             <select id="art-mode-era" disabled>
-              <option value="2015"${storm.year < 2020 ? ' selected' : ''}>2015</option>
-              <option value="2025"${storm.year >= 2020 && storm.year < 2026 ? ' selected' : ''}>2025</option>
-              <option value="2026"${storm.year >= 2026 ? ' selected' : ''}>2026</option>
+              ${coneEraOptions(storm.year)}
             </select>
           </div>
           <p>${t('art.explainer')}</p>

@@ -84,7 +84,7 @@ DATASET_STATUSES = [
             "data/storms.json.gz",
         ],
         "status": "active",
-        "end_date": "2025-12-31",
+        "end_date": None,  # filled in from the tracks, which end with their last season
         "retirement_citation": None,
     },
     {
@@ -496,7 +496,10 @@ def build_metadata(source_summaries, stats, outputs, generated_at, source_commit
             "runtime": f"Python {platform.python_version()}",
         },
         "sources": source_summaries,
-        "datasets": DATASET_STATUSES,
+        "datasets": [
+            {**row, "end_date": f"{stats['year_range'][1]}-12-31"} if row["id"] == "hurdat2" else row
+            for row in DATASET_STATUSES
+        ],
         "coverage": {
             "year_range": stats.get("year_range", [None, None]),
             "storm_count": stats.get("total_storms"),

@@ -10,7 +10,7 @@
 export default {
   // Header & navigation
   'header.title': 'HurricaneMap',
-  'header.subtitle': 'Atlas de 174 años de huracanes que azotaron Estados Unidos',
+  'header.subtitle': 'Atlas de {0} años de huracanes que azotaron Estados Unidos',
   'header.btn.settings': 'Configuración',
   'header.btn.info': 'Acerca de',
   'header.btn.stats': 'Estadísticas',
@@ -526,7 +526,7 @@ export default {
   'stats.deadliest': 'Más mortífero',
   'stats.costliest': 'Más costoso',
   'stats.climatologyChart': 'Climatología anual',
-  'climatology.loading': 'Calculando la climatología de 174 años…',
+  'climatology.loading': 'Calculando la climatología de {0} años…',
   'stats.decadeTrends': 'Tendencias por década',
   'stats.climateTrends': 'Tendencias climáticas',
   'stats.decadeColumn': 'Década',
@@ -663,7 +663,7 @@ export default {
 
   // Onboarding
   'onboarding.welcome': 'Bienvenido a HurricaneMap',
-  'onboarding.welcomeBody': 'Explora 174 años de huracanes y tormentas tropicales que azotaron Estados Unidos. Cada punto es un evento HURDAT2 de la NOAA.',
+  'onboarding.welcomeBody': 'Explora {0} años de huracanes y tormentas tropicales que azotaron Estados Unidos. Cada punto es un evento HURDAT2 de la NOAA.',
   'onboarding.filters': 'Filtrar el catálogo',
   'onboarding.filtersBody': 'Filtra el mapa por año, categoría Saffir-Simpson, estado de EE.UU. o nombre del huracán.',
   'onboarding.stats': 'Panel de estadísticas',
@@ -1115,7 +1115,7 @@ export default {
   'about.hurricaneLandfalls': 'Toques de tierra de huracán',
   'about.generated': 'Generado',
   'loading.label': 'Cargando datos de HurricaneMap',
-  'loading.body': 'Trazando 174 años de toques de tierra del Atlántico y el Pacífico…',
+  'loading.body': 'Trazando {0} años de toques de tierra del Atlántico y el Pacífico…',
   'shortcuts.title': 'Atajos de teclado',
   'shortcuts.close': 'Cerrar paleta de atajos',
   'shortcuts.global': 'Global',

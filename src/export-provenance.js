@@ -9,7 +9,7 @@ const APP_VERSION = '1.11.1';
 const RELEASE = Object.freeze({
   generated_at_utc: '2026-12-23T00:00:00Z',
   source_commit: '0cbd5d23c9225afa0237515fbfd9135f72671e12',
-  manifest_sha256: '657776d4ad6696b5e2ecf98c79f0553301baa0fd2c70e3179a270703b36e0390',
+  manifest_sha256: '990f0bbcbd5cc52829127adc45a51346b0a044725f5865698ed28743c8e3bec6',
   algorithm: 'SHA-256',
 });
 
@@ -126,6 +126,9 @@ const COVERAGE = Object.freeze({
     Object.freeze({ id: 'glossary', value_status: 'final', lifecycle_status: 'active', basins: [], year_range: null, end_date: null, availability: Object.freeze({ runnable: true, records: 20, storms: null, frames: null, advisories: null, marks: null }) }),
   ]),
 });
+
+/** First and last season of the bundled archive, for code that runs before metadata.json loads. */
+export const CATALOG_YEAR_RANGE = Object.freeze([...COVERAGE.catalog.year_range]);
 
 const ALL_ARTIFACT_PATHS = Object.freeze(Object.keys(ARTIFACTS));
 

@@ -2,7 +2,7 @@
 // US-landfall count, 1851-present. Surfaces in the stats panel as a third
 // chart-style block. Computes once on first render and caches; cache survives
 // for the life of the page session.
-import { getLandfalls, ensureStormsLoaded, getStorm } from './data.js';
+import { getLandfalls, ensureStormsLoaded, getSeasonCount, getStorm } from './data.js';
 import { computeACE } from './metrics.js';
 import { escapeHtml } from './html-utils.js';
 import { t } from './i18n.js';
@@ -63,7 +63,7 @@ async function buildClimatology() {
 // (top 3 ACE years) with vertical guide lines.
 export async function renderClimatologyChart(host) {
   if (!host) return;
-  host.innerHTML = `<div class="clim-loading">${t('climatology.loading')}</div>`;
+  host.innerHTML = `<div class="clim-loading">${t('climatology.loading', getSeasonCount())}</div>`;
   const { series, yearMin, yearMax } = await buildClimatology();
 
   const W = 640, H = 220;

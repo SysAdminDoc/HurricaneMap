@@ -14,6 +14,18 @@ import {
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
 
 const RADII_URL = new URL('../data/cone-radii.json', import.meta.url);
+
+// The cone sizes offered, each with the first season it suits. NHC sizes a
+// cone from the five seasons before it.
+const CONE_ERAS = [['2015', -Infinity], ['2025', 2020], ['2026', 2026]];
+
+export function coneEraOptions(stormYear) {
+  const suited = CONE_ERAS.findLast(([, from]) => stormYear >= from)[0];
+  return CONE_ERAS
+    .map(([era]) => `<option value="${era}"${era === suited ? ' selected' : ''}>${era}</option>`)
+    .join('');
+}
+
 let radiiPromise = null;
 let layerGroup = null;
 let layerMap = null;

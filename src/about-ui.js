@@ -75,7 +75,7 @@ export function createAboutRenderer({
     const detected = validation.detected;
     const truthCount = validation.ground_truth.record_count;
     // The weakest decade is the honest headline for a check that now runs over
-    // the whole record: an average across 174 years hides the era that is
+    // the whole record: an average across every season hides the era that is
     // actually worst, and the era that is worst is the one worth stating.
     const scored = (validation.per_decade || []).filter(row => typeof row.recall === 'number');
     const weakest = scored.length

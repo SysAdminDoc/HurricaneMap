@@ -5,6 +5,7 @@
 import { ensureStormsLoaded, getAllStorms } from './data.js';
 import { t } from './i18n.js';
 import { activateDialogFocus } from './dialog-focus.js';
+import { YEAR_FALLBACK_MAX, YEAR_FALLBACK_MIN } from './url-state.js';
 
 export const POSTER_WIDTH = 1800;
 export const POSTER_HEIGHT = 1200;
@@ -76,8 +77,8 @@ export function posterColor(wind, light = false) {
 }
 
 function filterLabel(filters, stormCount) {
-  const start = Number(filters?.yearMin) || 1851;
-  const end = Number(filters?.yearMax) || 2025;
+  const start = Number(filters?.yearMin) || YEAR_FALLBACK_MIN;
+  const end = Number(filters?.yearMax) || YEAR_FALLBACK_MAX;
   const parts = [t('poster.years', start, end)];
   if (filters?.state) parts.push(String(filters.state));
   const categories = [...(filters?.categories || [])];
@@ -208,7 +209,7 @@ export async function downloadPosterPng() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `HurricaneMap-tracks-${latest.filters.yearMin || 1851}-${latest.filters.yearMax || 2025}.png`;
+  link.download = `HurricaneMap-tracks-${latest.filters.yearMin || YEAR_FALLBACK_MIN}-${latest.filters.yearMax || YEAR_FALLBACK_MAX}.png`;
   document.body.appendChild(link);
   link.click();
   link.remove();

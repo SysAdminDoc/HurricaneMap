@@ -199,9 +199,9 @@ export function initLocaleReady() {
 
 export function translateStaticElements() {
   for (const el of document.querySelectorAll('[data-i18n]')) {
-    const key = el.dataset.i18n;
+    const { i18n: key, i18nArg: arg } = el.dataset;
     if (!key) continue;
-    const translated = t(key);
+    const translated = arg === undefined ? t(key) : t(key, arg);
     if (translated !== key) el.textContent = translated;
   }
   for (const el of document.querySelectorAll('[data-i18n-html]')) {
