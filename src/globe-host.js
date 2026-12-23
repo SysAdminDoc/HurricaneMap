@@ -1,5 +1,5 @@
 const PROTOCOL = 'hm-globe-v1';
-const CESIUM_VERSION = '1.145';
+const CESIUM_VERSION = '1.148.1';
 const CESIUM_BASE_URL = `https://cesium.com/downloads/cesiumjs/releases/${CESIUM_VERSION}/Build/Cesium/`;
 const CESIUM_JS_URL = `${CESIUM_BASE_URL}Cesium.js`;
 const CESIUM_CSS_URL = `${CESIUM_BASE_URL}Widgets/widgets.css`;
@@ -160,7 +160,7 @@ function loadCesium() {
 
     const script = document.createElement('script');
     script.src = CESIUM_JS_URL;
-    script.integrity = 'sha384-1G42k2yKVnUMrgZBHAlf+pQXOrpQdoo/lqzpebarn4Wamb2UgdZSZWtWEYfVP3sO';
+    script.integrity = 'sha384-NjnfFmgGsZtIySUfjWCAj8vyIDsmBcVTfQir26MMRe9pYb7nAJQbnclZdJ0QaMSp';
     script.crossOrigin = 'anonymous';
     script.async = true;
     script.onload = () => window.Cesium ? resolve(window.Cesium) : reject(new Error('Cesium global missing'));

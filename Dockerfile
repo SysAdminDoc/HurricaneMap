@@ -1,4 +1,4 @@
-FROM python:3.14-alpine@sha256:c6ead215bfd31f1e433d968853b7a769989117115b728874824e6c0a27cb96fc
+FROM python:3.14-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
 
 LABEL org.opencontainers.image.title="HurricaneMap"
 LABEL org.opencontainers.image.description="Static NOAA HURDAT2 hurricane landfall map served by a CSP-aware Python static server"

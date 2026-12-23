@@ -22,6 +22,19 @@ export function isWithinDaysOfToday(lfDate, targetMonthDay, daysOffset = 7) {
   return diff <= daysOffset;
 }
 
+/** The first month-day after `targetMonthDay`, wrapping past New Year, that has a landfall. */
+export function nextLandfallMonthDay(dates, targetMonthDay) {
+  const { month, day } = monthDayParts(targetMonthDay);
+  const target = calendarDayOfYear(month, day);
+  let best = null;
+  for (const value of dates) {
+    const date = new Date(value);
+    const ahead = (calendarDayOfYear(date.getUTCMonth(), date.getUTCDate()) - target + 366) % 366;
+    if (ahead > 0 && (!best || ahead < best.ahead)) best = { ahead, monthDay: date.toISOString().slice(5, 10) };
+  }
+  return best?.monthDay ?? null;
+}
+
 export function calendarDistanceDays(lfDate, targetMonthDay) {
   const date = new Date(lfDate);
   const { month, day } = monthDayParts(targetMonthDay);

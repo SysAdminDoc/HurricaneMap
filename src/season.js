@@ -4,7 +4,7 @@
 import { getLandfalls, getStorm, getImpactsFor, ensureStormsLoaded, ensureOptionalData, categoryLabel, categoryStrength, getEnsoForYear } from './data.js';
 import { computeACE } from './metrics.js';
 import { getSetting } from './settings.js';
-import { inflateUSD, formatMillionsUSD } from './inflation.js';
+import { BASE_YEAR, inflateUSD, formatMillionsUSD } from './inflation.js';
 import { escapeHtml, formatStormName } from './html-utils.js';
 import { t } from './i18n.js';
 import { MISSING_METRIC } from './metric-presenters.js';
@@ -221,7 +221,7 @@ export async function refreshSeasonSummary({ yearMin, yearMax }) {
       const n = formatStormName(costliest.storm.name);
       const mode = getSetting('damageMode');
       cHost.classList.remove('ss-loading');
-      const adjLabel = mode === 'real' ? `${formatMillionsUSD(costliest.value)} <span class="ss-meta">(2024 USD)</span>` : `${formatMillionsUSD(costliest.value)} <span class="ss-meta">${costliest.storm.year} USD</span>`;
+      const adjLabel = mode === 'real' ? `${formatMillionsUSD(costliest.value)} <span class="ss-meta">(${BASE_YEAR} USD)</span>` : `${formatMillionsUSD(costliest.value)} <span class="ss-meta">${costliest.storm.year} USD</span>`;
       cHost.innerHTML = `${escapeHtml(n)} ${costliest.storm.year} <span class="ss-meta">— ${adjLabel}</span>`;
     } else {
       cHost.classList.remove('ss-loading');

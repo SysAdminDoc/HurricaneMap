@@ -1,6 +1,6 @@
 // P12.1 — Publication-ready export: One-click export of filtered dataset as CSV with documentation
 
-import { getLandfalls, filterLandfalls, getCoverageYearRange } from './data.js';
+import { getLandfalls, filterLandfalls, getCoverageYearRange, getMetadata } from './data.js';
 import { csvEscape } from './csv.js';
 import { buildExportProvenance } from './export-provenance.js';
 import { buildCitation, citationCommentLines } from './citation.js';
@@ -144,6 +144,30 @@ export function exportPublicationCSV(filters) {
   const result = buildPublicationCSV(filters);
   downloadCSV(result.csv, result.filename);
   return result;
+}
+
+/** One row per year of the record, counting landfalls by category as the statistics panel does. */
+export function buildLandfallsPerYearCSV(landfalls, { years, sources }) {
+  const counts = new Map();
+  for (let year = years[0]; year <= years[1]; year++) counts.set(year, [0, 0, 0, 0, 0, 0]);
+  for (const { year, category } of landfalls) counts.get(year)[Math.max(0, category)]++;
+  const total = row => row.reduce((sum, count) => sum + count, 0);
+  return [
+    `# U.S. landfalls per year, ${years[0]}-${years[1]}, from NOAA NHC HURDAT2 (${sources.map(source => `${source.source_file}, ${source.source_date}`).join('; ')})`,
+    '# A storm counts once for every landfall, so a storm that came ashore twice adds two.',
+    '# tropical_storm_or_below includes tropical depressions.',
+    'year,tropical_storm_or_below,cat1,cat2,cat3,cat4,cat5,total',
+    ...[...counts].map(([year, row]) => [year, ...row, total(row)].join(',')),
+    '',
+  ].join('\n');
+}
+
+export function exportLandfallsPerYear() {
+  const years = getCoverageYearRange();
+  downloadCSV(
+    buildLandfallsPerYearCSV(getLandfalls(), { years, sources: getMetadata()?.sources ?? [] }),
+    `HurricaneMap-landfalls-per-year-${years.join('-')}.csv`,
+  );
 }
 
 function downloadCSV(content, filename) {

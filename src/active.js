@@ -43,7 +43,7 @@ import {
   reportOptionalFeedResult,
 } from './optional-feeds.js';
 import { feedStatusColumn, mountFloatingFeedStatus } from './optional-feed-ui.js';
-import { isMissingProxyRoute, nhcProxyUrl, reportNhcProxyAvailability } from './nhc-proxy.js';
+import { hostCannotRelay, isMissingProxyRoute, nhcProxyUrl, reportNhcProxyAvailability } from './nhc-proxy.js';
 import { fetchSummaryActiveStorms } from './nhc-summary.js';
 
 const L = window.L;
@@ -69,7 +69,7 @@ let pollTimer = null;
 let pollingStarted = false;
 let consecutiveFailures = 0;
 // Settled once per page load by the first probe that gets an untagged 404.
-let relayAbsent = false;
+let relayAbsent = hostCannotRelay();
 
 /** The element the feed fills, created before anything names it. */
 function ensureBadgeElement() {
@@ -293,7 +293,10 @@ async function fetchCurrentStorms() {
   // The relay's absence is a property of the deployment, not of this poll. The
   // first probe settles it; asking again every hour would reproduce the same
   // console 404 for the life of the tab.
-  if (relayAbsent) return fetchSummaryStorms();
+  if (relayAbsent) {
+    reportNhcProxyAvailability(false);
+    return fetchSummaryStorms();
+  }
   try {
     const result = await tryFetch(nhcProxyUrl('/nhc/CurrentStorms.json'));
     // First one through the door tells the other feeds what it found. A

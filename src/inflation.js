@@ -4,7 +4,7 @@
 // Base for adjustment is 2024 (most recent complete year).
 //
 // Used to scale `data/impacts.json` damage figures (nominal millions USD
-// at year-of-storm) into 2024 USD for fair cross-era comparison.
+// at year-of-storm) into 2025 USD for fair cross-era comparison.
 //
 // Methodology: real_2024 = nominal * (CPI_2024 / CPI_year)
 // Edge case: storms before 1850 fall back to nominal (no CPI data).
@@ -47,9 +47,10 @@ const CPI = {
   2010: 218.056, 2011: 224.939, 2012: 229.594, 2013: 232.957, 2014: 236.736,
   2015: 237.017, 2016: 240.007, 2017: 245.120, 2018: 251.107, 2019: 255.657,
   2020: 258.811, 2021: 270.970, 2022: 292.655, 2023: 304.702, 2024: 313.689,
+  2025: 321.943,
 };
 
-const BASE_YEAR = 2024;
+export const BASE_YEAR = 2025;
 const BASE_CPI = CPI[BASE_YEAR];
 
 export const NCEI_BILLIONS_DATASET_ID = 'ncei-billions';

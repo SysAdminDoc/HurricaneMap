@@ -32,6 +32,12 @@ export function isMissingProxyRoute(response) {
   return !tag;
 }
 
+// GitHub Pages serves files and nothing else, so asking it for the relay can
+// only ever log a 404.
+export function hostCannotRelay(hostname = globalThis.location?.hostname) {
+  return /\.github\.io$/i.test(hostname || '');
+}
+
 // Whether this deployment has the relay, answered once per page load. The
 // active-storm poll is the first thing to touch a /nhc/ route, so it reports
 // what it found and every other feed reads that instead of 404ing again on its

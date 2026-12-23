@@ -10,7 +10,7 @@ import {
   MARINE_HORIZONS,
   parseMarineWarningKml,
 } from '../src/marine-warnings.js';
-import { isMissingProxyRoute, nhcProxyUrl } from '../src/nhc-proxy.js';
+import { hostCannotRelay, isMissingProxyRoute, nhcProxyUrl } from '../src/nhc-proxy.js';
 import {
   SUMMARY_LAYERS,
   buildSummaryQueryUrl,
@@ -199,6 +199,9 @@ assert.equal(isMissingProxyRoute({ status: 404 }), true, 'a 404 with no readable
 // Outside a browser there is no base to resolve against, so the canonical
 // worker route is returned unchanged and the worker tests still read it.
 assert.equal(nhcProxyUrl('/nhc/CurrentStorms.json'), '/nhc/CurrentStorms.json');
+assert.equal(hostCannotRelay('sysadmindoc.github.io'), true);
+assert.equal(hostCannotRelay('hurricanes.example.workers.dev'), false);
+assert.equal(hostCannotRelay(undefined), false);
 
 // ---------------------------------------------------------------------------
 // The CORS-open summary MapServer, which is what a deployment with no relay

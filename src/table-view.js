@@ -165,7 +165,7 @@ function render(landfalls) {
   }
 
   body.innerHTML = `
-    <div class="table-view-scroll">
+    <div class="table-view-scroll" tabindex="0" role="region" aria-labelledby="table-view-title">
       <table class="table-view-table" role="table" aria-label="${escapeHtml(t('table.filteredLabel'))}">
         <thead>
           <tr>${th('year')}${th('name')}${th('category')}${th('state')}${th('wind')}${th('pres', 'pressure')}</tr>

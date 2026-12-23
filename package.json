@@ -11,7 +11,7 @@
     "url": "git+https://github.com/SysAdminDoc/HurricaneMap.git"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=24"
   },
   "scripts": {
     "check:syntax": "node scripts/check-syntax.mjs",
@@ -78,6 +78,7 @@
     "test:decade-trends": "node scripts/test-decade-trends.mjs",
     "test:radar": "node scripts/test-radar.mjs",
     "test:fema": "node scripts/test-fema.mjs",
+    "test:landfalls-per-year": "node scripts/test-landfalls-per-year.mjs",
     "test:on-this-date": "node scripts/test-on-this-date.mjs",
     "test:geodesy": "node scripts/test-geodesy.mjs && node scripts/python.mjs scripts/test-geodesy-python.py",
     "test:network-timeouts": "node scripts/test-network-timeouts.mjs",

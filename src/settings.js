@@ -20,7 +20,7 @@ const DEFAULTS = {
   theme: 'dark',           // 'dark' | 'light' | 'system'
   palette: 'default',      // 'default' (Catppuccin) | 'colorblind' (ColorBrewer YlOrRd)
   trackColorBy: 'category', // What a track segment's colour encodes
-  damageMode: 'real',      // 'nominal' | 'real' (CPI-adjusted to 2024 USD)
+  damageMode: 'real',      // 'nominal' | 'real' (CPI-adjusted to 2025 USD)
   nhcForecastCone: true,   // Show official NHC forecast cone/track for active storms
   nhcOutlook: true,        // Show NHC Graphical Tropical Weather Outlook disturbance points
   provisionalSeason: true, // Show the season HURDAT2 does not hold yet

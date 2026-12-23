@@ -64,7 +64,7 @@ export default {
   'settings.damageMode': 'Chif domaj',
   'settings.damageHelp': 'Konpare pèt istorik jan yo rapòte yo oswa ajiste ak CPI.',
   'settings.damageModeNominal': 'Nominal',
-  'settings.damageMode2024': 'USD 2024',
+  'settings.damageModeReal': 'USD 2025',
   'settings.language': 'Lang',
   'settings.languageHelp': 'Mete etikèt yo ajou san chanje done yo.',
   'settings.highContrast': 'Gwo kontrast',
@@ -810,6 +810,7 @@ export default {
   'stats.unavailable': 'Estatistik pa disponib.',
   'stats.unavailableDetail': 'Done rezime a pa te chaje. Rafrechi paj la oswa verifye si fichye done yo ap sèvi.',
   'stats.landfallsByState': 'Touche tè pa eta',
+  'stats.perYearCsv': 'Telechaje touche tè pa ane (CSV)',
   'stats.landfallsByCategory': 'Touche tè pa kategori',
   'stats.noHitStates': 'Eta kotyè san okenn touche tè siklòn anrejistre',
   'stats.landfallsByDecade': 'Touche tè pa deseni',
@@ -840,12 +841,16 @@ export default {
   // Months
 
   // On this date / glossary
+  'onthisdate.month': 'Mwa',
+  'onthisdate.day': 'Jou',
+  'onthisdate.today': 'Tounen nan jodi a',
+  'onthisdate.next': 'Pwochen dat ki gen yon touche tè: {0}',
   'onthisdate.loading': 'Ap chèche touche tè istorik ki toupre jodi a…',
   'onthisdate.atState': 'nan {0}',
   'onthisdate.unnamedYear': '{0} san non',
   'onthisdate.showDetails': 'Montre tout detay siklòn nan',
   'onthisdate.meta': 'Fwa siklòn touche tè Ozetazini nan sèt jou kalandriye {0}.',
-  'onthisdate.emptyDetail': 'Pa gen okenn siklòn oswa tanpèt twopikal ki touche tè Ozetazini nan sèt jou kalandriye jodi a ({0}).',
+  'onthisdate.emptyDetail': 'Pa gen okenn siklòn oswa tanpèt twopikal ki touche tè Ozetazini nan sèt jou kalandriye {0}.',
 
   'state.unknown': 'Enkoni',
   'state.summary': 'Rezime eta a',
@@ -896,6 +901,7 @@ export default {
   'panel.femaServiceNote': 'Sous: OpenFEMA Disaster Declarations Summaries; yon kat ka gwoupe plizyè liy zòn yo deziyen.',
 
   // Impacts labels
+  'impacts.adjusted': 'USD {0} · {1} nominal',
   'impacts.fatalities': 'Viktim',
   'impacts.damage': 'Dega',
   'impacts.wikiSource': 'Sous: Wikipedya',

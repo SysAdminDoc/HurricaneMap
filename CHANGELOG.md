@@ -5,6 +5,13 @@ All notable changes to HurricaneMap.
 ## Unreleased
 
 ### Changed
+- The statistics panel has a download with one row per year since 1851, counting landfalls for tropical storms and each category.
+- "On this date" lets you pick any day. When a day has no landfalls nearby, it offers the next date that does.
+- Bars in the statistics panel are wide enough to compare, and the data table shows a shadow on the side where more columns are hidden.
+- Adjusted damage is in 2025 dollars.
+- The 3D globe uses Cesium 1.148.1, which carries a patched HTML sanitizer.
+- The GitHub Pages site no longer makes a request that could only fail.
+- Building from source needs Node.js 24 or newer.
 - The wind unit you pick now applies across the app. With mph selected, the storm panel, comparison, nearby search, intensity chart, color legend and forecast replay lead with mph and miles, and the panels keep knots in parentheses. Pick km/h and distances switch to kilometers. City pages list mph first too.
 - Tooltips on the storm panel's badges and speeds are translated into Spanish and Haitian Creole.
 - Storm tracks now come from the National Hurricane Center's September 2026 revision, which reworked 1971 to 1975. Eloise (1975) is a Category 3 in Florida instead of a tropical storm in Alabama, and Carmen (1974) is a Category 3 in Louisiana. Agnes (1972) in Florida, Edith (1971) in Louisiana and Fern (1971) in Texas are all Category 1. Iniki (1992) is a Category 4 in Hawaii.

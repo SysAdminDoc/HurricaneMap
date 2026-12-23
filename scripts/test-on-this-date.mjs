@@ -5,6 +5,7 @@ const {
   calendarDayOfYear,
   calendarDistanceDays,
   isWithinDaysOfToday,
+  nextLandfallMonthDay,
 } = await import('../src/on-this-date-utils.js');
 
 assert.equal(calendarDayOfYear(0, 15), 14, 'January day-of-year offset should be stable');
@@ -17,5 +18,10 @@ assert.equal(isWithinDaysOfToday('2024-07-23T12:00:00Z', '07-15'), false, 'a lan
 assert.equal(calendarDistanceDays('2024-07-22T12:00:00Z', '07-15'), 7, 'relative offset should preserve seven days');
 assert.equal(calendarDistanceDays('2024-07-08T12:00:00Z', '07-15'), -7, 'relative offset should preserve negative seven days');
 assert.equal(calendarDistanceDays('2024-01-02T12:00:00Z', '12-30'), 3, 'relative offset should wrap across New Year');
+
+const dates = ['1900-09-08T12:00:00Z', '1952-02-03T00:00:00Z', '1968-06-04T00:00:00Z'];
+assert.equal(nextLandfallMonthDay(dates, '12-23'), '02-03', 'the next anniversary should wrap past New Year');
+assert.equal(nextLandfallMonthDay(dates, '02-03'), '06-04', 'the next anniversary should skip the day on screen');
+assert.equal(nextLandfallMonthDay([], '02-03'), null);
 
 console.log('on-this-date calendar math ok (UTC day-of-year, America/New_York DST boundaries)');

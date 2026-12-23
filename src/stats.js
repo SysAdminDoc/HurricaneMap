@@ -8,6 +8,7 @@ import { computeClimateTrends } from './metrics.js';
 import { fetchSeasonalOutlook, renderOutlookBanner } from './seasonal-outlook.js';
 import { escapeHtml } from './html-utils.js';
 import { presentCategory } from './metric-presenters.js';
+import { exportLandfallsPerYear } from './export.js';
 import { summarizeImpactCoverage } from './impact-coverage.js';
 import { mountOptionalFeedStatus } from './optional-feed-ui.js';
 
@@ -89,6 +90,7 @@ function render() {
         <section class="stats-section stats-section--categories">
           <h3>${t('stats.landfallsByCategory')}</h3>
           ${catBars}
+          <button class="text-btn stats-per-year" type="button">${t('stats.perYearCsv')}</button>
         </section>
 
         <section class="stats-section stats-section--cold">
@@ -132,6 +134,7 @@ function render() {
       </div>
     </div>
   `;
+  body.querySelector('.stats-per-year').addEventListener('click', exportLandfallsPerYear);
   // Async-render the climatology chart and decade trends after the synchronous stats are mounted.
   const climHost = document.getElementById('climatology-chart');
   if (climHost) renderClimatologyChart(climHost).catch(e => {

@@ -1805,6 +1805,13 @@ label > input[type="checkbox"] {
   margin: 0 0 12px;
 }
 
+.otd-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
 .otd-list {
   list-style: none;
   padding: 0;
@@ -1923,6 +1930,7 @@ label > input[type="checkbox"] {
 }
 
 .bar-row .fill {
+  display: block;
   height: 100%;
   background: linear-gradient(90deg, var(--cat-2), var(--cat-4));
   transition: width 200ms ease;
@@ -7117,29 +7125,10 @@ body.side-panel-open .leaflet-top.leaflet-right {
     font-size: 10.5px;
   }
 
-  .stats-panel .stats-section--states,
-  .stats-panel .stats-section--decades {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 8px;
-    row-gap: 1px;
-    align-items: start;
-  }
-
-  .stats-panel .stats-section--states > h3,
-  .stats-panel .stats-section--decades > h3 {
-    grid-column: 1 / -1;
-  }
-
-  /* Two of these sit side by side in a grid whose tracks are about 106px wide.
-     The row's own minimums came to 56 + 20 + 24 plus two 8px gaps, which is
-     116px, so every row overflowed its track and the count ran into the label
-     of the column beside it: the panel read "273Texas". The label and the bar
-     can both shrink now, the count sizes itself, and the gaps are tighter. */
   .stats-panel .stats-section--states .bar-row,
   .stats-panel .stats-section--decades .bar-row {
     display: grid;
-    grid-template-columns: minmax(0, 72px) minmax(12px, 1fr) auto;
+    grid-template-columns: minmax(0, 88px) minmax(0, 1fr) auto;
     column-gap: 6px;
     min-width: 0;
     margin-bottom: 1px;
@@ -7816,14 +7805,24 @@ body.side-panel-open .leaflet-top.leaflet-right {
 
 .table-view-header h2 { margin: 0; color: var(--text); font-size: 16px; font-weight: 700; }
 
-.table-view-scroll { flex: 1; max-height: calc(100% - 48px); overflow: auto; }
+/* A shadow on whichever side still has columns out of view. */
+.table-view-scroll {
+  flex: 1;
+  max-height: calc(100% - 48px);
+  overflow: auto;
+  background:
+    linear-gradient(to right, var(--base) 30%, transparent) left / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--base) 30%, transparent) right / 40px 100% no-repeat local,
+    linear-gradient(to right, var(--ink-link), transparent) left / 12px 100% no-repeat scroll,
+    linear-gradient(to left, var(--ink-link), transparent) right / 12px 100% no-repeat scroll;
+}
 
 .table-view-table { width: 100%; border-collapse: collapse; color: var(--text); font-size: 13px; }
 
 .table-view-table th {
   position: sticky;
   top: 0;
-  padding: 8px 10px;
+  padding: 8px 7px;
   border-bottom: 2px solid var(--surface0);
   background: var(--mantle);
   color: var(--subtext);
@@ -7837,7 +7836,7 @@ body.side-panel-open .leaflet-top.leaflet-right {
 
 .table-view-table th:hover { color: var(--text); }
 
-.table-view-table td { padding: 6px 10px; border-bottom: 1px solid var(--surface0); white-space: nowrap; }
+.table-view-table td { padding: 6px 7px; border-bottom: 1px solid var(--surface0); white-space: nowrap; }
 
 .table-view-table tr[data-sid] { cursor: pointer; }
 

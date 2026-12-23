@@ -67,7 +67,7 @@ export default {
   'settings.damageMode': 'Cifras de daños',
   'settings.damageHelp': 'Compara pérdidas históricas como fueron reportadas o ajustadas por IPC.',
   'settings.damageModeNominal': 'Nominal',
-  'settings.damageMode2024': 'USD 2024',
+  'settings.damageModeReal': 'USD 2025',
   'settings.language': 'Idioma',
   'settings.languageHelp': 'Actualiza las etiquetas sin cambiar los datos.',
   'settings.highContrast': 'Modo de alto contraste',
@@ -556,6 +556,7 @@ export default {
   'stats.unavailable': 'Estadísticas no disponibles.',
   'stats.unavailableDetail': 'El conjunto de datos de resumen no se cargó. Actualiza la página o comprueba que los archivos de datos se estén sirviendo.',
   'stats.landfallsByState': 'Toques de tierra por estado',
+  'stats.perYearCsv': 'Descargar toques de tierra por año (CSV)',
   'stats.landfallsByCategory': 'Toques de tierra por categoría',
   'stats.noHitStates': 'Estados costeros sin toques de tierra de huracán registrados',
   'stats.landfallsByDecade': 'Toques de tierra por década',
@@ -647,9 +648,13 @@ export default {
 
   // On this date
   'onthisdate.title': 'Esta fecha en la historia',
-  'onthisdate.meta': 'Toques de tierra registrados dentro de siete días calendario de {0}.',
+  'onthisdate.meta': 'Toques de tierra registrados dentro de siete días calendario del {0}.',
   'onthisdate.empty': 'Sin aniversarios cercanos de toque de tierra.',
-  'onthisdate.emptyDetail': 'Ningún toque de tierra registrado cae dentro de siete días calendario de hoy ({0}).',
+  'onthisdate.emptyDetail': 'Ningún toque de tierra registrado cae dentro de siete días calendario del {0}.',
+  'onthisdate.month': 'Mes',
+  'onthisdate.day': 'Día',
+  'onthisdate.today': 'Volver a hoy',
+  'onthisdate.next': 'Próxima fecha con un toque de tierra: {0}',
   'onthisdate.loading': 'Buscando toques de tierra históricos cerca de hoy…',
   'onthisdate.atState': 'en {0}',
   'onthisdate.unnamedYear': '{0} sin nombre',
@@ -918,6 +923,7 @@ export default {
   'panel.femaServiceNote': 'Fuente: OpenFEMA Disaster Declarations Summaries; una tarjeta puede agrupar varias filas de áreas designadas.',
 
   // Impacts labels
+  'impacts.adjusted': 'USD de {0} · {1} nominal',
   'impacts.fatalities': 'Víctimas mortales',
   'impacts.damage': 'Daños',
   'impacts.wikiSource': 'Fuente: Wikipedia',

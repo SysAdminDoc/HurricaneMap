@@ -101,8 +101,8 @@ const report = generateStatisticalReport(exportFilters, {
 assert.equal(report.provenance.schema_version, 1);
 assert.match(report.markdown, /## Release Provenance/);
 
-const futureDamage = inflateUSD(125, 2025);
-assert.deepEqual(futureDamage, { real: 125, factor: 1, baseYear: 2025, currentDollars: true });
+const futureDamage = inflateUSD(125, 2026);
+assert.deepEqual(futureDamage, { real: 125, factor: 1, baseYear: 2026, currentDollars: true });
 
 // This used to assert statefips === '22,LOUISIANA,28,MISSISSIPPI,12,FLORIDA'.
 // That assertion was wrong: it pinned the shape of a parameter the destination

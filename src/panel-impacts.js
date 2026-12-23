@@ -66,7 +66,7 @@ export function renderImpactsBlock(storm, im = getImpactsFor(storm.id)) {
         if (r) {
           valueHTML = r.currentDollars
             ? `${formatMillionsUSD(r.real)} <span class="im-adj">(${storm.year} USD)</span>`
-            : `${formatMillionsUSD(r.real)} <span class="im-adj">(2024 USD · ${formatMillionsUSD(nominalM)} nominal)</span>`;
+            : `${formatMillionsUSD(r.real)} <span class="im-adj">(${t('impacts.adjusted', r.baseYear, formatMillionsUSD(nominalM))})</span>`;
         }
       } else if (mode === 'nominal' && nominalM != null) {
         valueHTML = `${formatMillionsUSD(nominalM)} <span class="im-adj">(${storm.year || ''} USD)</span>`;
@@ -91,10 +91,12 @@ export function renderImpactsBlock(storm, im = getImpactsFor(storm.id)) {
   const billionsState = getBundledDatasetState(billionsStatus, isDatasetAvailable(NCEI_BILLIONS_DATASET_ID));
   const billionsEndYear = seriesEndYear(billionsStatus);
   if (billions && Number.isFinite(billions.cost_cpi_musd)) {
+    // NCEI's retired series stops at 2024 dollars.
+    const nceiCost = inflateUSD(billions.cost_cpi_musd, 2024);
     const deaths = Number.isFinite(billions.deaths)
       ? ` · ${billions.deaths.toLocaleString(getDateLocale())} ${t('impacts.deaths')}`
       : '';
-    rows.push(`<div class="im-row"><span class="im-label">${t('impacts.ncei')}</span><span class="im-value">${formatMillionsUSD(billions.cost_cpi_musd)} <span class="im-adj">(2024 USD${deaths})</span></span></div>`);
+    rows.push(`<div class="im-row"><span class="im-label">${t('impacts.ncei')}</span><span class="im-value">${formatMillionsUSD(nceiCost.real)} <span class="im-adj">(${nceiCost.baseYear} USD${deaths})</span></span></div>`);
     sources.push(`<a href="https://www.ncei.noaa.gov/access/billions/" target="_blank" rel="noopener">${t('impacts.nceiSource')}</a>`);
   } else if (billionsState === 'closed' && Number.isInteger(billionsEndYear) && Number(storm.year) > billionsEndYear) {
     rows.push(`<div class="im-row im-row--closed"><span class="im-label">${t('impacts.ncei')}</span><span class="im-value">${t('impacts.nceiClosed', billionsEndYear)}</span></div>`);
