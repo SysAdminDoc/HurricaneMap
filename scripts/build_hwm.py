@@ -5,8 +5,8 @@ Observed peak-water elevations surveyed after flood events — the ground truth
 to pair with the modeled SLOSH MOM overlay. Coverage is systematic from
 ~2005 (Katrina era) onward.
 
-API: https://stn.wim.usgs.gov/STNServices/ (CORS *, but preprocessed here so
-the layer works offline). Use GET only — HEAD requests 500.
+API: https://api.waterdata.usgs.gov/stnservices/ (preprocessed here so the layer
+works offline). It replaced stn.wim.usgs.gov/STNServices, which now returns 404.
 
 Outputs:
   data/surge-obs/index.json          storm_id -> {event, count}
@@ -21,14 +21,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "surge-obs"
-BASE = "https://stn.wim.usgs.gov/STNServices"
+BASE = "https://api.waterdata.usgs.gov/stnservices"
 YEAR_NAME_RE = re.compile(r"\b(19|20)\d{2}\b")
 
 
 def get_json(url, retries=3):
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "HurricaneMap-build"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; data-build)"})
             with urllib.request.urlopen(req, timeout=120) as resp:
                 return json.load(resp)
         except Exception as error:
@@ -66,18 +66,18 @@ def match_event(event_name, storm_index):
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     storm_index = load_storm_index()
-    events = get_json(f"{BASE}/Events.json")
+    events = get_json(f"{BASE}/events/")
     matched = []
     for event in events:
-        storm_id = match_event(event.get("event_name", ""), storm_index)
+        storm_id = match_event(event.get("name", ""), storm_index)
         if storm_id:
-            matched.append((event["event_id"], event["event_name"], storm_id))
+            matched.append((event["id"], event["name"], storm_id))
     print(f"{len(matched)} STN events matched to landfalling storms")
 
     index = {}
     for event_id, event_name, storm_id in sorted(matched, key=lambda m: m[2]):
         try:
-            hwms = get_json(f"{BASE}/Events/{event_id}/HWMs.json")
+            hwms = get_json(f"{BASE}/hwms/filteredhwms/?event={event_id}")
         except Exception as error:
             print(f"  SKIP {event_name}: {error}")
             continue
@@ -88,7 +88,7 @@ def main():
             elev = hwm.get("elev_ft")
             if lat is None or lon is None or elev is None:
                 continue
-            env = "R" if str(hwm.get("hwm_environment", "")).lower().startswith("r") else "C"
+            env = "R" if str(hwm.get("environment", "")).lower().startswith("r") else "C"
             points.append([round(float(lat), 5), round(float(lon), 5), round(float(elev), 2), env])
         if len(points) < 5:
             print(f"  skip {event_name} -> {storm_id}: only {len(points)} usable marks")

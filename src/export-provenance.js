@@ -9,7 +9,7 @@ const APP_VERSION = '1.11.1';
 const RELEASE = Object.freeze({
   generated_at_utc: '2026-12-23T00:00:00Z',
   source_commit: '0cbd5d23c9225afa0237515fbfd9135f72671e12',
-  manifest_sha256: '8e385e1c344c9f551b6c55f4fed2d73e82e19297ab0c1aacfd5eeeca5519e625',
+  manifest_sha256: '657776d4ad6696b5e2ecf98c79f0553301baa0fd2c70e3179a270703b36e0390',
   algorithm: 'SHA-256',
 });
 
@@ -24,8 +24,8 @@ const ARTIFACTS = Object.freeze({
   }),
   'data/coverage.json': Object.freeze({
     path: 'data/coverage.json',
-    bytes: 18099,
-    sha256: '19f8cb64cfc8e6288e269036243a75e96cc81e3a38ec67c60c350089681e5cff',
+    bytes: 18105,
+    sha256: '1b27de25739d331b3aeb2622ce0aa35c3e9331f916632a0343abf45b75fcaeb7',
     source_url: 'https://github.com/SysAdminDoc/HurricaneMap',
     source_date: '2026-12-23',
     schema_version: 1,

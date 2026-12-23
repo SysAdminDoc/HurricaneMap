@@ -194,7 +194,7 @@ export async function buildCoverage({ root: base = root } = {}) {
         notes: ['Only in-coverage frames are archived; missing local frames may use the online IEM fallback when available.'],
       }),
       dataset('hwm', {
-        sources: [source('USGS Short-Term Network observed high-water marks', 'https://stn.wim.usgs.gov/STNServices/', artifactByPath.get('data/surge-obs/index.json')?.source_date || metadata.generated_at_utc.slice(0, 10))],
+        sources: [source('USGS Short-Term Network observed high-water marks', 'https://api.waterdata.usgs.gov/stnservices/', artifactByPath.get('data/surge-obs/index.json')?.source_date || metadata.generated_at_utc.slice(0, 10))],
         basins: basinsFromIds(hwmStormIds),
         year_range: yearRange(hwmStormIds.map(id => hwm[id].event.match(/\b(19|20)\d{2}\b/)?.[0])),
         availability: availability({ storms: hwmStormIds.length, marks: hwmMarks, detail: `${hwmMarks} observed marks across ${hwmStormIds.length} matched storm events; absent marks are unavailable.` }),

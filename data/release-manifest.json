@@ -75,8 +75,8 @@
     },
     {
       "path": "data/coverage.json",
-      "bytes": 18099,
-      "sha256": "19f8cb64cfc8e6288e269036243a75e96cc81e3a38ec67c60c350089681e5cff",
+      "bytes": 18105,
+      "sha256": "1b27de25739d331b3aeb2622ce0aa35c3e9331f916632a0343abf45b75fcaeb7",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -85,7 +85,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "3c2d0f865d6d7dbaa5678fe6f0b88ea0b11af3859fe2bf36fff5ad30f0941126",
+      "sha256": "0192245923bd2abf531e3b88b5d47dc7d8e6ddd331e100f419f69552d3f5e8f7",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -15529,7 +15529,7 @@
     {
       "path": "data/stac/items/hurdat2.json",
       "bytes": 4539,
-      "sha256": "da43a687e1c84d3ba3c986f684504a18d35288f498a9c77e66793fbe6ec43041",
+      "sha256": "d89129fe0a8903226e6804053de7828c49ece4a0940b61739146911ecef3cc5f",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",

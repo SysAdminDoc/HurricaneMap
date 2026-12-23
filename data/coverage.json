@@ -505,7 +505,7 @@
       "sources": [
         {
           "name": "USGS Short-Term Network observed high-water marks",
-          "url": "https://stn.wim.usgs.gov/STNServices/",
+          "url": "https://api.waterdata.usgs.gov/stnservices/",
           "revision_date": "2026-07-09"
         }
       ],
