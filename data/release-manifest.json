@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at_utc": "2026-12-23T00:00:00Z",
-  "source_commit": "985c51585891967d542375faba429b5ae4ddf9c7",
+  "source_commit": "bde4dbc00cecbc7b0003690627609a8c417c0265",
   "algorithm": "SHA-256",
   "hand_maintained": {
     "refreshed_utc": "2026-12-23",
@@ -81,7 +81,7 @@
     {
       "path": "data/coverage.json",
       "bytes": 19202,
-      "sha256": "6eb40542ba350fa719b5bd5340b9aa59288f3d1fc8d8e3d11fcbfc3cd80dfcea",
+      "sha256": "0b27b36d90aab23c88fa8283de1b4eff4f132218f2d82f635f6de0fd1cf43c0b",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -90,7 +90,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "af887a610c474fe432fb011e4054bf8532862b421147717c440c210fca9efa1c",
+      "sha256": "3f5fcc0c70fa35ba0773bd630a9b96af7deae20c06dadf304cc649b1de819a8f",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -164,7 +164,7 @@
       "bytes": 351447,
       "sha256": "c1086081f049a6c4c8989127d14e150641ba33fee8b8671fecbd7a66ef04eb0b",
       "source_url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/",
-      "source_date": "2026-09-10",
+      "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
       "schema_version": 1
     },
@@ -180,7 +180,7 @@
     {
       "path": "data/metadata.json",
       "bytes": 8978,
-      "sha256": "f9cca846025b53397604237df7046546085d708405b1083560ab8c2e5b5543f9",
+      "sha256": "dd0f274cdbcae2aa51a931bad87a70049866cb2377a73fa0d80a04091bb05351",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -15525,7 +15525,7 @@
     {
       "path": "data/stac/catalog.json",
       "bytes": 1290,
-      "sha256": "0a3af04fa932fd52042137bae2376f60396f2d0819249660f7bdff441c9d1b63",
+      "sha256": "c30c7841f969e9546df1d7fc69601ba59ef5ede05656309b6656b0425d7af720",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -15552,7 +15552,7 @@
     {
       "path": "data/stac/items/hurdat2.json",
       "bytes": 4539,
-      "sha256": "b412b466ecaf2f97b63e89ef9ae1de0095a3dfe3447429f0d6cba3c3b2460a20",
+      "sha256": "960e1db35a286967d8ce5a01211e1841bf8d857cda8b5c68cb6330051fb6e3fe",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",

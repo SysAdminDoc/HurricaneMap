@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at_utc": "2026-12-23T00:00:00Z",
-  "source_commit": "985c51585891967d542375faba429b5ae4ddf9c7",
+  "source_commit": "bde4dbc00cecbc7b0003690627609a8c417c0265",
   "catalog": {
     "basins": [
       "AL",
@@ -658,7 +658,7 @@
         {
           "name": "Natural Earth 1:10m physical land",
           "url": "https://www.naturalearthdata.com/downloads/10m-physical-vectors/",
-          "revision_date": "2026-09-10"
+          "revision_date": "2026-12-23"
         }
       ],
       "basins": [],

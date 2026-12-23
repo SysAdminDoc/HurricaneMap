@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "profile": "full",
-  "source_commit": "985c51585891967d542375faba429b5ae4ddf9c7",
+  "source_commit": "bde4dbc00cecbc7b0003690627609a8c417c0265",
   "capabilities": {
     "historical_offline": true,
     "bundled_radar": true,
