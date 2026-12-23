@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "profile": "full",
-  "source_commit": "275dbf2d8d4b6e9ad22ddf9bccaf51a383620069",
+  "source_commit": "0cbd5d23c9225afa0237515fbfd9135f72671e12",
   "capabilities": {
     "historical_offline": true,
     "bundled_radar": true,
@@ -10,8 +10,8 @@
   },
   "payload": {
     "file_count": 3617,
-    "bytes": 551747722,
-    "mandatory_bytes": 4898041,
+    "bytes": 551755283,
+    "mandatory_bytes": 4900287,
     "mandatory_file_count": 171,
     "source_bundle_bytes": 12465591,
     "source_bundle_file_count": 3,

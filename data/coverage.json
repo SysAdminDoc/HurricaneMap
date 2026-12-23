@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at_utc": "2026-12-23T00:00:00Z",
-  "source_commit": "275dbf2d8d4b6e9ad22ddf9bccaf51a383620069",
+  "source_commit": "0cbd5d23c9225afa0237515fbfd9135f72671e12",
   "catalog": {
     "basins": [
       "AL",
@@ -11,9 +11,9 @@
       1851,
       2025
     ],
-    "storm_count": 590,
-    "landfall_event_count": 755,
-    "hurricane_landfall_count": 379
+    "storm_count": 593,
+    "landfall_event_count": 757,
+    "hurricane_landfall_count": 378
   },
   "datasets": [
     {
@@ -55,12 +55,12 @@
       "value_status": "final",
       "availability": {
         "runnable": true,
-        "records": 755,
-        "storms": 590,
+        "records": 757,
+        "storms": 593,
         "frames": null,
         "advisories": null,
         "marks": null,
-        "detail": "590 final best-track storms; 755 landfall events, including 37 inferred events."
+        "detail": "593 final best-track storms; 757 landfall events, including 39 inferred events."
       },
       "distribution": [
         "core",
@@ -400,12 +400,12 @@
       "value_status": "final",
       "availability": {
         "runnable": true,
-        "records": 158,
-        "storms": 158,
+        "records": 159,
+        "storms": 159,
         "frames": null,
         "advisories": null,
         "marks": null,
-        "detail": "158 storm coincidence records from the bundled NOAA/NCEI extract."
+        "detail": "159 storm coincidence records from the bundled NOAA/NCEI extract."
       },
       "distribution": [
         "core",
@@ -440,12 +440,12 @@
       "value_status": "final",
       "availability": {
         "runnable": true,
-        "records": 210,
-        "storms": 210,
+        "records": 213,
+        "storms": 213,
         "frames": null,
         "advisories": null,
         "marks": null,
-        "detail": "210 storms have bundled tropical-cyclone rainfall summaries."
+        "detail": "213 storms have bundled tropical-cyclone rainfall summaries."
       },
       "distribution": [
         "core",

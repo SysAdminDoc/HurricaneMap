@@ -689,8 +689,10 @@ if (!isObject(aoml.validation)) {
     && (record.category || 0) >= AOML_MIN_CATEGORY
     && aomlPositioned(record)
   ));
+  const [stateFirstYear, stateLastYear] = aoml.state_reference?.year_range || [];
   const predictions = (landfalls || []).filter(record => (
     inSpan(record.year)
+    && !(record.year >= stateFirstYear && record.year <= stateLastYear)
     && record.category >= AOML_MIN_CATEGORY
     && !NON_CONTINENTAL_STATES.has(record.state)
   ));
@@ -701,7 +703,6 @@ if (!isObject(aoml.validation)) {
   // The detailed table skips 1976-1982, HURDAT2's own marking gap, so an
   // inferred landfall there is scored against AOML's category for the state.
   const coveredYears = new Set(positioned.map(record => record.year));
-  const [stateFirstYear, stateLastYear] = aoml.state_reference?.year_range || [];
   const stateRatings = new Map((aoml.state_reference?.records || []).flatMap(record => (
     record.states.map(rating => [`${record.year}|${record.name}|${rating.state}`, rating.category])
   )));
@@ -712,7 +713,8 @@ if (!isObject(aoml.validation)) {
   const inferredUnscoreable = inferredHurricane.filter(record => !inferredScoreable.includes(record));
   const matched = matchAomlRecords(truth, predictions);
   const stateMatches = inferredByState.filter(record => stateRatings.get(ratingKey(record)) === record.category);
-  const inferredMatched = stateMatches.length + matchAomlRecords(truth, inferredByPosition);
+  const statesMatched = new Set(stateMatches.map(ratingKey));
+  const inferredMatched = statesMatched.size + matchAomlRecords(truth, inferredByPosition);
   const expectedScope = {
     start_year: startYear,
     end_year: endYear,
@@ -734,7 +736,7 @@ if (!isObject(aoml.validation)) {
     unscoreable_candidate_count: inferredUnscoreable.length,
     matched_count: inferredMatched,
     precision: ratio(inferredMatched, inferredScoreable.length),
-    recall: ratio(new Set(stateMatches.map(ratingKey)).size, stateRatings.size),
+    recall: ratio(statesMatched.size, stateRatings.size),
   };
   if (JSON.stringify(aoml.validation.scope) !== JSON.stringify(expectedScope)) fail('aoml validation scope does not match the build gate.');
   if (aoml.validation.ground_truth?.record_count !== truth.length || aoml.validation.ground_truth?.direct_landfall_count !== truth.length) {

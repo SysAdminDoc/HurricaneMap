@@ -103,7 +103,7 @@ if (gitAvailable()) {
     const previousSnapshot = JSON.parse(previousBytes.toString('utf8'));
     const previousIssued = HAND_MAINTAINED_ISSUED[snapshot.path](previousSnapshot);
     const { schema_version: version = 1 } = manifest.artifacts.find(artifact => artifact.path === snapshot.path);
-    if (previousIssued === snapshot.issued && version <= (previousSnapshot.schema_version ?? 1)) {
+    if (previousIssued === snapshot.issued && !(version > (previousSnapshot.schema_version ?? 1))) {
       throw new Error(
         `${snapshot.path} has changed since the last commit but still says it was issued ${snapshot.issued}. `
         + 'A refreshed snapshot carries the publication date of the product it holds.',

@@ -707,6 +707,21 @@ test.describe('More actions answers a real pointer', () => {
       });
     });
   }
+
+  test('a link that opens a menu tool leaves the focus where it was', async ({ page }) => {
+    await page.route('**/src/prep.js', async route => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await route.continue();
+    });
+    await prepareLocalizedPage(page, 'en');
+    await page.locator('#toggle-stats').focus();
+    await page.evaluate(() => { location.hash = '#v=1&panel=prep'; });
+    await expect(page.locator('#prep-panel')).toBeVisible();
+    await page.locator('#close-prep').focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#prep-panel')).toBeHidden();
+    await expect(page.locator('#toggle-stats')).toBeFocused();
+  });
 });
 
 test('optional feed states stay localized, source-labelled, retryable, and cancellable', async ({ page }) => {

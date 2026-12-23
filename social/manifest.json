@@ -2033,6 +2033,11 @@
       "svg_sha256": "58d90c720820bee2ebf2db1efb566bf7e3a750d5e9ea40dcd2fd3b9b3ab921f4",
       "png_sha256": "098f3ea51b7363a30bd955455ba0635b386296108f6d0bffba6b8827e65a5ec4"
     },
+    "debra-1978.png": {
+      "storm_id": "AL091978",
+      "svg_sha256": "07e468f1dc2c468a8841eac97e4d75e4ea8ae4d31e7449bc2ea37fa8b6bdd470",
+      "png_sha256": "76921baf3395f526126886b77226b1c47e737ab85d21549c03c87210ac8e90eb"
+    },
     "bob-1979.png": {
       "storm_id": "AL041979",
       "svg_sha256": "c3df204b00ebb024a27d6072b1f84c8ed9f5ec6b1591bc2070e01e16e831ad9d",
@@ -2045,13 +2050,18 @@
     },
     "david-1979.png": {
       "storm_id": "AL091979",
-      "svg_sha256": "02269ea33439311091c585f9ed98c90d2e6096bd5dbf51b112e21f4d76851774",
-      "png_sha256": "0036cf13356223e1df57e3fd23aa5b2e70f705446fa22cc167a3e6adfdfb7328"
+      "svg_sha256": "8023f063e2bf7d03660b3d01218a37a6a8dd46d0157291ef9e5e57fa7fa1fbc8",
+      "png_sha256": "24fe5feba80a248581513a76d3d9fd13177b3a6738fb4cab1d4440ae6c53f8bb"
     },
     "frederic-1979.png": {
       "storm_id": "AL111979",
       "svg_sha256": "dd135a0125128784b885e48327e27b0f50c498a0c6520199a6a6dfe0832508ae",
       "png_sha256": "29d9013e67e626fa54b01ed0689fb9d4cc4f04cb130cbd109fe4f264ff2604d8"
+    },
+    "elena-1979.png": {
+      "storm_id": "AL121979",
+      "svg_sha256": "821e2611082b474e2431afdda38f1867fbbc88e35a655f7cea751810bdc41991",
+      "png_sha256": "b08aa476a15064e4c94b2d131d5c82763c5afaa42bbfac607a7d116dfab1a0ec"
     },
     "allen-1980.png": {
       "storm_id": "AL041980",
@@ -2062,6 +2072,11 @@
       "storm_id": "AL111980",
       "svg_sha256": "11848973bf6d75d638616b718647308fb7f2b7c4d763b555f397f8614cf521c6",
       "png_sha256": "f7867b20e8f08e3f37e1a584283f9d024c73f0dc3f6be103a9f2b8395a922ce7"
+    },
+    "bret-1981.png": {
+      "storm_id": "AL061981",
+      "svg_sha256": "817714e64aa7d4e0b8abc15181b6f919912e7377ad7e34173a514c0a864df54f",
+      "png_sha256": "5223b867146b57b8dd070c3fb07857e57b88aff81acd4f769fdfdc34069bfc4e"
     },
     "dennis-1981.png": {
       "storm_id": "AL101981",

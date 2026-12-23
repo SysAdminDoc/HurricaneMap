@@ -772,7 +772,7 @@ export default {
   'seasonal.aboveNormal': 'Por encima de lo normal',
   'seasonal.nearNormal': 'Cerca de lo normal',
   'seasonal.belowNormal': 'Por debajo de lo normal',
-  'seasonal.counts': '{0} con nombre · {1} huracanes · {2} intensos',
+  'seasonal.counts': '{0} con nombre · {1} huracanes · intensos: {2}',
   'seasonal.issued': 'emitido el {0}',
   'seasonal.validUntil': 'válido hasta {0}',
   'seasonal.expired': 'Esta perspectiva venció. Consulta el producto actual de NOAA CPC.',

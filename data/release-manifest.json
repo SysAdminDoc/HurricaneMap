@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at_utc": "2026-12-23T00:00:00Z",
-  "source_commit": "275dbf2d8d4b6e9ad22ddf9bccaf51a383620069",
+  "source_commit": "0cbd5d23c9225afa0237515fbfd9135f72671e12",
   "algorithm": "SHA-256",
   "hand_maintained": {
     "refreshed_utc": "2026-09-05",
@@ -39,8 +39,8 @@
     },
     {
       "path": "data/aoml-landfalls.json",
-      "bytes": 235522,
-      "sha256": "f8af05e465501a4da127b4f518bb06f362102689348af8fce272ae35de23bd1e",
+      "bytes": 235511,
+      "sha256": "b5857ed31d801541014607fbd341441be8ae0df26bfae5cd9c556b3a2b26698a",
       "source_url": "https://web.archive.org/web/20261006170214/https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html",
       "source_date": "2026-09-01",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -76,7 +76,7 @@
     {
       "path": "data/coverage.json",
       "bytes": 18099,
-      "sha256": "0a55c64791b8bd5bde1940a60fbb26d87fd1b5c224dd76cae80b51cb3555f368",
+      "sha256": "22e93cd198029fc5c74be69c2b8cb6f8948ec73a0d548d27459f93a66a9dfc0b",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -85,7 +85,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "7a19898abf58cad33ede2ecf99951d9fadf807621499dee7005f89b1986fee61",
+      "sha256": "c41ae09f0fbec7eb44347ce1e700f03abbe2afbfa9f7685241636d8ddf6b518d",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -165,8 +165,8 @@
     },
     {
       "path": "data/landfalls.json",
-      "bytes": 141969,
-      "sha256": "0d948280b6eb6e106e14eb33ff815ecb73ac567ebca78e7398d0110139d4e0ac",
+      "bytes": 142344,
+      "sha256": "e6efec19fe8e01a0705909ed89646be0df0952d6b6e6b7dc95fe06c81ff8e7ad",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -174,8 +174,8 @@
     },
     {
       "path": "data/metadata.json",
-      "bytes": 8091,
-      "sha256": "9fa882cc375d894f44c323b3f872aa21a848a812620e68223ef659bda585d73e",
+      "bytes": 8432,
+      "sha256": "d0ce477b77b932e8c75d426d7844973b3c381928d00d01d866b10674ab84f073",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -15492,8 +15492,8 @@
     },
     {
       "path": "data/rainfall.json",
-      "bytes": 21291,
-      "sha256": "bdffcbc5c71e64ddd2df1777cca6c39ea4086bd102622eae7084bbc1fdf72616",
+      "bytes": 21609,
+      "sha256": "0aceb1c6ac0bf6d38f0e0192a9ac81b88bf4892cdd866b61486b466f665094f0",
       "source_url": "https://www.wpc.ncep.noaa.gov/tropical/rain/tcrainfall.html",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -15502,7 +15502,7 @@
     {
       "path": "data/stac/catalog.json",
       "bytes": 1290,
-      "sha256": "e1c77b2db2326b40dd2c273231dd575418fd8b0c2a0ff76738223b286f307588",
+      "sha256": "e04438672f63456035f5b0091cf4d18ab67ed4024e70d1a1ab50ca976418334a",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -15511,7 +15511,7 @@
     {
       "path": "data/stac/collections/hurdat2.json",
       "bytes": 1752,
-      "sha256": "e6a984a33cb20464c7b08bba462dedff30ce24c313e6b65c6d589bc59f84a57d",
+      "sha256": "9d9845d7ac330d63a4b684f9347d8dff3cb332a06a9deb80fc3cafd3fd2c39d3",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -15529,7 +15529,7 @@
     {
       "path": "data/stac/items/hurdat2.json",
       "bytes": 4539,
-      "sha256": "eec444ac788acbeb76e925ec7cc89b94aec84efd7e2fb9ac67cf21a002737c44",
+      "sha256": "1dd621018765a03736cac97bbd0a70ca64156c6878902dcc3e69616e05de7641",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -30811,7 +30811,7 @@
     {
       "path": "data/stats.json",
       "bytes": 8363,
-      "sha256": "227145ce664416f5961e0d6f1b541378f56e1acae6fb4fde23856e9faef42b88",
+      "sha256": "a3d575a7734d9f5e25dccbae5c5aa34a4330a8bdfb78f6d4ecde5df6cf007a99",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -30819,8 +30819,8 @@
     },
     {
       "path": "data/storm-events.json",
-      "bytes": 111332,
-      "sha256": "bb6c1822c87685196fbf4006d617fecf22e56991dbd6eb3a7502babcb64a465a",
+      "bytes": 111655,
+      "sha256": "dce1d6cf4a1b03529c4ee83014bf468194262c449fbbd7bd5df6d9d9bb5f5471",
       "source_url": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -30828,8 +30828,8 @@
     },
     {
       "path": "data/storms.json",
-      "bytes": 2279568,
-      "sha256": "c136b794f73ab776f8a3c23d5638ba213ec095275c6c1f605dad8c9c54f893ec",
+      "bytes": 2284305,
+      "sha256": "37f9e4c854c93ea99843f7192b19e8cfade48ccdfa4ea3744c81bba33b2e8243",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -30837,8 +30837,8 @@
     },
     {
       "path": "data/storms.json.gz",
-      "bytes": 233289,
-      "sha256": "8d924b76fda4a58e98ca18c07b29e265fd96b854881a1e2e860ec0f6b47f1aa8",
+      "bytes": 233806,
+      "sha256": "53d23caf243d7863a8c4c1cfb9b7ad4314a6e1a86694389bfb059e1d2867a491",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",

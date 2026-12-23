@@ -43,8 +43,8 @@
     "datetime": null,
     "start_datetime": "1851-06-25T00:00:00Z",
     "end_datetime": "2025-07-07T18:00:00Z",
-    "hurricanemap:storm_count": 590,
-    "hurricanemap:landfall_event_count": 755,
+    "hurricanemap:storm_count": 593,
+    "hurricanemap:landfall_event_count": 757,
     "hurricanemap:year_range": [
       1851,
       2025
@@ -54,7 +54,7 @@
       "EP"
     ],
     "hurricanemap:coverage_status": "final",
-    "hurricanemap:inferred_landfall_count": 37,
+    "hurricanemap:inferred_landfall_count": 39,
     "hurricanemap:source_url": "https://www.nhc.noaa.gov/data/hurdat/",
     "hurricanemap:source_date": "2026-09-29",
     "hurricanemap:distribution": [
@@ -92,8 +92,8 @@
       "roles": [
         "data"
       ],
-      "file:size": 233289,
-      "file:checksum": "sha256:8d924b76fda4a58e98ca18c07b29e265fd96b854881a1e2e860ec0f6b47f1aa8",
+      "file:size": 233806,
+      "file:checksum": "sha256:53d23caf243d7863a8c4c1cfb9b7ad4314a6e1a86694389bfb059e1d2867a491",
       "hurricanemap:source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "hurricanemap:source_date": "2026-12-23",
       "hurricanemap:license": "public-domain",
@@ -109,8 +109,8 @@
       "roles": [
         "data"
       ],
-      "file:size": 141969,
-      "file:checksum": "sha256:0d948280b6eb6e106e14eb33ff815ecb73ac567ebca78e7398d0110139d4e0ac",
+      "file:size": 142344,
+      "file:checksum": "sha256:e6efec19fe8e01a0705909ed89646be0df0952d6b6e6b7dc95fe06c81ff8e7ad",
       "hurricanemap:source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "hurricanemap:source_date": "2026-12-23",
       "hurricanemap:license": "public-domain",
@@ -161,7 +161,7 @@
         "data"
       ],
       "file:size": 18099,
-      "file:checksum": "sha256:0a55c64791b8bd5bde1940a60fbb26d87fd1b5c224dd76cae80b51cb3555f368",
+      "file:checksum": "sha256:22e93cd198029fc5c74be69c2b8cb6f8948ec73a0d548d27459f93a66a9dfc0b",
       "hurricanemap:source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "hurricanemap:source_date": "2026-12-23",
       "hurricanemap:license": "public-domain",

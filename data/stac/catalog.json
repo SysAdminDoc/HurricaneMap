@@ -9,7 +9,7 @@
   "description": "A serverless STAC catalog for the HURDAT2 and archived radar assets distributed with HurricaneMap.",
   "license": "various",
   "hurricanemap:project_license": "MIT",
-  "hurricanemap:source_commit": "275dbf2d8d4b6e9ad22ddf9bccaf51a383620069",
+  "hurricanemap:source_commit": "0cbd5d23c9225afa0237515fbfd9135f72671e12",
   "hurricanemap:generated_at_utc": "2026-12-23T00:00:00Z",
   "hurricanemap:distribution": [
     "core",

@@ -192,7 +192,7 @@ export function aomlNote(storm, landfalls, reference) {
   for (const row of landfalls) {
     const offshore = storm.track.filter(point => point.t < row.t).at(-1);
     if (offshore && windToCategory(offshore.wind) > row.category && record.states.some(({ state }) => state === row.state)) {
-      sentences.push(`Its winds were ${offshore.wind} kt at the last position before the ${row.state} coast, which is Category ${windToCategory(offshore.wind)}. The landfall is held to ${row.wind} kt to agree with AOML.`);
+      sentences.push(`At the last position before the ${row.state} coast its winds were ${offshore.wind} kt, which is Category ${windToCategory(offshore.wind)}. The landfall is held to ${row.wind} kt to agree with AOML.`);
     }
   }
   return `  <p>${escapeHtml(sentences.join(' '))} <a href="${escapeHtml(reference.source.url)}">See AOML's list of U.S. hurricanes</a>.</p>\n`;
