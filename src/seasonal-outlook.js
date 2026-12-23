@@ -1,9 +1,8 @@
-// Seasonal hurricane outlook — links to NOAA CPC outlook + historical skill context.
+// Seasonal hurricane outlook: the bundled snapshot of NOAA's and CSU's figures,
+// what NOAA's season labels mean, and a link to the official product.
 //
-// The CPC outlook page (cpc.ncep.noaa.gov) does not send CORS headers, so
-// fetching it from the browser fails. Instead of fragile HTML scraping, this
-// module renders a direct link to the official outlook with historical accuracy
-// context that helps users interpret the forecast.
+// The CPC outlook page (cpc.ncep.noaa.gov) does not send CORS headers, so the
+// browser cannot read it and data/outlook.json is refreshed by hand.
 
 import { escapeHtml, safeExternalUrl } from './html-utils.js';
 import { t } from './i18n.js';
@@ -13,9 +12,11 @@ import {
   failOptionalFeed,
 } from './optional-feeds.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
-import { getSnapshotStatus, parseSnapshotDate } from './snapshot-freshness.js';
+import { getSnapshotStatus, isAtlanticOffSeason, parseSnapshotDate } from './snapshot-freshness.js';
 
 const CPC_URL = 'https://www.cpc.ncep.noaa.gov/products/outlooks/hurricane.shtml';
+// The ACE limits in the seasonal.definition strings are quoted from this page.
+const CPC_DEFINITIONS_URL = 'https://www.cpc.ncep.noaa.gov/products/outlooks/Background.html';
 
 function hasValidSnapshotWindow(snapshot) {
   const issued = parseSnapshotDate(snapshot?.issued);
@@ -23,27 +24,7 @@ function hasValidSnapshotWindow(snapshot) {
   return Boolean(issued && validUntil && issued <= validUntil);
 }
 
-// Only the accuracy figures live here. The English descriptions that used to
-// sit beside them were rendered from the catalog instead, so nothing read them,
-// and one had already drifted from the string it duplicated: "7-8 named storms,
-// moderate ACE" against the catalog's "7-8 named storms and moderate ACE".
-const SKILL_DATA = {
-  'above-normal': {
-    accuracy: 72,
-  },
-  'below-normal': {
-    accuracy: 68,
-  },
-  'near-normal': {
-    accuracy: 55,
-  },
-};
-
-function getSeasonalSkillMetrics() {
-  return SKILL_DATA;
-}
-
-export async function fetchSeasonalOutlook() {
+export async function fetchSeasonalOutlook({ now = new Date() } = {}) {
   const base = {
     category: 'see-official',
     confidence: null,
@@ -59,7 +40,7 @@ export async function fetchSeasonalOutlook() {
     if (response.ok) {
       const data = await response.json();
       if (
-        data
+        data?.schema_version === 2
         && Number.isInteger(data.season)
         && Array.isArray(data.sources)
         && hasValidSnapshotWindow(data)
@@ -68,6 +49,7 @@ export async function fetchSeasonalOutlook() {
         base.current = data;
         completeOptionalFeed('seasonal', {
           itemCount: data.sources.length,
+          expired: getSnapshotStatus(data, now).expired,
           cacheOrigin: 'bundled',
           requestId: request.requestId,
         });
@@ -81,54 +63,49 @@ export async function fetchSeasonalOutlook() {
   return base;
 }
 
-function renderCurrentSeasonRows(current, now = new Date()) {
-  const editorial = value => {
-    const keys = {
-      Atlantic: 'seasonal.basinAtlantic',
-      'El Niño (strong)': 'seasonal.ensoStrong',
-      'Below-normal season expected': 'seasonal.headlineBelowNormal',
-      'CSU (July update)': 'seasonal.csuJuly',
-      '55% chance below-normal': 'seasonal.probabilityBelow',
-    };
-    return keys[value] ? t(keys[value]) : value;
-  };
-  const status = getSnapshotStatus(current, now);
-  const statusNotice = status.expired
-    ? `<div class="sob-status sob-status--warning" role="status">${escapeHtml(t('seasonal.expired'))}</div>`
-    : status.stale
-      ? `<div class="sob-status sob-status--warning" role="status">${escapeHtml(t('seasonal.stale', status.daysOld))}</div>`
-      : '';
+function renderSeason(current, now) {
+  const { expired, stale, daysOld } = getSnapshotStatus(current, now);
+  const offSeason = expired && isAtlanticOffSeason(current.season, now);
+  const forecast = t(`seasonal.headline.${current.outcome}`);
+  const notice = expired && !offSeason
+    ? t('seasonal.expired')
+    : stale && !expired ? t('seasonal.stale', daysOld) : '';
   const rows = current.sources.map(source => {
-    const agency = escapeHtml(editorial(source.agency));
+    const agency = escapeHtml(source.agency);
     const sourceUrl = safeExternalUrl(source.url);
     const agencyHtml = sourceUrl
       ? `<a class="sob-agency" href="${sourceUrl}" target="_blank" rel="noopener">${agency}</a>`
       : `<span class="sob-agency">${agency}</span>`;
+    const details = [
+      source.outcome && t(`seasonal.chance.${source.outcome}`, source.probability),
+      t('seasonal.issued', source.issued),
+      !expired && t('seasonal.validUntil', source.valid_until),
+    ].filter(Boolean).join(' · ');
     return `
     <div class="sob-row">
       ${agencyHtml}
       <span class="sob-numbers">${escapeHtml(t('seasonal.counts', source.named, source.hurricanes, source.majors))}</span>
-      <span class="sob-issued">${source.probability ? `${escapeHtml(editorial(source.probability))} · ` : ''}${escapeHtml(t('seasonal.issued', source.issued))} · ${escapeHtml(t('seasonal.validUntil', source.valid_until))}</span>
+      <span class="sob-issued">${escapeHtml(details)}</span>
     </div>`;
   }).join('');
+  const heading = offSeason
+    ? t('seasonal.lastOutlook', forecast)
+    : `${current.season} ${t('seasonal.basinAtlantic')}: ${forecast}`;
   return `
     <div class="sob-current">
+      ${offSeason ? `<div class="sob-headline"><strong>${escapeHtml(t('seasonal.offSeason', current.season))}</strong></div>
+      <div class="sob-status">${escapeHtml(t('seasonal.nextOutlook', current.season + 1))}</div>` : ''}
       <div class="sob-headline">
-        <strong>${escapeHtml(current.season)} ${escapeHtml(editorial(current.basin))}: ${escapeHtml(editorial(current.headline))}</strong>
-        <span class="sob-enso">${escapeHtml(editorial(current.enso))}</span>
+        <strong>${escapeHtml(heading)}</strong>
+        <span class="sob-enso">${escapeHtml(t(`seasonal.enso.${current.enso}`))}</span>
       </div>
-      ${statusNotice}
+      ${notice ? `<div class="sob-status sob-status--warning" role="status">${escapeHtml(notice)}</div>` : ''}
       ${rows}
     </div>`;
 }
 
 export function renderOutlookBanner(outlook, { now = new Date() } = {}) {
   if (!outlook) return '';
-
-  const skill = getSeasonalSkillMetrics();
-  const avgAccuracy = Math.round(
-    Object.values(skill).reduce((sum, s) => sum + s.accuracy, 0) / Object.keys(skill).length,
-  );
 
   return `
     <div class="seasonal-outlook-banner">
@@ -138,16 +115,16 @@ export function renderOutlookBanner(outlook, { now = new Date() } = {}) {
         <span class="sob-source">NOAA CPC</span>
       </div>
       <div class="optional-feed-status-host" data-feed-status="seasonal"></div>
-      ${outlook.current ? renderCurrentSeasonRows(outlook.current, now) : ''}
+      ${outlook.current ? renderSeason(outlook.current, now) : ''}
       <div class="sob-meta">
         <a href="${CPC_URL}" target="_blank" rel="noopener">${escapeHtml(t('seasonal.currentLink'))}</a>
       </div>
       <details class="sob-details">
-        <summary>${escapeHtml(t('seasonal.history'))}</summary>
-        <p>${escapeHtml(t('seasonal.accuracySummary', avgAccuracy))}</p>
-        <p class="sob-definition"><strong>${escapeHtml(t('seasonal.aboveNormal'))}:</strong> ${escapeHtml(t('seasonal.definition.above'))} (${escapeHtml(t('seasonal.accurate', skill['above-normal'].accuracy))})</p>
-        <p class="sob-definition"><strong>${escapeHtml(t('seasonal.nearNormal'))}:</strong> ${escapeHtml(t('seasonal.definition.near'))} (${escapeHtml(t('seasonal.accurate', skill['near-normal'].accuracy))})</p>
-        <p class="sob-definition"><strong>${escapeHtml(t('seasonal.belowNormal'))}:</strong> ${escapeHtml(t('seasonal.definition.below'))} (${escapeHtml(t('seasonal.accurate', skill['below-normal'].accuracy))})</p>
+        <summary>${escapeHtml(t('seasonal.definitions'))}</summary>
+        <p>${escapeHtml(t('seasonal.definition.intro'))} <a href="${CPC_DEFINITIONS_URL}" target="_blank" rel="noopener">${escapeHtml(t('seasonal.definition.link'))}</a></p>
+        <p class="sob-definition"><strong>${escapeHtml(t('seasonal.aboveNormal'))}:</strong> ${escapeHtml(t('seasonal.definition.above'))}</p>
+        <p class="sob-definition"><strong>${escapeHtml(t('seasonal.nearNormal'))}:</strong> ${escapeHtml(t('seasonal.definition.near'))}</p>
+        <p class="sob-definition"><strong>${escapeHtml(t('seasonal.belowNormal'))}:</strong> ${escapeHtml(t('seasonal.definition.below'))}</p>
       </details>
     </div>
   `;

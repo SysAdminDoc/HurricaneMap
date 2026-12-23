@@ -1,25 +1,28 @@
 {
+  "schema_version": 2,
   "season": 2026,
   "basin": "Atlantic",
-  "enso": "El Niño (strong)",
-  "headline": "Below-normal season expected",
+  "enso": "el-nino-strong",
+  "outcome": "below-normal",
   "issued": "2026-08-06",
   "valid_until": "2026-11-30",
   "sources": [
     {
-      "agency": "NOAA (August update)",
+      "agency": "NOAA",
       "issued": "2026-08-06",
       "valid_until": "2026-11-30",
-      "probability": "75% chance below-normal",
+      "outcome": "below-normal",
+      "probability": 75,
       "named": "7–13",
       "hurricanes": "2–6",
       "majors": "0–2",
       "url": "https://www.noaa.gov/news-release/noaa-maintains-prediction-for-below-normal-atlantic-hurricane-season"
     },
     {
-      "agency": "CSU (August update)",
+      "agency": "CSU",
       "issued": "2026-08-05",
       "valid_until": "2026-11-30",
+      "outcome": null,
       "probability": null,
       "named": "9",
       "hurricanes": "4",

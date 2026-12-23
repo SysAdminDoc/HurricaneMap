@@ -10,6 +10,8 @@ All notable changes to HurricaneMap.
 - The map has 590 storms, 755 landfalls and 379 hurricane landfalls. Before, it had 587, 750 and 370.
 - Four storms joined: Heidi (1971), Alpha (1972) and two without names, AL071971 and AL041972. NHC removed AL021974, so its old page now sends you to the 1974 season.
 - Rain totals and storm damage were matched against the new tracks. Damage reports use NCEI's November 2026 files, which cover 158 storms (up from 155). Agnes has four tornadoes listed instead of three.
+- The seasonal outlook says when the season is over, keeps the last forecast labeled as the last one, and tells you NOAA's next outlook is due in May. An old forecast is never marked Current.
+- What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.
 
 ### Added
 - Pages for the 1976 to 1982 hurricanes say how NOAA's own landfall list rates each state, and what differs from the map.
@@ -21,6 +23,7 @@ All notable changes to HurricaneMap.
 - City pages give miles first, and times on city and storm pages stop at the minute.
 - The links to NOAA's landfall list in About and the README work again. NOAA took the original pages down, so they open archived copies.
 - The More actions menu opens again. Its eight tools (publication image, summary report, track poster, QGIS export, landfall table, nearby search, evacuation zones and preparedness) were cut off by the header at every screen size and couldn't be clicked.
+- The outlook reads fully in Spanish and Haitian Creole. The forecast, the chance and the El Niño label used to stay in English. Opening the definitions no longer hides the link to NOAA.
 - Header buttons no longer run past the edge of the header on tablets, or under the title when the app is in Spanish. No label breaks in the middle of a word.
 - Closing a tool you opened from More actions puts the keyboard focus back on that button. If the tool was slow to load, focus used to be lost.
 - In Windows high contrast themes, the selected button and the one under the pointer show their labels. They used to be blank blocks, or dark text on a dark highlight.

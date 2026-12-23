@@ -10,15 +10,15 @@
     - button "Eseye ankò"
   - strong: "/\\d+ Atlantik: Yo prevwa yon sezon pi ba pase nòmal/"
   - text: El Niño (fò)
-  - link "NOAA (August update)":
+  - link "NOAA":
     - /url: https://www.noaa.gov/news-release/noaa-maintains-prediction-for-below-normal-atlantic-hurricane-season
-  - text: /7–\d+ ki gen non · 2–6 siklòn · 0–2 gwo siklòn \d+% chance below-normal · pibliye \d+-\d+-\d+ · valab jiska \d+-\d+-\d+/
-  - link "CSU (August update)":
+  - text: /7–\d+ ki gen non · 2–6 siklòn · 0–2 gwo siklòn \d+% chans pou yon sezon pi ba pase nòmal · pibliye \d+-\d+-\d+ · valab jiska \d+-\d+-\d+/
+  - link "CSU":
     - /url: https://tropical.colostate.edu/Forecast/2026-08.pdf
   - text: /9 ki gen non · 4 siklòn · 1 gwo siklòn pibliye \d+-\d+-\d+ · valab jiska \d+-\d+-\d+/
-  - link "Gade pèspektiv sezon siklòn NOAA CPC ki la kounye a →":
+  - link "Louvri pèspektiv sezon siklòn NOAA a →":
     - /url: https://www.cpc.ncep.noaa.gov/products/outlooks/hurricane.shtml
-  - group: Presizyon istorik previzyon yo
+  - group: Sa etikèt sezon yo vle di
   - heading "Touche tè pa eta" [level=3]
   - text: /Florida \d+ Louisiana \d+ Texas \d+ North Carolina \d+ South Carolina \d+ Alabama \d+ Mississippi \d+ New York \d+ Georgia \d+ Puerto Rico \d+ Massachusetts \d+ Connecticut \d+ Rhode Island \d+ Maine 6 Virginia 5 Hawaii 4 New Jersey 4 Maryland 1/
   - heading "Touche tè pa kategori" [level=3]

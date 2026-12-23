@@ -10,15 +10,15 @@
     - button "Reintentar"
   - strong: "/\\d+ Atlántico: Se espera una temporada por debajo de lo normal/"
   - text: El Niño (fuerte)
-  - link "NOAA (August update)":
+  - link "NOAA":
     - /url: https://www.noaa.gov/news-release/noaa-maintains-prediction-for-below-normal-atlantic-hurricane-season
-  - text: /7–\d+ con nombre · 2–6 huracanes · 0–2 intensos \d+% chance below-normal · emitido el \d+-\d+-\d+ · válido hasta \d+-\d+-\d+/
-  - link "CSU (August update)":
+  - text: /7–\d+ con nombre · 2–6 huracanes · 0–2 intensos \d+% de probabilidad de una temporada por debajo de lo normal · emitido el \d+-\d+-\d+ · válido hasta \d+-\d+-\d+/
+  - link "CSU":
     - /url: https://tropical.colostate.edu/Forecast/2026-08.pdf
   - text: /9 con nombre · 4 huracanes · 1 intensos emitido el \d+-\d+-\d+ · válido hasta \d+-\d+-\d+/
-  - link "Ver la perspectiva estacional actual de huracanes de NOAA CPC →":
+  - link "Abrir la perspectiva estacional de huracanes de la NOAA →":
     - /url: https://www.cpc.ncep.noaa.gov/products/outlooks/hurricane.shtml
-  - group: Precisión histórica del pronóstico
+  - group: Qué significan las categorías de temporada
   - heading "Toques de tierra por estado" [level=3]
   - text: /Florida \d+ Louisiana \d+ Texas \d+ North Carolina \d+ South Carolina \d+ Alabama \d+ Mississippi \d+ New York \d+ Georgia \d+ Puerto Rico \d+ Massachusetts \d+ Connecticut \d+ Rhode Island \d+ Maine 6 Virginia 5 Hawaii 4 New Jersey 4 Maryland 1/
   - heading "Toques de tierra por categoría" [level=3]

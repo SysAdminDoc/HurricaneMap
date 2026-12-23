@@ -7,13 +7,14 @@ import { haversineKm as sharedHaversineKm } from '../src/geodesy.js';
 import { DATA_SCHEMA_VERSION } from '../src/schema-contract.js';
 import {
   getSnapshotStatus,
+  isAtlanticOffSeason,
   isInAtlanticHurricaneSeason,
   parseSnapshotDate,
   SNAPSHOT_MAX_AGE_DAYS,
   utcDateOnly,
 } from '../src/snapshot-freshness.js';
 import { validateClosedSeriesRows, validateDatasetStatuses } from './dataset-status.mjs';
-import { validateOutlookSource } from './outlook-contract.mjs';
+import { validateOutlookHeadline, validateOutlookSource } from './outlook-contract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const errors = [];
@@ -51,7 +52,7 @@ function validIsoDate(value) {
   return typeof value === 'string' && !Number.isNaN(Date.parse(value));
 }
 
-function validateSnapshotWindow(snapshot, label) {
+function validateSnapshotWindow(snapshot, label, { mayExpire = false } = {}) {
   if (!isObject(snapshot)) {
     fail(`${label} must be an object.`);
     return null;
@@ -66,7 +67,7 @@ function validateSnapshotWindow(snapshot, label) {
   const status = getSnapshotStatus(snapshot, validationNow || new Date());
   const today = utcDateOnly(validationNow);
   if (issued && today && issued > today) fail(`${label}.issued cannot be in the future.`);
-  if (status.expired) fail(`${label} is past valid_until ${snapshot.valid_until}; refresh the hand-maintained snapshot.`);
+  if (status.expired && !mayExpire) fail(`${label} is past valid_until ${snapshot.valid_until}; refresh the hand-maintained snapshot.`);
   return status;
 }
 
@@ -76,7 +77,10 @@ function validateHandMaintainedSnapshots(outlook, enso) {
   if (!Array.isArray(outlook.sources) || !outlook.sources.length) {
     fail('data/outlook.json sources must be a non-empty array.');
   }
-  const outlookStatus = validateSnapshotWindow(outlook, 'data/outlook.json');
+  if (outlook.schema_version !== 2) fail('data/outlook.json schema_version must be 2.');
+  validateOutlookHeadline(outlook, fail);
+  const mayExpire = isAtlanticOffSeason(outlook.season, validationNow || new Date());
+  const outlookStatus = validateSnapshotWindow(outlook, 'data/outlook.json', { mayExpire });
   if (outlookStatus?.stale && isInAtlanticHurricaneSeason(outlook.season, validationNow || new Date())) {
     warnings.push(
       `data/outlook.json snapshot issued ${outlook.issued} is ${outlookStatus.daysOld} days old; `
@@ -87,7 +91,7 @@ function validateHandMaintainedSnapshots(outlook, enso) {
   const issuedDates = [];
   for (const [index, source] of (outlook.sources || []).entries()) {
     const label = `data/outlook.json sources[${index}]`;
-    const status = validateSnapshotWindow(source, label);
+    const status = validateSnapshotWindow(source, label, { mayExpire });
     if (status?.issued) issuedDates.push(status.issued);
     if (!isObject(source)) continue;
     if (typeof source.agency !== 'string' || !source.agency.trim()) fail(`${label}.agency is required.`);

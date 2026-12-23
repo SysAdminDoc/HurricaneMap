@@ -160,8 +160,8 @@
       "roles": [
         "data"
       ],
-      "file:size": 18131,
-      "file:checksum": "sha256:af15976b77ee063d999907e2eae276036c7a8b0a3948079f36a34b9aa569fb08",
+      "file:size": 18099,
+      "file:checksum": "sha256:0a55c64791b8bd5bde1940a60fbb26d87fd1b5c224dd76cae80b51cb3555f368",
       "hurricanemap:source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "hurricanemap:source_date": "2026-12-23",
       "hurricanemap:license": "public-domain",

@@ -4,14 +4,17 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { renderOutlookBanner } from '../src/seasonal-outlook.js';
+import { fetchSeasonalOutlook, renderOutlookBanner } from '../src/seasonal-outlook.js';
+import { getOptionalFeedState } from '../src/optional-feeds.js';
+import { setLocale, t } from '../src/i18n.js';
 import {
   getSnapshotStatus,
+  isAtlanticOffSeason,
   isInAtlanticHurricaneSeason,
   parseSnapshotDate,
   SNAPSHOT_MAX_AGE_DAYS,
 } from '../src/snapshot-freshness.js';
-import { parseForecastRange, validateOutlookSource } from './outlook-contract.mjs';
+import { parseForecastRange, validateOutlookHeadline, validateOutlookSource } from './outlook-contract.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outlook = JSON.parse(await readFile(path.join(root, 'data/outlook.json'), 'utf8'));
@@ -51,6 +54,9 @@ for (const { label, snapshot } of windows) {
     issued <= today,
     `${label}.issued is ${snapshot.issued}, in the future as of ${iso(today)}`,
   );
+  // NOAA publishes nothing between the end of a season and the next May, so an
+  // outlook that expired with its season has no newer one to be refreshed from.
+  if (label.startsWith('data/outlook.json') && isAtlanticOffSeason(outlook.season, today)) continue;
   assert.ok(
     validUntil >= today,
     `${label} expired on ${snapshot.valid_until}; refresh it from ${snapshot.url || 'its published source'} rather than extending the window`,
@@ -74,6 +80,7 @@ const freshDay = addDays(latestIssued, 1);
 const outlookAgeLimit = addDays(outlookIssued, SNAPSHOT_MAX_AGE_DAYS + 1);
 const staleDay = outlookAgeLimit > freshDay ? outlookAgeLimit : freshDay;
 const expiredDay = addDays(earliestExpiry, 1);
+const nextSeasonDay = new Date(Date.UTC(outlook.season + 1, 5, 1));
 
 // The stale probe only proves the age gate if it is still inside every window
 // and still inside the season; otherwise it would be testing expiry instead.
@@ -125,9 +132,72 @@ assert.equal(stale.status, 0, `${stale.stdout}\n${stale.stderr}`);
 assert.match(`${stale.stdout}\n${stale.stderr}`, /Data validation warnings/);
 assert.match(`${stale.stdout}\n${stale.stderr}`, />45 days/);
 
-const expired = validateAt(expiredDay);
+// The outlook runs out with its season and is only overdue once the next one
+// starts. The ENSO snapshot has no such pause.
+const offSeason = validateAt(expiredDay);
+assert.doesNotMatch(`${offSeason.stdout}\n${offSeason.stderr}`, /outlook\.json[^\n]*past valid_until/);
+const expired = validateAt(nextSeasonDay);
 assert.notEqual(expired.status, 0);
-assert.match(`${expired.stdout}\n${expired.stderr}`, /past valid_until/);
+assert.match(`${expired.stdout}\n${expired.stderr}`, /data\/outlook\.json is past valid_until/);
+assert.match(`${expired.stdout}\n${expired.stderr}`, /data\/enso\.json _meta is past valid_until/);
+
+// Off-season runs from December 1 to May 31, and only for the snapshot's own season.
+const at = (year, month, day) => new Date(Date.UTC(year, month - 1, day));
+assert.equal(isAtlanticOffSeason(2026, at(2026, 11, 30)), false);
+assert.equal(isAtlanticOffSeason(2026, at(2026, 12, 1)), true);
+assert.equal(isAtlanticOffSeason(2026, at(2027, 5, 31)), true);
+assert.equal(isAtlanticOffSeason(2026, at(2027, 6, 1)), false);
+assert.equal(isAtlanticOffSeason(2026, at(2027, 12, 1)), false, 'an outlook two seasons old is overdue, not resting');
+
+const fixture = {
+  schema_version: 2,
+  season: 2026,
+  basin: 'Atlantic',
+  enso: 'el-nino-strong',
+  outcome: 'below-normal',
+  issued: '2026-08-06',
+  valid_until: '2026-11-30',
+  sources: [
+    { agency: 'NOAA', issued: '2026-08-06', valid_until: '2026-11-30', outcome: 'below-normal', probability: 75, named: '7–13', hurricanes: '2–6', majors: '0–2', url: 'https://www.noaa.gov/' },
+  ],
+};
+globalThis.document = { documentElement: { lang: 'en' }, dispatchEvent() {} };
+const realFetch = globalThis.fetch;
+globalThis.fetch = async () => Response.json(fixture);
+try {
+  for (const [now, state] of [[at(2026, 8, 20), 'success'], [at(2026, 12, 23), 'expired'], [at(2027, 6, 1), 'expired']]) {
+    await fetchSeasonalOutlook({ now });
+    assert.equal(getOptionalFeedState('seasonal').state, state, `the feed card on ${iso(now)}`);
+  }
+  // A copy cached before the forecast was stored as codes has nothing to translate.
+  globalThis.fetch = async () => Response.json({ ...fixture, schema_version: undefined, outcome: undefined });
+  assert.equal((await fetchSeasonalOutlook({ now: at(2026, 8, 20) })).current, undefined);
+} finally {
+  globalThis.fetch = realFetch;
+}
+const text = html => html.replace(/<[^>]*>/g, ' ').replaceAll('&#39;', "'").replace(/\s+/g, ' ');
+for (const locale of ['en', 'es', 'ht']) {
+  await setLocale(locale);
+  const winter = text(renderOutlookBanner({ current: fixture }, { now: at(2026, 12, 23) }));
+  const summer = text(renderOutlookBanner({ current: fixture }, { now: at(2026, 8, 20) }));
+  const overdue = text(renderOutlookBanner({ current: fixture }, { now: at(2027, 6, 1) }));
+  for (const key of ['seasonal.offSeason', 'seasonal.nextOutlook']) {
+    const line = t(key, key === 'seasonal.offSeason' ? 2026 : 2027);
+    assert.ok(winter.includes(line), `${locale}: the off-season panel must say "${line}"`);
+    assert.ok(!summer.includes(line) && !overdue.includes(line), `${locale}: "${line}" belongs to the off-season only`);
+  }
+  assert.ok(winter.includes(t('seasonal.lastOutlook', t('seasonal.headline.below-normal'))), `${locale}: the off-season panel must name the last outlook`);
+  assert.ok(!winter.includes(t('seasonal.expired')) && overdue.includes(t('seasonal.expired')), `${locale}: only an overdue outlook is reported as expired`);
+  for (const panel of [winter, summer, overdue]) {
+    assert.match(panel, /126\.1/);
+    assert.match(panel, /73\.0/);
+    assert.doesNotMatch(panel, /seasonal\./, `${locale}: a catalog key reached the reader`);
+    if (locale !== 'en') {
+      assert.doesNotMatch(panel, /\b(chance|season|expected|named|issued|through|update|strong)\b/i, `${locale}: an outlook row is still in English`);
+    }
+  }
+}
+await setLocale('en');
 
 // The outlook source contract. Only the newest source was checked at all, so a
 // superseded forecast could carry any figures and any date with every gate
@@ -169,8 +239,18 @@ const complain = source => {
   validateOutlookSource(source, 0, contractOutlook, message => messages.push(message));
   return messages;
 };
+const headlineProblems = headline => {
+  const messages = [];
+  validateOutlookHeadline(headline, message => messages.push(message));
+  return messages;
+};
+assert.deepEqual(headlineProblems(fixture), []);
+assert.equal(headlineProblems({ basin: 'Pacific', outcome: 'quiet', enso: 'El Niño (strong)' }).length, 3);
 const sound = { issued: '2026-08-05', named: '9', hurricanes: '4', majors: '1' };
 assert.deepEqual(complain(sound), [], 'a sound source must raise nothing');
+assert.deepEqual(complain({ ...sound, outcome: 'below-normal', probability: 75 }), []);
+assert.match(complain({ ...sound, outcome: 'below-normal' })[0], /with a whole percentage/);
+assert.match(complain({ ...sound, outcome: 'quiet', probability: 75 })[0], /needs an outcome/);
 assert.deepEqual(complain({ ...sound, named: '7–13', hurricanes: '2–6', majors: '0–2' }), [],
   'the real NOAA ranges must pass, or the rules are just rejecting everything');
 assert.match(complain({ ...sound, majors: '9' })[0], /majors 9 exceeds hurricanes 4/);

@@ -41,6 +41,17 @@ export function getSnapshotStatus(snapshot, now = new Date()) {
   };
 }
 
+/** From December through May there is no newer outlook to load: NOAA publishes the next one in May. */
+export function isAtlanticOffSeason(season, now = new Date()) {
+  const date = utcDateOnly(now);
+  return Boolean(
+    date
+    && Number.isInteger(season)
+    && date >= new Date(Date.UTC(season, 11, 1))
+    && date < new Date(Date.UTC(season + 1, 5, 1)),
+  );
+}
+
 export function isInAtlanticHurricaneSeason(season, now = new Date()) {
   const date = utcDateOnly(now);
   return Boolean(

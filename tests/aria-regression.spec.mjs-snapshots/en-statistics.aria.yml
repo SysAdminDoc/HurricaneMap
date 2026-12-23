@@ -10,15 +10,15 @@
     - button "Retry"
   - strong: "/\\d+ Atlantic: Below-normal season expected/"
   - text: El Niño (strong)
-  - link "NOAA (August update)":
+  - link "NOAA":
     - /url: https://www.noaa.gov/news-release/noaa-maintains-prediction-for-below-normal-atlantic-hurricane-season
-  - text: /7–\d+ named · 2–6 hurricanes · 0–2 major \d+% chance below-normal · issued \d+-\d+-\d+ · valid through \d+-\d+-\d+/
-  - link "CSU (August update)":
+  - text: /7–\d+ named · 2–6 hurricanes · 0–2 major \d+% chance of a below-normal season · issued \d+-\d+-\d+ · valid through \d+-\d+-\d+/
+  - link "CSU":
     - /url: https://tropical.colostate.edu/Forecast/2026-08.pdf
   - text: /9 named · 4 hurricanes · 1 major issued \d+-\d+-\d+ · valid through \d+-\d+-\d+/
-  - link "View current NOAA CPC seasonal hurricane outlook →":
+  - link "Open NOAA's seasonal hurricane outlook →":
     - /url: https://www.cpc.ncep.noaa.gov/products/outlooks/hurricane.shtml
-  - group: Historical forecast accuracy
+  - group: What the season labels mean
   - heading "Landfalls by state" [level=3]
   - text: /Florida \d+ Louisiana \d+ Texas \d+ North Carolina \d+ South Carolina \d+ Alabama \d+ Mississippi \d+ New York \d+ Georgia \d+ Puerto Rico \d+ Massachusetts \d+ Connecticut \d+ Rhode Island \d+ Maine 6 Virginia 5 Hawaii 4 New Jersey 4 Maryland 1/
   - heading "Landfalls by category" [level=3]

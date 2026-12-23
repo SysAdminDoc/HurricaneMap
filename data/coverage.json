@@ -242,13 +242,13 @@
       ],
       "sources": [
         {
-          "name": "NOAA (August update)",
+          "name": "NOAA",
           "url": "https://www.noaa.gov/news-release/noaa-maintains-prediction-for-below-normal-atlantic-hurricane-season",
           "revision_date": "2026-08-06",
           "basin": "AL"
         },
         {
-          "name": "CSU (August update)",
+          "name": "CSU",
           "url": "https://tropical.colostate.edu/Forecast/2026-08.pdf",
           "revision_date": "2026-08-05",
           "basin": "AL"

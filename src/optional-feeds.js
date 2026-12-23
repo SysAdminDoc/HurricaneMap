@@ -37,7 +37,10 @@ export function getBundledDatasetState(status, available) {
 }
 
 const VALID_STATES = new Set([
-  'idle', 'loading', 'success', 'empty', 'stale', 'offline', 'rate-limited', 'malformed', 'timeout', 'error',
+  'idle', 'loading', 'success', 'empty', 'stale',
+  // Loaded, but a dated snapshot past its own end date.
+  'expired',
+  'offline', 'rate-limited', 'malformed', 'timeout', 'error',
   // Not a failure: the deployment has no route to this source at all, so there
   // is nothing to retry and nothing to poll for.
   'unsupported',
@@ -139,6 +142,7 @@ export function beginOptionalFeed(id, {
 
 export function completeOptionalFeed(id, {
   empty = false,
+  expired = false,
   source,
   cacheOrigin = 'network',
   itemCount = null,
@@ -147,7 +151,7 @@ export function completeOptionalFeed(id, {
   requestId,
 } = {}) {
   return publish(id, {
-    state: empty ? 'empty' : 'success',
+    state: empty ? 'empty' : expired ? 'expired' : 'success',
     detail: null,
     responseStatus: 0,
     source,

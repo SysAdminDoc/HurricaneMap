@@ -72,7 +72,11 @@ const previous = await readPreviousManifest();
 for (const snapshot of snapshots) {
   const before = previous?.hand_maintained?.snapshots?.find(entry => entry.path === snapshot.path);
   if (!before || before.sha256 === snapshot.sha256) continue;
-  if (before.issued === snapshot.issued) {
+  // The same product stored in a new format keeps its date and says so with a
+  // higher schema version.
+  const versionBefore = previous.artifacts.find(entry => entry.path === snapshot.path)?.schema_version ?? 1;
+  const reformatted = byPath.get(snapshot.path).schema_version > versionBefore;
+  if (before.issued === snapshot.issued && !reformatted) {
     throw new Error(
       `${snapshot.path} has changed but still says it was issued ${snapshot.issued}. `
       + 'A refreshed snapshot carries the publication date of the product it holds; '

@@ -5977,7 +5977,7 @@ async function assertLocalizedWorkflowChrome(browser, baseUrl) {
           spatialTitle: t('spatial.title'),
           spatialClose: t('spatial.close'),
           seasonalLabel: t('seasonal.label'),
-          seasonalHistory: t('seasonal.history'),
+          seasonalDefinitions: t('seasonal.definitions'),
         };
       });
       assert(expected.locale === locale, `${locale}: application locale did not initialize`);
@@ -6026,7 +6026,7 @@ async function assertLocalizedWorkflowChrome(browser, baseUrl) {
       await clickHeaderAction(page, '#toggle-stats');
       await page.waitForSelector('#stats-panel:not([hidden]) .seasonal-outlook-banner', { timeout: 10_000 });
       assert((await page.locator('.sob-label').textContent()) === expected.seasonalLabel, `${locale}: seasonal heading is not localized`);
-      assert((await page.locator('.sob-details summary').textContent()) === expected.seasonalHistory, `${locale}: seasonal disclosure is not localized`);
+      assert((await page.locator('.sob-details summary').textContent()) === expected.seasonalDefinitions, `${locale}: seasonal disclosure is not localized`);
 
       await openKatrinaPanel(page);
       await assertNoAxeViolations(page, `${locale} storm panel (WCAG 2.2 AA)`, '#storm-panel');

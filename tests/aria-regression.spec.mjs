@@ -403,7 +403,13 @@ for (const locale of locales) {
     await domFocus(page, '#toggle-globe3d');
     await domClick(page, '#toggle-globe3d');
     await page.waitForSelector('#globe3d-panel:not([hidden])', { timeout: 10_000 });
-    await page.waitForFunction(() => document.querySelector('#globe3d-status')?.textContent && !/loading/i.test(document.querySelector('#globe3d-status')?.textContent || ''), null, { timeout: 15_000 });
+    // Matched against the catalog: looking for the English word let the Spanish
+    // and Creole runs scan the panel while the globe was still loading.
+    await page.waitForFunction(async () => {
+      const { t } = await import('/src/i18n.js');
+      const status = document.querySelector('#globe3d-status')?.textContent.trim();
+      return Boolean(status) && status !== t('globe.loading');
+    }, null, { timeout: 15_000 });
     await expect(page.locator('#globe3d-panel')).toHaveAttribute('aria-modal', 'true');
     await assertNoAxeViolations(page, `${locale} globe fallback`, '#globe3d-panel');
     await domClick(page, '#close-globe3d');

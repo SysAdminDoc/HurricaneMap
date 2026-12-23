@@ -14,7 +14,7 @@
       {
         "path": "data/outlook.json",
         "issued": "2026-08-06",
-        "sha256": "414c98f0f907a17e48cebf9da3e99d459a50a4a28c9e455a48800f0b1f5add06"
+        "sha256": "20bf16610bea50253d4f5bb75cfc6197700badd3b84d93aebb83b66fbc44b994"
       }
     ]
   },
@@ -75,8 +75,8 @@
     },
     {
       "path": "data/coverage.json",
-      "bytes": 18131,
-      "sha256": "af15976b77ee063d999907e2eae276036c7a8b0a3948079f36a34b9aa569fb08",
+      "bytes": 18099,
+      "sha256": "0a55c64791b8bd5bde1940a60fbb26d87fd1b5c224dd76cae80b51cb3555f368",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -85,7 +85,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "32632a73fca8a7d69088d99feb3ca1f01d7984a42aa235b0fc77588fa949a9b2",
+      "sha256": "7a19898abf58cad33ede2ecf99951d9fadf807621499dee7005f89b1986fee61",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",
@@ -201,12 +201,12 @@
     },
     {
       "path": "data/outlook.json",
-      "bytes": 837,
-      "sha256": "414c98f0f907a17e48cebf9da3e99d459a50a4a28c9e455a48800f0b1f5add06",
+      "bytes": 841,
+      "sha256": "20bf16610bea50253d4f5bb75cfc6197700badd3b84d93aebb83b66fbc44b994",
       "source_url": "https://www.cpc.ncep.noaa.gov/products/outlooks/hurricane.shtml",
       "source_date": "2026-08-06",
       "generated_at_utc": "2026-12-23T00:00:00Z",
-      "schema_version": 1
+      "schema_version": 2
     },
     {
       "path": "data/radar/Alberto-2006/t_200606111800.png",
@@ -15529,7 +15529,7 @@
     {
       "path": "data/stac/items/hurdat2.json",
       "bytes": 4539,
-      "sha256": "965db801c30322d2ee6802065c03556eac30e14335147832fb72aa7fd405c251",
+      "sha256": "eec444ac788acbeb76e925ec7cc89b94aec84efd7e2fb9ac67cf21a002737c44",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-23",
       "generated_at_utc": "2026-12-23T00:00:00Z",

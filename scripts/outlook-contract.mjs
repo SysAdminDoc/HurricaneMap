@@ -24,6 +24,17 @@ export function parseForecastRange(text) {
   return max < min ? null : { min, max };
 }
 
+// The panel translates these, so a value outside the lists would reach the
+// reader as a raw catalog key.
+const OUTCOMES = new Set(['above-normal', 'near-normal', 'below-normal']);
+const ENSO_STATES = new Set(['el-nino-strong', 'el-nino', 'neutral', 'la-nina', 'la-nina-strong']);
+
+export function validateOutlookHeadline(outlook, report) {
+  if (outlook.basin !== 'Atlantic') report('data/outlook.json basin must be Atlantic.');
+  if (!OUTCOMES.has(outlook.outcome)) report(`data/outlook.json outcome must be one of ${[...OUTCOMES].join(', ')}.`);
+  if (!ENSO_STATES.has(outlook.enso)) report(`data/outlook.json enso must be one of ${[...ENSO_STATES].join(', ')}.`);
+}
+
 // No Atlantic season has come near 30 named storms (2020 reached 30), so this
 // is a nonsense bound rather than a forecast bound: it exists to catch a
 // superseded source quietly carrying arbitrary figures.
@@ -39,6 +50,11 @@ export function validateOutlookSource(source, index, outlook, report) {
   if (!source || typeof source !== 'object' || Array.isArray(source)) {
     report(`${label} must be an object.`);
     return counts;
+  }
+  const { outcome = null, probability = null } = source;
+  const stated = OUTCOMES.has(outcome) && Number.isInteger(probability) && probability > 0 && probability <= 100;
+  if (!stated && (outcome !== null || probability !== null)) {
+    report(`${label} needs an outcome (${[...OUTCOMES].join(', ')}) with a whole percentage, or neither.`);
   }
   for (const field of ['named', 'hurricanes', 'majors']) {
     if (source[field] === undefined || source[field] === null) continue;

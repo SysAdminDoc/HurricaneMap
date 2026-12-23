@@ -7084,10 +7084,11 @@ body:not(.side-panel-open) .leaflet-top.leaflet-right {
 
   .stats-panel .seasonal-outlook-banner {
     display: grid;
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr) minmax(0, max-content);
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
     grid-template-areas:
-      "header meta details"
-      "current current current";
+      "header meta"
+      "current current"
+      "details details";
     align-items: center;
     gap: 6px 10px;
     padding: 7px 9px;
@@ -7125,9 +7126,8 @@ body:not(.side-panel-open) .leaflet-top.leaflet-right {
   }
 
   /* The cell clips, but the link inside it did not: its own box kept its full
-     text width and ran under the disclosure in the next column, so two controls
-     physically overlapped. Haitian Creole, the longest of the three locales, is
-     where it shows. */
+     text width and ran past the panel. Haitian Creole, the longest of the three
+     locales, is where it shows. */
   .stats-panel .sob-meta > a {
     max-width: 100%;
     overflow: hidden;
@@ -7137,7 +7137,6 @@ body:not(.side-panel-open) .leaflet-top.leaflet-right {
 
   .stats-panel .sob-details {
     grid-area: details;
-    justify-self: end;
     font-size: 9.5px;
   }
 
@@ -9477,7 +9476,7 @@ body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar
   color: var(--yellow, #f9e2af);
 }
 
-/* The outlook history disclosure is a real control and had no size of its own:
+/* The season-label disclosure is a real control and had no size of its own:
    at 9.5px in the statistics panel its box was around 12px tall, half the 24px
    WCAG 2.2 target-size minimum. Padding rather than a flex row, because
    `display: flex` on a summary drops the disclosure triangle in WebKit. */
