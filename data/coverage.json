@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at_utc": "2026-12-24T00:00:00Z",
-  "source_commit": "6d63574633c7b248b55ad8ca6e5d21e09b5cb64d",
+  "source_commit": "64bca32b56f86107767bb20875f18ab6c5527505",
   "catalog": {
     "basins": [
       "AL",
@@ -292,7 +292,12 @@
         {
           "name": "NHC preliminary best tracks",
           "url": "https://ftp.nhc.noaa.gov/atcf/btk/",
-          "revision_date": "2026-12-23"
+          "revision_date": "2026-12-24"
+        },
+        {
+          "name": "NHC Tropical Cyclone Reports",
+          "url": "https://www.nhc.noaa.gov/data/tcr/",
+          "revision_date": "2026-12-24"
         }
       ],
       "basins": [
@@ -313,7 +318,7 @@
         "frames": null,
         "advisories": null,
         "marks": null,
-        "detail": "7 storms of 2026 that reached or closely passed the U.S. coast, read 2026-12-23."
+        "detail": "7 storms of 2026 that reached or closely passed the U.S. coast, read 2026-12-24."
       },
       "distribution": [
         "core",
@@ -623,7 +628,7 @@
         {
           "name": "U.S. Census state boundary polygons",
           "url": "https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",
-          "revision_date": "2026-05-03"
+          "revision_date": "2026-12-24"
         }
       ],
       "basins": [],

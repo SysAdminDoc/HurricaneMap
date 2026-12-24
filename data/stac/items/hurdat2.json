@@ -43,8 +43,8 @@
     "datetime": null,
     "start_datetime": "1851-06-25T00:00:00Z",
     "end_datetime": "2025-07-07T18:00:00Z",
-    "hurricanemap:storm_count": 593,
-    "hurricanemap:landfall_event_count": 772,
+    "hurricanemap:storm_count": 596,
+    "hurricanemap:landfall_event_count": 780,
     "hurricanemap:year_range": [
       1851,
       2025
@@ -54,7 +54,7 @@
       "EP"
     ],
     "hurricanemap:coverage_status": "final",
-    "hurricanemap:inferred_landfall_count": 39,
+    "hurricanemap:inferred_landfall_count": 42,
     "hurricanemap:source_url": "https://www.nhc.noaa.gov/data/hurdat/",
     "hurricanemap:source_date": "2026-09-29",
     "hurricanemap:distribution": [
@@ -92,8 +92,8 @@
       "roles": [
         "data"
       ],
-      "file:size": 234039,
-      "file:checksum": "sha256:cbd4def50caeecedc94f41f3f7a933ba3f4b872b20ce9c952ee011f93229fc36",
+      "file:size": 235677,
+      "file:checksum": "sha256:a9eb3748112fcf82e6ab7b5ec7016afddab33d81e4ba3136df9876c57eca4dc6",
       "hurricanemap:source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "hurricanemap:source_date": "2026-12-24",
       "hurricanemap:license": "public-domain",
@@ -109,8 +109,8 @@
       "roles": [
         "data"
       ],
-      "file:size": 145131,
-      "file:checksum": "sha256:e469873cc87de02d9fba607f1af63eae16154df1cf10cb41f1bf02ff0810f56c",
+      "file:size": 146717,
+      "file:checksum": "sha256:db25f0d66f1ccc5677708387c10eb0d860e483dcea08d571d5158ac4a9c16e7a",
       "hurricanemap:source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "hurricanemap:source_date": "2026-12-24",
       "hurricanemap:license": "public-domain",
@@ -126,10 +126,10 @@
       "roles": [
         "data"
       ],
-      "file:size": 89263,
-      "file:checksum": "sha256:6f23ed91fce2c25d57c01d83225342ba40258e9571c486c3999bd827c80d193b",
+      "file:size": 94649,
+      "file:checksum": "sha256:26160938e3eaa9891e1931eab96deeb2df71f40de75e02304f6e8e5bf2536263",
       "hurricanemap:source_url": "https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",
-      "hurricanemap:source_date": "2026-05-03",
+      "hurricanemap:source_date": "2026-12-24",
       "hurricanemap:license": "public-domain",
       "hurricanemap:distribution": [
         "core",
@@ -160,8 +160,8 @@
       "roles": [
         "data"
       ],
-      "file:size": 19202,
-      "file:checksum": "sha256:c0ee7fb521abdc52959d007dfd56c1afac0592ff5cc4a4e1f8ddf4e055624f30",
+      "file:size": 19368,
+      "file:checksum": "sha256:21f367c00c4cf4640cc45502470f096f25f6a78c78a85b8f9a35ab303bbf48a5",
       "hurricanemap:source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "hurricanemap:source_date": "2026-12-24",
       "hurricanemap:license": "public-domain",
