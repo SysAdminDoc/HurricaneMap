@@ -383,6 +383,13 @@ test.describe('critical mobile workflows', () => {
     // hides the map.
     await openVisualCompare(page);
     await setVisualCompareMode(page, 'swipe', 45);
+    // check() scrolls the radio into view from wherever the panel happened to
+    // be, so the shot landed at a different scroll from run to run. Pin the
+    // control's fieldset to the top of the panel.
+    await page.evaluate(() => new Promise(resolve => {
+      document.querySelector('.cp-map-modes')?.closest('fieldset')?.scrollIntoView({ block: 'start' });
+      requestAnimationFrame(() => requestAnimationFrame(resolve));
+    }));
     await expectMatrixScreenshot(page, 'matrix-mobile-compare-stacked.webp');
     await setVisualCompareMode(page, 'off');
   });

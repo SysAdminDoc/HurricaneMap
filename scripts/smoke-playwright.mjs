@@ -36,6 +36,21 @@ async function seedSettings(context, settings) {
   }, settings);
 }
 
+// page.waitForFunction resolves at once on an async predicate, because the
+// promise it returns is truthy, so every wait that imported a module first
+// never waited at all and passed only when the app happened to be quick. This
+// polls the awaited value instead. Same arguments as waitForFunction.
+async function waitForAsync(page, predicate, arg = null, { timeout = 30000 } = {}) {
+  const deadline = Date.now() + timeout;
+  for (;;) {
+    if (await page.evaluate(predicate, arg)) return;
+    if (Date.now() > deadline) {
+      throw new Error(`timed out after ${timeout} ms waiting for ${String(predicate).slice(0, 160)}`);
+    }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+}
+
 // serve.py has no /nhc/ relay, so the app reads active storms and the tropical
 // outlook straight from NHC's CORS-open summary MapServer. That service is
 // live: whether a storm badge, a cone and outlook markers are on screen would
@@ -1347,7 +1362,10 @@ async function assertHeaderStackingAndBlur(browser, baseUrl) {
 // isMissingProxyRoute ever misread a real worker 404 the app would silently
 // switch to the MapServer and lose those links with nothing to notice.
 async function assertRelayStillWinsForActiveStorms(browser, baseUrl) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+  // Workers blocked: context.route doesn't see a service worker's requests, so
+  // once the worker took control before the first poll (a loaded machine), the
+  // relay stub was skipped and the real server's 404 read as "no relay".
+  const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, serviceWorkers: 'block' });
   await seedSettings(context, {
     onboarded: true, theme: 'dark', reducedMotion: true, locale: 'en',
     nhcOutlook: false, nhcForecastCone: false, goesRealtime: false, marineWarnings: false,
@@ -1395,7 +1413,7 @@ async function assertRelayStillWinsForActiveStorms(browser, baseUrl) {
   try {
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await waitForAppReady(page);
-    await page.waitForFunction(async () => {
+    await waitForAsync(page, async () => {
       const feeds = await import('/src/optional-feeds.js');
       return !['idle', 'loading'].includes(feeds.getOptionalFeedState('active').state);
     }, null, { timeout: 25000 });
@@ -1473,7 +1491,7 @@ async function assertSummaryServiceServesActiveStorms(browser, baseUrl) {
     5: JSON.parse(await readFile(new URL('../tests/fixtures/nhc-summary-forecast-points.json', import.meta.url), 'utf8')),
     2: JSON.parse(await readFile(new URL('../tests/fixtures/nhc-summary-outlook-points.json', import.meta.url), 'utf8')),
   };
-  const context = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 960 }, serviceWorkers: 'block' });
   await seedSettings(context, {
     onboarded: true, theme: 'dark', highContrast: false, reducedMotion: true, locale: 'en',
     nhcOutlook: true, nhcForecastCone: true, goesRealtime: false, marineWarnings: false,
@@ -1533,7 +1551,7 @@ async function assertSummaryServiceServesActiveStorms(browser, baseUrl) {
   try {
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
     await waitForAppReady(page);
-    await page.waitForFunction(async () => {
+    await waitForAsync(page, async () => {
       const feeds = await import('/src/optional-feeds.js');
       return ['active', 'outlook'].every(id => !['idle', 'loading'].includes(feeds.getOptionalFeedState(id).state));
     }, null, { timeout: 25000 });
@@ -1585,7 +1603,7 @@ async function assertSummaryServiceServesActiveStorms(browser, baseUrl) {
 
     // The cone travels with a MapServer-sourced storm, or the fallback delivers
     // a badge and nothing a reader can act on.
-    await page.waitForFunction(async () => {
+    await waitForAsync(page, async () => {
       const feeds = await import('/src/optional-feeds.js');
       return !['idle', 'loading'].includes(feeds.getOptionalFeedState('forecast').state);
     }, null, { timeout: 25000 });
@@ -2188,6 +2206,15 @@ async function assertUnreadableRadarFrameIsReported(page) {
 }
 
 async function assertRadarRenderModes(page) {
+  // Iowa State's tile server is answered with a checked-in radar frame, so this
+  // checks the tile layer and its URL template and not the server's uptime
+  // (it went unreachable for hours on 2026-12-24 and failed the release run).
+  const radarFrame = await readFile(path.join(root, 'data/radar/Alberto-2006/t_200606111800.png'));
+  await page.route('https://mesonet.agron.iastate.edu/c/tile.py/**', route => route.fulfill({
+    status: 200,
+    contentType: 'image/png',
+    body: radarFrame,
+  }));
   await page.evaluate(async () => {
     const { getMap } = await import('/src/map.js');
     const { RadarOverlay } = await import('/src/radar.js');
@@ -2599,11 +2626,13 @@ async function assertEmptyFilterState(page) {
   });
   assert(combo, 'every year has a landfall in every state, so no impossible combination exists');
 
-  await page.selectOption('#state-filter', combo.state);
+  // Years first: picking a state opens its panel, which takes the filters'
+  // place on screen and collapses them.
   await page.fill('#year-min', String(combo.year));
   await page.dispatchEvent('#year-min', 'change');
   await page.fill('#year-max', String(combo.year));
   await page.dispatchEvent('#year-max', 'change');
+  await page.selectOption('#state-filter', combo.state);
   await page.waitForFunction(
     () => document.querySelector('#filter-empty')?.hidden === false,
     null,
@@ -3178,7 +3207,7 @@ async function assertSettingsMenuKeepsFocus(context, baseUrl) {
     });
     await control.focus();
     await control.click();
-    await page.waitForFunction(async () => {
+    await waitForAsync(page, async () => {
       const settings = await import('/src/settings.js');
       return settings.getSetting('windUnit') === 'mph';
     }, null, { timeout: 10000 });
@@ -3767,8 +3796,14 @@ async function assertNoOverlayCoversOpenPanel(page, label) {
 async function assertMobileTargetSizes(page, label) {
   const undersized = await page.evaluate(() => [...document.querySelectorAll(
     '.app-header button, #filters button, #filters input, #filters select, .side-panel:not([hidden]) button, .anim-controls button, .anim-controls input'
-  )].filter(element => {
-    const rect = element.getBoundingClientRect();
+  )].map(element => ({
+    element,
+    // A checkbox inside a label is toggled by the whole label, so the label
+    // is what a finger has to hit. The radar toggle's label is the 44px
+    // target, and sizing the native box itself to 44px drew a giant check.
+    target: element.matches('input') ? element.closest('label') || element : element,
+  })).filter(({ element, target }) => {
+    const rect = target.getBoundingClientRect();
     const style = getComputedStyle(element);
     return rect.width > 0 &&
       rect.height > 0 &&
@@ -3779,8 +3814,8 @@ async function assertMobileTargetSizes(page, label) {
       // Chromium can report a 44px CSS target as 43.999... after viewport
       // scaling. Half-pixel tolerance distinguishes that from a real 43px target.
       (rect.width < 43.5 || rect.height < 43.5);
-  }).slice(0, 20).map(element => {
-    const rect = element.getBoundingClientRect();
+  }).slice(0, 20).map(({ element, target }) => {
+    const rect = target.getBoundingClientRect();
     return {
       selector: element.id ? `#${element.id}` : `${element.tagName.toLowerCase()}.${String(element.className || '').split(/\s+/)[0]}`,
       width: Math.round(rect.width),
@@ -3916,6 +3951,12 @@ async function assertSidePanelLayout(page, label) {
 }
 
 async function assertPlaybackMapMode(page, label, snapshotName = null) {
+  // Zoom in first so the start of the track is off screen, the way a reader
+  // arrives after looking at a landfall. Play has to bring all of it back.
+  for (let step = 0; step < 3; step += 1) {
+    await page.evaluate(() => document.querySelector('.leaflet-control-zoom-in')?.click());
+    await page.waitForTimeout(150);
+  }
   await page.click('#play-anim-btn');
   await page.waitForFunction(() => {
     const panel = document.querySelector('#storm-panel');
@@ -4023,6 +4064,32 @@ async function assertPlaybackMapMode(page, label, snapshotName = null) {
     assert(layout.controls.height <= 140, `${label}: mobile playback dock is too tall (${layout.controls.height}px)`);
     await assertMobileTargetSizes(page, `${label} controls`);
   }
+
+  // The first and last fixes both have to land where nothing covers the map.
+  // Scrubbing moves the glyph synchronously, so each read is current; the poll
+  // only waits out the fit's own pan.
+  const framing = () => page.evaluate(() => {
+    const scrub = document.querySelector('.anim-controls .anim-scrubber');
+    const area = document.querySelector('.map-live-area')?.getBoundingClientRect() ||
+      document.querySelector('#map').getBoundingClientRect();
+    const dock = document.querySelector('.anim-controls:not(.anim-controls-inline)')?.getBoundingClientRect();
+    const open = { top: area.top, left: area.left, right: area.right, bottom: Math.min(area.bottom, dock?.top ?? Infinity) };
+    const glyphAt = value => {
+      scrub.value = String(value);
+      scrub.dispatchEvent(new Event('input', { bubbles: true }));
+      const rect = document.querySelector('.leaflet-marker-pane .hurricane-glyph')?.getBoundingClientRect();
+      return rect ? { x: Math.round(rect.left + rect.width / 2), y: Math.round(rect.top + rect.height / 2) } : null;
+    };
+    const ends = { start: glyphAt(0), end: glyphAt(1000) };
+    const inside = point => point && point.x >= open.left - 2 && point.x <= open.right + 2 && point.y >= open.top - 2 && point.y <= open.bottom + 2;
+    return { ok: inside(ends.start) && inside(ends.end), ends, open };
+  });
+  let framed = await framing();
+  for (const deadline = Date.now() + 5000; !framed.ok && Date.now() < deadline;) {
+    await page.waitForTimeout(150);
+    framed = await framing();
+  }
+  assert(framed.ok, `${label}: play left part of the track off screen: ${JSON.stringify(framed)}`);
 
   if (snapshotName) await captureVisualSnapshot(page, snapshotName);
   await page.click('.anim-close');
@@ -4420,12 +4487,22 @@ async function assertSupportBundleExport(page) {
   )), 'cancelling cache clearing removed data or lost invoker focus');
   await page.click('[data-clear-storage="tiles"]');
   await page.click('#confirm-local-action .confirm-action-submit');
-  await page.waitForFunction(async (dataCacheName) => (
-    !(await caches.keys()).includes('hm-tiles-v2') &&
-    (await caches.keys()).includes(dataCacheName) &&
-    document.activeElement?.matches('[data-clear-storage="tiles"]') &&
-    /Map tiles.*cleared/i.test(document.querySelector('#map-announce')?.textContent || '')
-  ), activeDataCache, { timeout: 10000 });
+  // The service worker caches every tile the map fetches into hm-tiles-v2, so
+  // a tile that lands after the clear brings the cache name straight back.
+  // What the clear owes is the entry it was asked to drop and the history
+  // cache it has to keep, so check those, and say which one is missing.
+  const clearedState = () => page.evaluate(async (dataCacheName) => ({
+    plantedTileGone: !(await caches.match('/recoverable-tile', { cacheName: 'hm-tiles-v2' })),
+    historyKept: (await caches.keys()).includes(dataCacheName),
+    focusReturned: Boolean(document.activeElement?.matches('[data-clear-storage="tiles"]')),
+    announced: /Map tiles.*cleared/i.test(document.querySelector('#map-announce')?.textContent || ''),
+  }), activeDataCache);
+  let cleared = await clearedState();
+  for (const deadline = Date.now() + 10000; !Object.values(cleared).every(Boolean) && Date.now() < deadline;) {
+    await page.waitForTimeout(150);
+    cleared = await clearedState();
+  }
+  assert(Object.values(cleared).every(Boolean), `clearing map tiles did not finish: ${JSON.stringify(cleared)}`);
   await page.evaluate(async (dataCacheName) => {
     for (const key of ['hm-saved-views-v1', 'hm-search-history-v1', 'hm-prep-v1', 'hm-user-point-v2']) {
       localStorage.removeItem(key);
@@ -5051,7 +5128,7 @@ async function assertFilterResetIsRecoverable(browser, baseUrl) {
     await page.locator('#reset-filters').visible().waitFor({ timeout: 10_000 });
     // Waited on the layers themselves: the checkbox is ticked synchronously by
     // the click and says nothing about whether the layer arrived.
-    await page.waitForFunction(async () => {
+    await waitForAsync(page, async () => {
       const { isMapLayerActive } = await import('/src/layer-registry.js');
       return isMapLayerActive('sst') && isMapLayerActive('population')
         && document.getElementById('reset-filters')?.disabled === false;
@@ -5074,7 +5151,7 @@ async function assertFilterResetIsRecoverable(browser, baseUrl) {
     ).catch(() => {
       throw new Error('resetting the filters offered no way back');
     });
-    await page.waitForFunction(async () => {
+    await waitForAsync(page, async () => {
       const { isMapLayerActive } = await import('/src/layer-registry.js');
       return !isMapLayerActive('sst') && !isMapLayerActive('population');
     }, null, { timeout: 15_000 }).catch(() => {
@@ -5089,7 +5166,7 @@ async function assertFilterResetIsRecoverable(browser, baseUrl) {
     await page.click('#undo-reset-filters');
     // The layer, not the checkbox: the checkbox is set synchronously and would
     // pass with every line that actually restores a layer deleted.
-    await page.waitForFunction(async () => {
+    await waitForAsync(page, async () => {
       const { isMapLayerActive } = await import('/src/layer-registry.js');
       return isMapLayerActive('sst') && isMapLayerActive('population');
     }, null, { timeout: 30_000 }).catch(() => {
@@ -5591,22 +5668,34 @@ async function assertSurgeInundationLayer(browser, baseUrl) {
 
     // Published: the footprint draws, and the legend leads with the sentence
     // people get wrong about this product.
-    const rendered = await render(fixture);
+    // The app's own first poll runs alongside this. The stub reports no active
+    // storms, and that poll ends by clearing the footprint (right for the app:
+    // no storm, nothing to flood), so when it lands between the render and the
+    // reads they see an empty map. Render again if that clear got in between.
+    let rendered;
+    let legend;
+    let drawn = 0;
+    for (let attempt = 0; attempt < 3 && !drawn; attempt += 1) {
+      rendered = await render(fixture);
+      ({ legend, drawn } = await page.evaluate(() => {
+        const node = document.getElementById('surge-inundation-legend');
+        return {
+          legend: { hidden: node?.hidden, text: node?.textContent || '' },
+          drawn: document.querySelectorAll('path.surge-inundation-poly').length,
+        };
+      }));
+    }
     assert(
       rendered.status === 'rendered' && rendered.featureCount === fixture.features.length,
       `the recorded footprint did not render: ${JSON.stringify(rendered)}`,
     );
-    const legend = await page.evaluate(() => {
-      const node = document.getElementById('surge-inundation-legend');
-      return { hidden: node?.hidden, text: node?.textContent || '' };
-    });
     assert(legend.hidden === false, 'the legend stayed hidden with a footprint on the map');
     assert(
       /10 percent chance/i.test(legend.text) && /above/i.test(legend.text),
       `the legend does not carry the 10 percent exceedance wording: ${JSON.stringify(legend.text)}`,
     );
     assert(
-      await page.evaluate(() => document.querySelectorAll('path.surge-inundation-poly').length > 0),
+      drawn > 0,
       'the footprint reported as rendered but nothing was drawn',
     );
 
@@ -6467,9 +6556,12 @@ async function assertAdvisoryTooltipDomSafety(page) {
         t: '2024-09-24T00:00:00Z',
         issued: '2024-09-24T03:00:00Z',
         n: 1,
+        // Wind goes through the unit formatter, which shows a dash for
+        // anything that isn't a number, so the lead time is the field that
+        // still carries record text into the tooltip.
         f: [
           [0, storm.track[0].lat, storm.track[0].lon, poison],
-          [6, storm.track[1].lat, storm.track[1].lon, poison],
+          [poison, storm.track[1].lat, storm.track[1].lon, 45],
         ],
         e: [],
         discussion: null,
@@ -6845,7 +6937,7 @@ try {
   await page.evaluate(() => {
     location.hash = '#v=1&c=3%2C4%2C5&p=AL122005%2CAL041992&u=mph&d=nominal';
   });
-  await page.waitForFunction(async () => {
+  await waitForAsync(page, async () => {
     const compare = await import('/src/compare.js');
     const settings = await import('/src/settings.js');
     return compare.getPins().length === 2 &&
@@ -6938,17 +7030,27 @@ try {
       document.activeElement?.id === 'saved-view-name';
   });
   await page.waitForFunction(() => /2 saved views imported/i.test(document.querySelector('#map-announce')?.textContent || ''));
-  await page.evaluate(() => {
+  const hashBeforeReset = await page.evaluate(() => {
     document.querySelector('#settings-menu')?.hidePopover();
+    const before = location.hash;
     location.hash = '#v=1';
+    return before;
   });
-  await page.waitForFunction(async () => {
+  await waitForAsync(page, async () => {
     const compare = await import('/src/compare.js');
     const settings = await import('/src/settings.js');
     return compare.getPins().length === 0 &&
       settings.getSetting('windUnit') === 'kt' &&
       settings.getSetting('damageMode') === 'real';
-  }, null, { timeout: 15000 });
+  }, null, { timeout: 15000 }).catch(async error => {
+    const now = await page.evaluate(async () => ({
+      hash: location.hash,
+      pins: (await import('/src/compare.js')).getPins().length,
+      windUnit: (await import('/src/settings.js')).getSetting('windUnit'),
+      damageMode: (await import('/src/settings.js')).getSetting('damageMode'),
+    }));
+    throw new Error(`#v=1 did not reset the view (hash before: ${hashBeforeReset}): ${JSON.stringify(now)}; ${error.message}`);
+  });
 
   // 2026 cone parity: watch/warning overlay renders zone polygons, the
   // pink/blue hatch pattern, and its legend — exercised against stubbed
@@ -8141,7 +8243,7 @@ try {
   await mobilePage.goto(baseUrl, { waitUntil: 'domcontentloaded' });
   await waitForAppReady(mobilePage);
   // Let the deferred active-storm poll run: it is the request this counts.
-  await mobilePage.waitForFunction(async () => {
+  await waitForAsync(mobilePage, async () => {
     const feeds = await import('/src/optional-feeds.js');
     return feeds.getOptionalFeedState('active').state !== 'idle';
   }, null, { timeout: 20000 });

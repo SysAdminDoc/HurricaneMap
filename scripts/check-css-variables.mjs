@@ -19,6 +19,7 @@ const styleDir = path.join(root, 'src');
 const EXTERNALLY_SUPPLIED = new Map([
   ['--radar-swatch', 'set inline per legend stop by src/radar.js'],
   ['--legend-color', 'set inline per category by src/timeline.js'],
+  ['--sparse-end', 'set inline on the timeline axis by src/timeline.js, where full coverage begins'],
 ]);
 
 const declared = new Set(EXTERNALLY_SUPPLIED.keys());

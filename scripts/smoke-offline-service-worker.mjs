@@ -216,11 +216,15 @@ try {
     const marker = await (await caches.open(dataCacheName)).match('./__hurricanemap-release.json');
     if (!marker) throw new Error('offline release marker was not installed');
     const tuple = await marker.json();
-    if (tuple.data_cache !== dataCacheName || tuple.shell_cache !== 'hm-shell-hm-v1.11.1') {
+    if (tuple.data_cache !== dataCacheName || tuple.shell_cache !== 'hm-shell-hm-v1.12.0') {
       throw new Error(`offline release tuple is incoherent: ${JSON.stringify(tuple)}`);
     }
     return tuple;
   });
+  // The worker claims the page before its cleanup runs, so a controlled page
+  // says nothing about the legacy caches and databases yet. Its state only
+  // reaches 'activated' once the activate handler's waitUntil settles.
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, { timeout: 30000 });
   const migrationState = await page.evaluate(async (dbName) => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open(dbName, 1);

@@ -194,7 +194,11 @@ async function expectAriaJson(page, selector, name) {
     throw new Error(`${name}.aria.json did not exist; the actual tree has been written to ${file}. `
       + 'Check it, then re-run to accept it.');
   }
-  expect(tree, `${name} accessibility tree changed`).toEqual(JSON.parse(baseline));
+  // Polled like toMatchAriaSnapshot: parts of a panel (the return periods, the
+  // WebM button) arrive after it opens, and on a busy machine the first read
+  // can come before them.
+  await expect.poll(() => page.locator(selector).ariaSnapshotJSON(), { message: `${name} accessibility tree changed` })
+    .toEqual(JSON.parse(baseline));
 }
 
 async function assertNoAxeViolations(page, label, selector) {
@@ -413,11 +417,12 @@ for (const locale of locales) {
     await page.waitForSelector('#globe3d-panel:not([hidden])', { timeout: 10_000 });
     // Matched against the catalog: looking for the English word let the Spanish
     // and Creole runs scan the panel while the globe was still loading.
-    await page.waitForFunction(async () => {
+    // Polled, not waitForFunction: that resolves at once on an async predicate.
+    await expect.poll(() => page.evaluate(async () => {
       const { t } = await import('/src/i18n.js');
       const status = document.querySelector('#globe3d-status')?.textContent.trim();
       return Boolean(status) && status !== t('globe.loading');
-    }, null, { timeout: 15_000 });
+    }), { timeout: 15_000 }).toBe(true);
     await expect(page.locator('#globe3d-panel')).toHaveAttribute('aria-modal', 'true');
     await assertNoAxeViolations(page, `${locale} globe fallback`, '#globe3d-panel');
     await domClick(page, '#close-globe3d');
@@ -563,7 +568,9 @@ for (const locale of ['en', 'es', 'ht']) {
     await prepareLocalizedPage(page, locale);
     for (const width of [721, 768, 1123, 1124, 1366]) {
       await resize(page, { width, height: 844 });
-      const problems = await page.evaluate(() => {
+      // Polled: crossing the 1124px breakpoint swaps the header layout, and on a
+      // busy machine the first read can land before the new layout is applied.
+      const problems = () => page.evaluate(() => {
         const box = selector => document.querySelector(selector).getBoundingClientRect();
         const header = box('.app-header');
         const title = box('.title-block');
@@ -586,7 +593,7 @@ for (const locale of ['en', 'es', 'ht']) {
         }
         return found;
       });
-      expect(problems, `${width}px`).toEqual([]);
+      await expect.poll(problems, { message: `${width}px` }).toEqual([]);
     }
   });
 }
