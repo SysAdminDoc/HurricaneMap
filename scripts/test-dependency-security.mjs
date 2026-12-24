@@ -6,8 +6,10 @@ import path from 'node:path';
 
 import {
   findHighRiskFindings,
+  findSanitizerUse,
   findUnsignedPackages,
   parseAuditReport,
+  validateAdvisoryRecords,
   validateAuditSnapshot,
   validateNpmPolicyText,
 } from './check-dependency-security.mjs';
@@ -56,6 +58,40 @@ const cesiumExpiry = Date.parse(cesium.review_expires_at_utc);
 assert.ok(Number.isFinite(cesiumExpiry), 'Cesium review must carry a parsable expiry');
 assert.ok(cesiumExpiry > Date.now(), `Cesium review lapsed on ${cesium.review_expires_at_utc}; re-review the pinned release and SRI pair`);
 assert.ok(Date.parse(cesium.reviewed_at_utc) <= Date.now(), 'Cesium review cannot be dated in the future');
+// An advisory that doesn't apply is only settled while its reason is written
+// down and was checked against the version in use.
+const domPurify = cesium.advisories.find(advisory => advisory.id === 'GHSA-mqg5-6mgp-fw4h');
+assert.ok(domPurify, "the policy must record the DOMPurify advisory that names Cesium's bundled copy");
+assert.match(domPurify.rationale, /SAFE_FOR_TEMPLATES/);
+assert.match(domPurify.next_action, /each Cesium version change/);
+for (const vendor of policy.vendors) assert.deepEqual(validateAdvisoryRecords(vendor), []);
+const cesiumWith = change => ({ ...cesium, advisories: [{ ...domPurify, ...change }] });
+assert.deepEqual(
+  validateAdvisoryRecords(cesiumWith({ rationale: ' ' })),
+  ['CesiumJS advisory GHSA-mqg5-6mgp-fw4h is missing its rationale'],
+  'an advisory with no reason must fail the gate',
+);
+assert.deepEqual(
+  validateAdvisoryRecords(cesiumWith({ next_action: undefined })),
+  ['CesiumJS advisory GHSA-mqg5-6mgp-fw4h is missing its next_action'],
+);
+assert.match(
+  validateAdvisoryRecords({ ...cesium, version: '1.149.0' }).join(),
+  /was checked against 1\.148\.1, not 1\.149\.0/,
+  'a Cesium bump must bring the reason back for review',
+);
+
+// The reason holds only while the app leaves the sanitizer alone.
+for (const source of [
+  'DOMPurify.sanitize(html, { SAFE_FOR_TEMPLATES: true });',
+  'purifier.sanitize(html, options);',
+  'const purify = DOMPurify(window);',
+  "options['SAFE_FOR_TEMPLATES'] = true;",
+]) {
+  assert.equal(findSanitizerUse('src/x.js', `\n${source}`)[0]?.startsWith('src/x.js:2 '), true, `${source} must be reported`);
+}
+assert.deepEqual(findSanitizerUse('src/x.js', 'sanitizeTrack(track, 2); // Cesium bundles DOMPurify.'), []);
+
 // A tarball whose bytes do not match what the registry signed is the shape the
 // 2025-2026 campaigns took: a brand-new patch version of something already
 // depended on, consumed within minutes. An advisory scan cannot see it, because
@@ -160,5 +196,5 @@ assert.deepEqual(
 
 console.log(
   'dependency security helpers ok (JSON parsing, severity gate, lock binding, registry signatures that fail closed, '
-  + 'install policy including its exemptions)',
+  + 'install policy including its exemptions, advisories that must carry a current reason)',
 );

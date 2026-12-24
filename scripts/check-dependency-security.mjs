@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -228,10 +228,40 @@ function runLiveAudit() {
   }
 }
 
+// A recorded advisory has to say why it doesn't apply and what would reopen it.
+// A disputed one holds for any version; the rest hold for the version read.
+export function validateAdvisoryRecords(vendor) {
+  const errors = [];
+  for (const advisory of vendor.advisories || []) {
+    const label = `${vendor.name} advisory ${advisory.id || '(no id)'}`;
+    for (const field of ['id', 'severity', 'url', 'rationale', 'next_action']) {
+      if (!String(advisory[field] || '').trim()) errors.push(`${label} is missing its ${field}`);
+    }
+    if (vendor.decision !== 'disputed-upstream' && advisory.checked_version !== vendor.version) {
+      errors.push(`${label} was checked against ${advisory.checked_version || 'no version'}, not ${vendor.version}; check it again`);
+    }
+  }
+  return errors;
+}
+
+// Cesium's DOMPurify advisory needs an option the bundle never turns on. That
+// stops being the whole answer once the app calls a sanitizer of its own.
+export function findSanitizerUse(file, source) {
+  return [...source.matchAll(/\bsanitize\s*\(|\bDOMPurify\s*(?:\(|\.\w)|\bSAFE_FOR_TEMPLATES\b/g)].map(match => {
+    const line = source.slice(0, match.index).split('\n').length;
+    return `${file}:${line} uses an HTML sanitizer; review the DOMPurify advisory recorded for Cesium first`;
+  });
+}
+
 async function validateVendorPolicy(policy) {
   const errors = [];
   if (policy?.schema_version !== 1 || !Array.isArray(policy.vendors)) {
     return ['vendor security policy must be a version 1 document with a vendors array'];
+  }
+  errors.push(...policy.vendors.flatMap(validateAdvisoryRecords));
+  for (const file of await readdir(path.join(root, 'src'), { recursive: true })) {
+    if (!file.endsWith('.js')) continue;
+    errors.push(...findSanitizerUse(`src/${file.replaceAll('\\', '/')}`, await readFile(path.join(root, 'src', file), 'utf8')));
   }
   const vendors = new Map(policy.vendors.map(vendor => [vendor.id, vendor]));
   for (const id of ['leaflet', 'cesium']) {

@@ -48,7 +48,17 @@
       "decision": "pinned-sri-isolation",
       "reviewed_at_utc": "2026-12-23T00:00:00Z",
       "review_expires_at_utc": "2027-06-30T00:00:00Z",
-      "advisories": [],
+      "advisories": [
+        {
+          "id": "GHSA-mqg5-6mgp-fw4h",
+          "severity": "high",
+          "url": "https://github.com/advisories/GHSA-mqg5-6mgp-fw4h",
+          "checked_version": "1.148.1",
+          "rationale": "The advisory covers DOMPurify through 3.5.1 when SAFE_FOR_TEMPLATES is used. The pinned Cesium.js bundles DOMPurify 3.5.1 but never turns that option on: it reads the option once, with a default of false, and its only sanitize call passes the HTML and no options. Nothing in src/ calls a sanitizer or sets the option.",
+          "compensating_control": "check:security",
+          "next_action": "Check again at each Cesium version change: read the new Cesium.js for its DOMPurify version, SAFE_FOR_TEMPLATES and every sanitize call, then update checked_version."
+        }
+      ],
       "rationale": "Cesium is optional, loaded only in the opaque sandboxed globe document, and both remote assets use exact SRI hashes.",
       "next_action": "Review the pinned Cesium release and SRI pair before 2027-06-30 or before changing the isolated globe boundary."
     }
