@@ -1198,7 +1198,10 @@ test('a floating feed card names a surface that exists when it mounts', async ({
     ['#active-feed-status', 'active-storm-badge'],
   ];
   for (const [card, target] of pairs) {
-    await page.waitForSelector(card, { timeout: 20_000 });
+    // Attached, not visible: on a quiet day a card shows only while its feed
+    // loads or is in trouble, and a fast answer hid the marine card again
+    // before a visibility wait could see it. What it names is what matters.
+    await page.waitForSelector(card, { state: 'attached', timeout: 20_000 });
     await expect(page.locator(card)).toHaveAttribute('aria-controls', target, { timeout: 20_000 });
     await expect(page.locator(`#${target}`)).toHaveCount(1);
   }
