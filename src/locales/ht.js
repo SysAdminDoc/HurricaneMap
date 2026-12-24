@@ -1214,6 +1214,7 @@ export default {
   'anim.radarFrames': 'rada ({0})',
   'anim.jump': '⏭ {0}',
   'anim.jumpTitle': 'Ale nan touche tè {0}, {1}',
+  'anim.jumpGroup': 'Ale nan yon touche tè',
   'anim.speed': 'Vitès lekti',
   'anim.closeTitle': 'Fèmen animasyon an',
   'anim.close': 'Fèmen',

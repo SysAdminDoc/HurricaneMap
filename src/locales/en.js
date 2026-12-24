@@ -1239,6 +1239,7 @@ export default {
   'anim.radarFrames': 'radar ({0})',
   'anim.jump': '⏭ {0}',
   'anim.jumpTitle': 'Jump to the {0} landfall, {1}',
+  'anim.jumpGroup': 'Jump to a landfall',
   'anim.speed': 'Playback speed',
   'anim.closeTitle': 'Close animation',
   'anim.close': 'Close',

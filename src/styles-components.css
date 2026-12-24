@@ -2542,6 +2542,13 @@ label > input[type="checkbox"] {
   width: 100%;
 }
 
+.anim-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
 .panel-playback-host .anim-controls,
 .anim-controls-inline {
   position: static;
@@ -2586,6 +2593,10 @@ label > input[type="checkbox"] {
 .panel-playback-host .anim-radar-toggle {
   grid-column: 1 / -1;
   justify-self: start;
+}
+
+.panel-playback-host .anim-jumps {
+  grid-column: 1 / -1;
 }
 
 .play-anim-btn.is-playing {
@@ -4139,6 +4150,12 @@ body.filters-open .map-live-area { left: calc(var(--map-first-filter-width) + 24
     flex: none;
     margin-block-start: auto;
   }
+
+  /* During playback the legends sit above the dock and the HUD card floating
+     over it, and above the landfall jumps between them when the storm has any. */
+  body.track-playback-active { --map-live-bottom: calc(max(6px, var(--safe-bottom)) + 182px); }
+
+  body.track-playback-active:has(.anim-jumps) { --map-live-bottom: calc(max(6px, var(--safe-bottom)) + 232px); }
 }
 
 /* The name and state, then the detail, with Retry beside both. */
@@ -8882,6 +8899,16 @@ body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar
   white-space: nowrap;
 }
 
+/* The landfall jumps get a row of their own, so none stretches across the scrubber column. */
+body.track-playback-active .anim-controls:not(.anim-controls-inline):has(.anim-jumps) {
+  grid-template-areas:
+    "toggle restart scrub speed radar close"
+    "hud hud hud hud hud hud"
+    "jumps jumps jumps jumps jumps jumps";
+}
+
+body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-jumps { grid-area: jumps; }
+
 @media (max-width: 720px) {
   body.track-playback-active {
     --side-panel-top: calc(76px + var(--safe-top));
@@ -8971,6 +8998,34 @@ body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar
     border-radius: var(--hm-radius-sm);
     background: var(--surface-panel);
     box-shadow: var(--shadow-sm);
+  }
+
+  /* A third row of 44px targets would make the dock taller than a phone can
+     spare, so the jumps float just above it and the HUD card sits above them.
+     grid-area: auto measures both from the dock, not from a grid area. */
+  body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-hud,
+  body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-jumps {
+    grid-area: auto;
+  }
+
+  body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-jumps {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 6px);
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  body.track-playback-active .anim-controls:not(.anim-controls-inline):has(.anim-jumps) {
+    grid-template-areas:
+      "toggle scrub close"
+      "restart speed radar";
+  }
+
+  body.track-playback-active .anim-controls:not(.anim-controls-inline):has(.anim-jumps) .anim-hud {
+    bottom: calc(100% + 56px);
   }
 }
 

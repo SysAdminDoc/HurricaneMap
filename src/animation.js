@@ -314,6 +314,7 @@ export class TrackAnimator {
             ${t('anim.radarFrames', radarCount)}
           </label>`
       : `<span class="anim-radar-toggle anim-radar-disabled" title="${escapeHtml(t('anim.radarUnavailableTitle'))}">${t('anim.radarUnavailable')}</span>`;
+    const jumps = (this.storm.us_landfalls || []).map((landfall, index) => `<button class="anim-btn anim-jump" data-landfall="${index}" title="${escapeHtml(t('anim.jumpTitle', landfall.state, formatTime(landfall.t)))}" aria-label="${escapeHtml(t('anim.jumpTitle', landfall.state, formatTime(landfall.t)))}">${escapeHtml(t('anim.jump', landfall.state))}</button>`);
     el.innerHTML = `
       <button class="anim-btn" data-act="toggle" title="${t('anim.pauseTitle')}" aria-label="${t('anim.pauseTitle')}">${t('anim.pause')}</button>
       <button class="anim-btn" data-act="restart" title="${t('anim.restartTitle')}" aria-label="${t('anim.restartTitle')}">${t('anim.restart')}</button>
@@ -325,7 +326,7 @@ export class TrackAnimator {
         <option value="4">4×</option>
       </select>
       ${radarChip}
-      ${(this.storm.us_landfalls || []).map((landfall, index) => `<button class="anim-btn anim-jump" data-landfall="${index}" title="${escapeHtml(t('anim.jumpTitle', landfall.state, formatTime(landfall.t)))}" aria-label="${escapeHtml(t('anim.jumpTitle', landfall.state, formatTime(landfall.t)))}">${escapeHtml(t('anim.jump', landfall.state))}</button>`).join('')}
+      ${jumps.length ? `<div class="anim-jumps" role="group" aria-label="${escapeHtml(t('anim.jumpGroup'))}">${jumps.join('')}</div>` : ''}
       <div class="anim-hud">
         <div class="anim-title"></div>
         <div class="anim-meta"></div>

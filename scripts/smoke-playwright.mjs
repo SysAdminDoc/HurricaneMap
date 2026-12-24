@@ -3965,8 +3965,24 @@ async function assertPlaybackMapMode(page, label, snapshotName = null) {
     const viewport = { width: innerWidth, height: innerHeight };
     const mapCenter = { x: viewport.width / 2, y: viewport.height / 2 };
     const panel = document.querySelector('#storm-panel');
+    // Each landfall jump must be on screen and the topmost element at its center,
+    // so neither the HUD nor the dock's edge hides it.
+    const jumps = [...document.querySelectorAll('.anim-controls .anim-jump')].map(element => {
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return {
+        label: element.textContent.trim(),
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+        reachable: Boolean(hit && (hit === element || element.contains(hit))),
+      };
+    });
     return {
       viewport,
+      jumps,
+      hud: rectFor('.anim-controls .anim-hud'),
       bodyPlayback: document.body.classList.contains('track-playback-active'),
       panelMinimized: !!panel?.classList.contains('minimized'),
       panel: rectFor('#storm-panel'),
@@ -3996,6 +4012,11 @@ async function assertPlaybackMapMode(page, label, snapshotName = null) {
   assert(!rectsIntersect(layout.controls, layout.restore), `${label}: playback controls overlap the restore tab`);
   assert(!layout.centerCoveredByPanel, `${label}: minimized panel covers the map center`);
   assert(!layout.centerCoveredByControls, `${label}: playback controls cover the map center`);
+  assert(layout.jumps.length === 3, `${label}: Katrina's three landfall jumps did not render: ${JSON.stringify(layout.jumps)}`);
+  for (const jump of layout.jumps) {
+    assert(jump.left >= -0.5 && jump.right <= layout.viewport.width + 0.5 && jump.top >= -0.5 && jump.bottom <= layout.viewport.height + 0.5, `${label}: the ${jump.label} jump runs off the screen: ${JSON.stringify(jump)}`);
+    assert(jump.reachable && !rectsIntersect(jump, layout.hud), `${label}: something covers the ${jump.label} jump: ${JSON.stringify({ jump, hud: layout.hud })}`);
+  }
   if (layout.viewport.width <= 720) {
     assert(layout.header && layout.header.height <= 70, `${label}: mobile playback header is too tall (${layout.header?.height}px)`);
     assert(!layout.headerActions, `${label}: mobile playback still shows secondary header actions`);

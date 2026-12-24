@@ -88,6 +88,7 @@ All notable changes to HurricaneMap.
 - A screen reader's list of page regions names the landfall table's scroll area for the table. It used to repeat the panel's name, so the list had two entries that sounded the same.
 - The help for the sea surface temperature layer says it shows the newest day NOAA has, usually a day or two old. It used to call the layer a September 2024 snapshot.
 - The downloads and the summary report cite the paper behind HURDAT2 by its real title and journal: Landsea and Franklin, 2013, in Monthly Weather Review. They used to give it the wrong title and a NOAA report number.
+- On a phone, the buttons that jump playback to each landfall sit in a row just above the playback controls, with the storm's name and time above them. The time used to cover all but the first, and the provisional storms key moves up out of their way. On a computer they get a row of their own, all the same size.
 
 ## v1.11.1: Three corrections to the coastline release (2026-09-10)
 

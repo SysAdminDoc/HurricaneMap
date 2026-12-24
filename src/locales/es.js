@@ -1236,6 +1236,7 @@ export default {
   'anim.radarFrames': 'radar ({0})',
   'anim.jump': '⏭ {0}',
   'anim.jumpTitle': 'Ir al toque de tierra en {0}, {1}',
+  'anim.jumpGroup': 'Ir a un toque de tierra',
   'anim.speed': 'Velocidad de reproducción',
   'anim.closeTitle': 'Cerrar la animación',
   'anim.close': 'Cerrar',
