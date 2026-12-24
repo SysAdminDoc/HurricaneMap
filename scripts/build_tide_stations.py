@@ -18,7 +18,7 @@ OUT = ROOT / "data" / "tide-stations.json"
 
 
 def main():
-    req = urllib.request.Request(URL, headers={"User-Agent": "HurricaneMap-build"})
+    req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         data = json.load(resp)
     stations = []

@@ -44,7 +44,7 @@ def fetch_csv() -> str:
         print(f"using cached {CSV_CACHE.name}")
         return CSV_CACHE.read_text(encoding="utf-8")
     print(f"downloading {CSV_URL}")
-    req = urllib.request.Request(CSV_URL, headers={"User-Agent": "HurricaneMap-build"})
+    req = urllib.request.Request(CSV_URL, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         text = resp.read().decode("utf-8")
     CSV_CACHE.write_text(text, encoding="utf-8")

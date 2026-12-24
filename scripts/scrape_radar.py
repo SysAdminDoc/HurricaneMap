@@ -75,7 +75,7 @@ REGIONS = [
     ("prcomp", "n0q", 2010, 13.0, 23.1, -71.07, -61.0),
 ]
 
-USER_AGENT = "HurricaneMap-RadarScraper/0.2 (+https://github.com/SysAdminDoc/HurricaneMap)"
+USER_AGENT = "Mozilla/5.0"
 
 
 def region_for_point(lat: float, lon: float, year: int):
