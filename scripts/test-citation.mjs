@@ -17,7 +17,7 @@ import {
 const accessDate = '2026-08-03';
 const citation = buildCitation({ accessDate });
 assert.equal(citation.schema_version, 1);
-assert.match(citation.apa, /version 1\.11\.1/);
+assert.match(citation.apa, /version 1\.12\.0/);
 assert.match(citation.apa, /HURDAT2 revision 2026-09-23, 2026-09-29/);
 assert.match(citation.apa, /Atlantic SHA-256: 75202780ce56/);
 assert.match(citation.apa, /Eastern Pacific SHA-256: caece626f70/);

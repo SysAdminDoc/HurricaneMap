@@ -2,7 +2,7 @@
 
 All notable changes to HurricaneMap.
 
-## Unreleased
+## v1.12.0: NHC's September tracks, Keys landfalls and county pages (2026-12-24)
 
 ### Changed
 - The statistics panel has a download with one row per year since 1851, counting landfalls for tropical storms and each category.
@@ -15,7 +15,7 @@ All notable changes to HurricaneMap.
 - The wind unit you pick now applies across the app. With mph selected, the storm panel, comparison, nearby search, intensity chart, color legend and forecast replay lead with mph and miles, and the panels keep knots in parentheses. Pick km/h and distances switch to kilometers. City pages list mph first too.
 - Tooltips on the storm panel's badges and speeds are translated into Spanish and Haitian Creole.
 - Storm tracks now come from the National Hurricane Center's September 2026 revision, which reworked 1971 to 1975. Carmen (1974) is a Category 3 in Louisiana, and Agnes (1972) in Florida, Edith (1971) in Louisiana and Fern (1971) in Texas are all Category 1. Agnes no longer has a New York landfall.
-- Eloise (1975) is a Category 3 in Florida instead of a tropical storm in Alabama, and Iniki (1992) is a Category 4 in Hawaii. NHC didn't change either storm. The map reads their landfalls better now.
+- Eloise (1975) is a Category 3 in Florida instead of a tropical storm in Alabama, and Iniki (1992) is a Category 4 in Hawaii. NHC didn't change either storm. The difference comes from how the map reads their landfalls.
 - Landfalls for 1976 to 1982, the years NHC leaves unmarked, use the wind at the coast instead of the first position inland. Frederic (1979) is a Category 3 in Alabama, Allen (1980) a Category 3 in Texas, and Belle (1976) and Bob (1979) are hurricanes again.
 - The map has 596 storms, 780 landfalls and 394 hurricane landfalls. Before, it had 587, 750 and 370.
 - Seven storms joined. Heidi (1971), Alpha (1972) and two without names, AL071971 and AL041972, come from the new tracks. Debra (1978), Elena (1979) and Bret (1981) were left out because they had weakened to depressions by their first position inland.
@@ -51,13 +51,15 @@ All notable changes to HurricaneMap.
 - Storms that brushed the coast now count. Nearby search, the city averages and the city pages include 1,074 storms that came within 400 miles of the United States without a landfall there. Cape Hatteras goes from 16 hurricanes to 23, and Emily (1993) and Beulah (1967) finally show up. Each result says whether the storm came ashore, stayed at sea or crossed land somewhere else, like Cuba.
 - Pages for the 1976 to 1982 hurricanes say how NOAA's own landfall list rates each state, and what differs from the map.
 - Nearby search takes a ZIP code or a town name. The lookup works offline, and its file loads only when you open the search.
-- Florida's 35 coastal counties each have a page with their landfalls, the storms that passed close, and how often each category comes around.
+- Florida's 35 coastal counties each have a page listing their landfalls and the storms that passed close, with how often each category comes around.
 - Storm pages say what NHC's September 2026 revision changed about that storm, and a new page explains where the map's numbers come from and how far to trust them. About links to it.
 - The storm panel has a button for each landfall that jumps the playback to it.
 - The storm panel and storm pages say when a landfall's category could be one step higher or lower. Winds at landfall are only known to within about 8 to 10 knots (9 to 11 mph), going by a survey of the National Hurricane Center's own specialists. The note used to cover rounding alone, so many more landfalls have it now.
 - The timeline and the trend chart shade the years when U.S. hurricane landfalls were likely missed: before 1878, when nobody kept a systematic record, and 1878 to 1899, when parts of the coast had few people to report a storm. Counts are likely complete from 1900. Strengths are less certain before 1944 and before 1972. The methods page explains why and links the studies.
 
 ### Fixed
+- The 3D storm globe shows the Earth and the tracks again. None of the workers that build the scene could start inside its sandbox, so it said it was ready over an empty starfield. The tracks and wind cones now sit over a Natural Earth map instead of a plain dark sphere.
+- Pressing play zooms the map out to the whole track, from where the storm formed to where it ended, clear of the playback controls and the minimized panel. Restart does the same. Phones can zoom out one step farther, so a long track like Ivan's fits on the screen.
 - Nearby search opens at full width on phones. It was a sliver at the edge of the screen.
 - Nearby search and the city pages give the strongest wind a storm had inside the circle, with the time it was closest. They used to show its strongest landfall anywhere, or only the wind at its nearest point.
 - The title and headline say 175 years. The record from 1851 through 2025 holds 175 seasons, and they said 174.
@@ -75,7 +77,7 @@ All notable changes to HurricaneMap.
 - Minimizing a panel leaves a tab. The storm panel used to stay behind as a blank box, Statistics and the state panel stayed on screen whole on a laptop, and the tab sat on the zoom button while a track played.
 - The radar player fits on phones. It stretched over most of the map in portrait and ran off the top of the screen in landscape.
 - When only part of the tropical outlook or the marine warnings loads, the map says so and asks again next time. It used to look like a quiet ocean for up to six hours.
-- The glossary's Retry button is inside the glossary, not behind it. Pressing any Retry keeps the keyboard where it was.
+- The glossary's Retry button sits inside the glossary now. It used to be hidden behind it. Pressing any Retry keeps the keyboard where it was.
 - Water levels and NHC wind guidance say when only part of them loaded. A request that failed used to read as "none nearby".
 - The outlook reads fully in Spanish and Haitian Creole. The forecast, the chance and the El Niño label used to stay in English. Opening the definitions no longer hides the link to NOAA.
 - Header buttons no longer run past the edge of the header on tablets, or under the title when the app is in Spanish. No label breaks in the middle of a word.
@@ -85,10 +87,10 @@ All notable changes to HurricaneMap.
 - About scrolls all the way down. Most of it used to be cut off with no way to reach it.
 - A storm that passed right over a place no longer gets a compass direction next to its 0 mi distance.
 - In the dark high contrast theme, the timeline bars, their key, the season tiers and the legend dots are bright enough to see against the black. Category labels on colored chips are black, and easier to read.
-- A screen reader's list of page regions names the landfall table's scroll area for the table. It used to repeat the panel's name, so the list had two entries that sounded the same.
 - The help for the sea surface temperature layer says it shows the newest day NOAA has, usually a day or two old. It used to call the layer a September 2024 snapshot.
 - The downloads and the summary report cite the paper behind HURDAT2 by its real title and journal: Landsea and Franklin, 2013, in Monthly Weather Review. They used to give it the wrong title and a NOAA report number.
-- On a phone, the buttons that jump playback to each landfall sit in a row just above the playback controls, with the storm's name and time above them. The time used to cover all but the first, and the provisional storms key moves up out of their way. On a computer they get a row of their own, all the same size.
+- Following a shared link with no storms pinned clears the comparison. The storms pinned in the view before stayed pinned, even though the units reset.
+- The playback controls on a phone show a normal radar checkbox and a thin scrubber line. The checkbox was drawn half as tall as the whole dock, and the scrubber as a gray block.
 
 ## v1.11.1: Three corrections to the coastline release (2026-09-10)
 

@@ -99,7 +99,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "56f4eea0bf1d53698b031688fa1669222803270454f3c0d63e701368ae571b00",
+      "sha256": "daff556c7193c30e60bdc802484bfd5f252e2da42b5280e90fddb63e6188501e",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-24",
       "generated_at_utc": "2026-12-24T00:00:00Z",
@@ -198,7 +198,7 @@
     {
       "path": "data/metadata.json",
       "bytes": 9735,
-      "sha256": "18bacdf21e4a0d6c27ab393bd2baef2cb12774380a2401da3c5f978a2719faf8",
+      "sha256": "cc8de70458b219540422d0ea387b89f96f5b31464d134c48c5640ca9401ca5ab",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-24",
       "generated_at_utc": "2026-12-24T00:00:00Z",
