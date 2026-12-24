@@ -230,6 +230,24 @@ try {
   const globeFrame = page.frameLocator('#globe3d-frame');
   await globeFrame.locator('#globe-host canvas').waitFor({ timeout: 90000 });
   await page.waitForFunction(() => document.querySelector('#globe3d-panel')?.dataset.ready === 'true', null, { timeout: 90000 });
+  // READY only means the entities were handed to Cesium. When no worker could
+  // start in the sandbox, the frame said ready over a starfield with no Earth
+  // and no tracks, and the skybox alone cleared the pixel thresholds below.
+  // Drawn globe tiles, built track geometry and a camera that reached the
+  // storm are what a person actually sees.
+  const hostFrame = page.frames().find(frame => frame.url().endsWith('/globe.html'));
+  assert(hostFrame, 'the globe frame never appeared in the page');
+  await hostFrame.waitForFunction(() => viewer.scene.globe.tilesLoaded &&
+    viewer.dataSourceDisplay.ready &&
+    viewer.camera.positionCartographic.height < 10_000_000, null, { timeout: 60000 })
+    .catch(async () => {
+      const state = await hostFrame.evaluate(() => ({
+        tilesLoaded: viewer.scene.globe.tilesLoaded,
+        geometryReady: viewer.dataSourceDisplay.ready,
+        cameraKm: Math.round(viewer.camera.positionCartographic.height / 1000),
+      }));
+      throw new Error(`the globe never drew the Earth and the storm: ${JSON.stringify(state)}`);
+    });
 
   // And opening it does fetch the shell, so the deferral is a deferral rather
   // than a load that never happens.

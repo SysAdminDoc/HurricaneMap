@@ -163,7 +163,14 @@ function loadCesium() {
     script.integrity = 'sha384-NjnfFmgGsZtIySUfjWCAj8vyIDsmBcVTfQir26MMRe9pYb7nAJQbnclZdJ0QaMSp';
     script.crossOrigin = 'anonymous';
     script.async = true;
-    script.onload = () => window.Cesium ? resolve(window.Cesium) : reject(new Error('Cesium global missing'));
+    script.onload = () => {
+      if (!window.Cesium) {
+        reject(new Error('Cesium global missing'));
+        return;
+      }
+      useClassicWorkers(window.Cesium);
+      resolve(window.Cesium);
+    };
     script.onerror = () => {
       cesiumPromise = null;
       reject(new Error('Cesium CDN failed to load'));
@@ -171,6 +178,18 @@ function loadCesium() {
     document.head.appendChild(script);
   });
   return cesiumPromise;
+}
+
+// The sandbox gives this frame an opaque origin, and Chromium starts no module
+// worker from a blob: URL there. Cesium wraps each cross-origin Workers/ URL in
+// exactly that kind of module shim, so no worker ever ran: no globe tiles, no
+// track geometry, and a flyTo waiting forever on bounding spheres, all while
+// the frame reported itself ready. A same-origin prefix steers TaskProcessor to
+// its classic path instead, which importScripts the CESIUM_WORKERS bundle that
+// Cesium.js already carries. Nothing is ever fetched from the prefix.
+function useClassicWorkers(Cesium) {
+  if (!Cesium.TaskProcessor) return;
+  Cesium.TaskProcessor._workerModulePrefix = new URL('cesium-workers', window.location.href).href;
 }
 
 function ensureViewer(Cesium, background) {
@@ -181,7 +200,11 @@ function ensureViewer(Cesium, background) {
   }
   viewer = new Cesium.Viewer('globe-host', {
     animation: false,
-    baseLayer: false,
+    // Natural Earth II ships inside the Cesium build on the same CDN, so the
+    // tracks get coastlines to sit over without an ion token or another host.
+    baseLayer: Cesium.ImageryLayer.fromProviderAsync(
+      Cesium.TileMapServiceImageryProvider.fromUrl(Cesium.buildModuleUrl('Assets/Textures/NaturalEarthII')),
+    ),
     baseLayerPicker: false,
     fullscreenButton: false,
     geocoder: false,
