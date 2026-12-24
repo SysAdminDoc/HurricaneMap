@@ -996,6 +996,14 @@ export default {
   'hwm.riverine': 'fluvial',
 
   // Spatial search
+  'spatial.placeLabel': 'Código postal o ciudad',
+  'spatial.placePlaceholder': 'Por ejemplo 33139 o Galveston, TX',
+  'spatial.placeGo': 'Buscar',
+  'spatial.placePrivacy': 'La búsqueda se hace en este dispositivo. Nada de lo que escribe se envía.',
+  'spatial.placeNone': 'Ningún código postal ni ciudad de EE. UU. coincide con "{0}".',
+  'spatial.placeChoose': 'Elija un lugar:',
+  'spatial.placeFailed': 'No se pudo cargar la lista de lugares. Pulse el mapa.',
+  'spatial.nearPlace': 'Cerca de {0}',
   'spatial.title': 'Huracanes cerca de un punto',
   'spatial.hint': 'Haz clic derecho (mantén pulsado en táctil) en el mapa, o usa la ubicación de tu dispositivo.',
   'spatial.useMyLocation': 'Usar mi ubicación',

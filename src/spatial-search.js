@@ -7,6 +7,7 @@ import { t } from './i18n.js';
 import { formatDistance, formatWindWithKnots, getSetting } from './settings.js';
 import { cancelWindContext, renderWindContextForPoint } from './wind-context.js';
 import { clearUserPoint, loadUserPoint, saveUserPoint } from './user-point.js';
+import { findPlaces, loadPlaces } from './place-lookup.js';
 
 function getSavedUserPoint() {
   return loadUserPoint();
@@ -25,6 +26,8 @@ let searchGeneration = 0;
 let windContextController = null;
 let currentRadius = RADIUS_OPTIONS[1];
 let onSelectStorm = null;
+// The ZIP code or town the circle was placed from, shown in the heading.
+let placeLabel = null;
 
 export function initSpatialSearch(onSelect) {
   onSelectStorm = onSelect;
@@ -32,7 +35,7 @@ export function initSpatialSearch(onSelect) {
   map.on('contextmenu', async (e) => {
     if (!active) return;
     e.originalEvent.preventDefault();
-    await performSearch(e.latlng.lat, e.latlng.lng);
+    await performSearch(e.latlng.lat, e.latlng.lng, { label: null });
   });
   document.addEventListener('hm-settings:change', ({ detail }) => {
     if (detail.key !== 'windUnit' || !circle) return;
@@ -67,7 +70,8 @@ function clearSearch() {
   if (panelEl && !panelEl.hidden) hidePanel('spatial-results');
 }
 
-async function performSearch(lat, lon, { show = true } = {}) {
+async function performSearch(lat, lon, { show = true, label = placeLabel } = {}) {
+  placeLabel = label;
   const generation = ++searchGeneration;
   windContextController?.abort();
   windContextController = new AbortController();
@@ -158,7 +162,7 @@ function wireLocateButton(spBody) {
         const remember = !!spBody.querySelector('.sp-remember-location')?.checked;
         saveUserPoint(latitude, longitude, { remember });
         getMap().setView([latitude, longitude], Math.max(getMap().getZoom(), 6));
-        performSearch(latitude, longitude);
+        performSearch(latitude, longitude, { label: null });
       },
       error => {
         if (!active) return;
@@ -203,6 +207,56 @@ function locationPrivacyControls() {
     </div>`;
 }
 
+function placeForm() {
+  return `
+    <form class="sp-place-form" role="search">
+      <label for="sp-place-input">${escapeHtml(t('spatial.placeLabel'))}</label>
+      <div class="sp-place-row">
+        <input id="sp-place-input" class="sp-place-input" type="search" autocomplete="off" spellcheck="false"
+          placeholder="${escapeHtml(t('spatial.placePlaceholder'))}" aria-describedby="sp-place-help">
+        <button class="text-btn sp-place-go" type="submit">${escapeHtml(t('spatial.placeGo'))}</button>
+      </div>
+      <small id="sp-place-help">${escapeHtml(t('spatial.placePrivacy'))}</small>
+      <div class="sp-place-matches" role="status" aria-live="polite"></div>
+    </form>`;
+}
+
+function goToPlace(place) {
+  getMap().setView([place.lat, place.lon], Math.max(getMap().getZoom(), 7));
+  performSearch(place.lat, place.lon, { label: place.label });
+}
+
+function wirePlaceForm(spBody) {
+  const form = spBody.querySelector('.sp-place-form');
+  form?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const query = form.querySelector('.sp-place-input').value;
+    const out = form.querySelector('.sp-place-matches');
+    if (!query.trim()) return;
+    let matches;
+    try {
+      matches = findPlaces(query, await loadPlaces());
+    } catch {
+      out.textContent = t('spatial.placeFailed');
+      return;
+    }
+    if (!active) return;
+    if (matches.length === 1) {
+      goToPlace(matches[0]);
+      return;
+    }
+    if (!matches.length) {
+      out.textContent = t('spatial.placeNone', query.trim());
+      return;
+    }
+    out.innerHTML = `<span>${escapeHtml(t('spatial.placeChoose'))}</span>
+      ${matches.map((place, index) => `<button class="text-btn sp-place-match" type="button" data-place="${index}">${escapeHtml(place.label)}</button>`).join('')}`;
+    out.querySelectorAll('[data-place]').forEach(button => button.addEventListener('click', () => {
+      goToPlace(matches[Number(button.dataset.place)]);
+    }));
+  });
+}
+
 /** Empty-state prompt shown when spatial mode is armed but nothing searched. */
 function renderPrompt() {
   const spBody = ensurePanel();
@@ -213,6 +267,7 @@ function renderPrompt() {
       <button class="close-btn" aria-label="${escapeHtml(t('spatial.close'))}">×</button>
     </div>
     <p class="sp-hint">${t('spatial.hint')}</p>
+    ${placeForm()}
     <button class="text-btn sp-locate-btn" type="button">📍 ${t('spatial.useMyLocation')}</button>
     ${locationPrivacyControls()}
   `;
@@ -221,6 +276,9 @@ function renderPrompt() {
     if (active) toggleSpatialMode();
   });
   wireLocateButton(spBody);
+  wirePlaceForm(spBody);
+  // Start loading the list now so the first search doesn't wait on it.
+  loadPlaces().catch(() => {});
 }
 
 function renderResults(results, lat, lon, { complete }) {
@@ -236,10 +294,11 @@ function renderResults(results, lat, lon, { complete }) {
 
   spBody.innerHTML = `
     <div class="sp-header">
-      <h2>${escapeHtml(t('spatial.near', lat.toFixed(2), lon.toFixed(2)))}</h2>
+      <h2>${escapeHtml(placeLabel ? t('spatial.nearPlace', placeLabel) : t('spatial.near', lat.toFixed(2), lon.toFixed(2)))}</h2>
       <button class="close-btn" aria-label="${escapeHtml(t('spatial.close'))}">×</button>
     </div>
     <div class="sp-controls">${radiusBtns}<button class="text-btn sp-locate-btn" type="button">📍 ${t('spatial.useMyLocation')}</button></div>
+    ${placeForm()}
     ${locationPrivacyControls()}
     ${complete ? '' : `<p class="sp-incomplete" role="alert">${escapeHtml(t('spatial.incomplete'))}
       <button class="text-btn sp-retry" type="button">${escapeHtml(t('feeds.retry'))}</button></p>`}
@@ -271,6 +330,7 @@ function renderResults(results, lat, lon, { complete }) {
     });
   });
   wireLocateButton(spBody);
+  wirePlaceForm(spBody);
   if (held?.dataset.km) spBody.querySelector(`[data-km="${held.dataset.km}"]`).focus({ preventScroll: true });
   else if (held?.classList.contains('sp-retry')) spBody.querySelector('.sp-retry')?.focus({ preventScroll: true });
 

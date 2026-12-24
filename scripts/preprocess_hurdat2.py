@@ -222,6 +222,14 @@ DATASET_STATUSES = [
         "retirement_citation": None,
     },
     {
+        "id": "places",
+        "label": "U.S. Census ZIP code and place centers for nearby search",
+        "paths": ["data/places.json"],
+        "status": "active",
+        "end_date": None,
+        "retirement_citation": None,
+    },
+    {
         "id": "land-mask",
         "label": "Natural Earth North American coastline",
         "paths": ["data/land-mask.json"],

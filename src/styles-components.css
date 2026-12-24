@@ -10884,3 +10884,42 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   color: var(--subtext);
   font-size: 11px;
 }
+
+/* ZIP code or town box in nearby search. */
+.sp-place-form {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.sp-place-row {
+  display: flex;
+  gap: 6px;
+}
+
+.sp-place-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--surface1);
+  border-radius: 8px;
+  background: var(--mantle);
+  color: var(--text);
+  font: inherit;
+}
+
+.sp-place-form small {
+  color: var(--subtext);
+}
+
+.sp-place-matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.sp-place-matches:empty {
+  display: none;
+}

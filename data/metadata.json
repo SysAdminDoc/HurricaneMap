@@ -216,6 +216,16 @@
       "retirement_citation": null
     },
     {
+      "id": "places",
+      "label": "U.S. Census ZIP code and place centers for nearby search",
+      "paths": [
+        "data/places.json"
+      ],
+      "status": "active",
+      "end_date": null,
+      "retirement_citation": null
+    },
+    {
       "id": "land-mask",
       "label": "Natural Earth North American coastline",
       "paths": [

@@ -126,6 +126,7 @@ function sourceUrl(relative) {
   if (relative === 'data/hurdat2-sources.json') return 'https://www.nhc.noaa.gov/data/hurdat/';
   if (relative.startsWith('data/stac/')) return 'https://github.com/SysAdminDoc/HurricaneMap';
   if (relative.startsWith('data/radar/')) return 'https://mesonet.agron.iastate.edu/docs/nexrad_mosaic/';
+  if (relative === 'data/places.json') return 'https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html';
   if (relative === 'data/us-states.geojson') return 'https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html';
   if (relative === 'data/land-mask.json') return 'https://www.naturalearthdata.com/downloads/10m-physical-vectors/';
   if (relative === 'data/impacts.json') return 'https://en.wikipedia.org/';

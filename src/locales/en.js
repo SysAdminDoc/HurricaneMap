@@ -999,6 +999,14 @@ export default {
   'hwm.riverine': 'riverine',
 
   // Spatial search
+  'spatial.placeLabel': 'ZIP code or town',
+  'spatial.placePlaceholder': 'For example 33139 or Galveston, TX',
+  'spatial.placeGo': 'Find',
+  'spatial.placePrivacy': 'The search runs on this device. Nothing you type is sent anywhere.',
+  'spatial.placeNone': 'No U.S. ZIP code or town matches "{0}".',
+  'spatial.placeChoose': 'Pick a place:',
+  'spatial.placeFailed': 'The place list could not load. Press the map instead.',
+  'spatial.nearPlace': 'Near {0}',
   'spatial.title': 'Storms near a point',
   'spatial.hint': 'Right-click (long-press on touch) anywhere on the map, or use your device location.',
   'spatial.useMyLocation': 'Use my location',

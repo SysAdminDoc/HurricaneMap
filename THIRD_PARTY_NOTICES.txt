@@ -52,3 +52,10 @@ package-lock.json. Direct tooling licenses are:
 
 Ajv's validation dependency graph also includes fast-uri under BSD-3-Clause.
 These tools are not shipped in the static application bundle.
+
+Bundled data
+------------
+
+U.S. Census Bureau 2025 Gazetteer Files, ZCTAs and places (data/places.json)
+Public domain, a work of the U.S. Government.
+Source: https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html

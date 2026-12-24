@@ -78,6 +78,7 @@ const OFFLINE_DATA_ASSETS = [
   './data/landfalls.json',
   './data/storms.json.gz',
   './data/nearby-passes.json',
+  './data/places.json',
   './data/provisional-season.json',
   './data/enso.json',
   './data/outlook.json',

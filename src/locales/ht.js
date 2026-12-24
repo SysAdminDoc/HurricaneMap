@@ -974,6 +974,14 @@ export default {
   'hwm.riverine': 'rivyè',
 
   // Spatial search
+  'spatial.placeLabel': 'Kòd postal oswa vil',
+  'spatial.placePlaceholder': 'Pa egzanp 33139 oswa Galveston, TX',
+  'spatial.placeGo': 'Chèche',
+  'spatial.placePrivacy': 'Rechèch la fèt sou aparèy sa a. Anyen ou tape pa voye okenn kote.',
+  'spatial.placeNone': 'Pa gen kòd postal oswa vil Ozetazini ki koresponn ak "{0}".',
+  'spatial.placeChoose': 'Chwazi yon kote:',
+  'spatial.placeFailed': 'Lis kote yo pa t ka chaje. Peze sou kat la pito.',
+  'spatial.nearPlace': 'Toupre {0}',
   'spatial.title': 'Siklòn tou pre yon pwen',
   'spatial.hint': 'Klike dwat (peze kenbe sou ekran taktil) sou kat la, oswa itilize pozisyon aparèy ou.',
   'spatial.useMyLocation': 'Itilize pozisyon mwen',

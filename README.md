@@ -312,6 +312,7 @@ HurricaneMap/
 │   ├── landfalls.json          # flat list, one entry per US landfall event
 │   ├── storms.json             # full track + metadata for every US-landfalling storm
 │   ├── nearby-passes.json      # tracks near the US of storms that never made landfall there
+│   ├── places.json             # ZIP code and town centers for the nearby search box (Census Gazetteer)
 │   ├── provisional-season.json # this season's storms from NHC's preliminary tracks, not in any total
 │   ├── stats.json              # pre-computed stats: by state, decade, category, cold spots
 │   ├── metadata.json           # generated source provenance, coverage, and output metadata
@@ -444,6 +445,7 @@ Hand-maintained seasonal snapshots are time-bounded rather than silently treated
 | Who these storms kill, 1963-2024 (linked, not bundled) | [Muller et al., *Continental United States direct Atlantic tropical cyclone fatalities: 1963-2024*, npj Natural Hazards 2026](https://doi.org/10.1038/s44304-026-00178-8). CC BY-NC-ND 4.0, so the atlas links it and carries none of its figures |
 | Format spec | [Landsea, C. W., *Atlantic hurricane database uncertainty*, MWR 2013](https://doi.org/10.1175/MWR-D-12-00254.1) |
 | Archived radar (NEXRAD composites) | [Iowa State IEM NEXRAD mosaic archive](https://mesonet.agron.iastate.edu/docs/nexrad_mosaic/), fetched live (CORS-enabled), no preprocessing |
+| ZIP codes and towns for nearby search | [Census Bureau Gazetteer Files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html), 2025 ZCTAs and places. Rebuild `data/places.json` with `py -3.12 scripts/build_places.py`. Searched on the device, never sent anywhere |
 | State boundaries | [PublicaMundi MappingAPI](https://github.com/PublicaMundi/MappingAPI) (US Census Bureau TIGER) |
 | Map tiles | [OpenStreetMap standard tiles](https://www.openstreetmap.org/), darkened by CSS in the dark theme |
 | Map library | [Leaflet 1.9](https://leafletjs.com/) |
