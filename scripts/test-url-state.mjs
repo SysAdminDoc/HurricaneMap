@@ -145,6 +145,15 @@ function cats(filters) {
 }
 
 {
+  // Only a versioned view is complete enough to clear pins and units on
+  // restore (the bare #v=1 case is checked whole further down); an
+  // unversioned legacy hash leaves both alone.
+  const legacy = viewOptionsFromDecoded(decodeHashState('#y=1950-2000'));
+  assert.equal(legacy.versioned, false);
+  assert.equal(legacy.windUnit, null);
+}
+
+{
   const filters = createDefaultFilters({ yearMin: 1851, yearMax: 2025 });
   filters.categories = new Set(['5', '4', '3']);
   filters.state = 'Florida';
@@ -321,6 +330,7 @@ console.log('url state ok');
   });
   assert.equal(hash, '#v=1&p=AL122005%2CEP012024&u=mph&d=nominal');
   assert.deepEqual(viewOptionsFromDecoded(decodeHashState(hash)), {
+    versioned: true,
     comparisonIds: ['AL122005', 'EP012024'],
     openPanel: '',
     windUnit: 'mph',
@@ -330,6 +340,7 @@ console.log('url state ok');
     advisoryReplay: null,
   });
   assert.deepEqual(viewOptionsFromDecoded(decodeHashState('#v=1')), {
+    versioned: true,
     comparisonIds: [],
     openPanel: '',
     windUnit: 'kt',

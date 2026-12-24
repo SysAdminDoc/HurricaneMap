@@ -230,12 +230,15 @@ export function decodeHashState(hash) {
 export function viewOptionsFromDecoded(decoded) {
   if (!decoded || (decoded.v !== undefined && decoded.v !== URL_STATE_VERSION)) {
     return {
-      comparisonIds: [], windUnit: null, damageMode: null,
+      versioned: false, comparisonIds: [], windUnit: null, damageMode: null,
       trackColorBy: null, advisoryReplay: null, dataRevision: null, openPanel: '',
     };
   }
   const versioned = decoded.v === URL_STATE_VERSION;
   return {
+    // A versioned view is complete: whatever it leaves out takes its default,
+    // and no pins is one of those defaults.
+    versioned,
     comparisonIds: normalizeComparisonIds(String(decoded.p || '').split(',')),
     openPanel: normalizeLauncherPanel(decoded.panel),
     windUnit: VALID_UNITS.has(decoded.u) ? decoded.u : versioned ? 'kt' : null,

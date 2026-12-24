@@ -475,12 +475,16 @@ function restoreExtendedView(decoded) {
   if (options.damageMode) setSetting('damageMode', options.damageMode);
   if (options.trackColorBy) setSetting('trackColorBy', options.trackColorBy);
   advisoryReplayState = options.advisoryReplay;
+  const hadPins = comparisonIds.length > 0;
   comparisonIds = options.comparisonIds;
   if (comparisonIds.length) {
     loadCompare()
       .then(({ setPinsByIds }) => setPinsByIds(comparisonIds))
       .catch(error => console.error('Failed to restore comparison set:', error));
-  } else if (decoded?.p !== undefined) {
+  } else if (decoded?.p !== undefined || (options.versioned && hadPins)) {
+    // A versioned view without pins means none, the same way it means knots
+    // without a unit. Following a #v=1 link used to keep the last view's pins.
+    // Only when there were pins, so a plain shared link doesn't load compare.
     loadCompare().then(({ setPinsByIds }) => setPinsByIds([])).catch(() => {});
   }
 }
