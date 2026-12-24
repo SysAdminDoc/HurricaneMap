@@ -9,7 +9,7 @@ const APP_VERSION = '1.11.1';
 const RELEASE = Object.freeze({
   generated_at_utc: '2026-12-24T00:00:00Z',
   source_commit: '64bca32b56f86107767bb20875f18ab6c5527505',
-  manifest_sha256: '3bc70f37288546c94e35a5d229aadd84cdd1618fd1ed34c5143dd762fa960c09',
+  manifest_sha256: '0dc8f9a1211b7dc0d6224c587f333a9848eec99150251e6b90924beaccd25341',
   algorithm: 'SHA-256',
 });
 
