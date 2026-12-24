@@ -10831,6 +10831,8 @@ html:not(.light-theme) #map .leaflet-tile-pane {
 
 /* Years the record likely undercounts, behind the bars. */
 .timeline-axis {
+  /* timeline.js sets the real width inline; with none set there is no band. */
+  --sparse-end: 0%;
   background-image: linear-gradient(to right, color-mix(in srgb, var(--subtext) 16%, transparent) var(--sparse-end), transparent var(--sparse-end));
 }
 
