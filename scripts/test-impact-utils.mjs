@@ -58,6 +58,13 @@ const hostileOutlook = renderOutlookBanner({
   },
 });
 assert(!hostileOutlook.includes('<script>') && !hostileOutlook.includes('<img') && !hostileOutlook.includes('javascript:'), 'outlook fields must be escaped');
-assert(hostileOutlook.includes('&lt;script&gt;') && hostileOutlook.includes('&lt;svg&gt;'), 'escaped outlook text should remain visible');
+// The headline is a translated string chosen by the outcome, so the feed's own
+// headline text is never printed. What the banner does print from the feed
+// (agency, counts, issue date) has to stay readable once escaped.
+assert(!hostileOutlook.includes('alert(1)'), 'the feed headline is not printed');
+assert(
+  hostileOutlook.includes('&lt;img src=x&gt;') && hostileOutlook.includes('&lt;svg&gt;') && hostileOutlook.includes('&lt;iframe&gt;'),
+  'escaped outlook text should remain visible',
+);
 
 console.log('impact utils ok');
