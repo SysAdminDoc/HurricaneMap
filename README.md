@@ -79,7 +79,7 @@ That runs every release gate through `scripts/run-gates.mjs` and reports every o
 
 ## Highlights
 
-- **593 storms · 772 landfall events · 389 hurricane-strength landfalls** spanning 1851-2025.
+- **596 storms · 780 landfall events · 394 hurricane-strength landfalls** spanning 1851-2025.
 - **Layer depth is not the same as best-track depth.** The best track reaches back to 1851. The archived radar loop covers 1995-2025 (138 storms), advisory replay 2008-2024 (51 storms), and surveyed high-water marks 2003-2024 (25 storms). The About dialog states both tiers from `data/coverage.json`, and `npm run test:coverage-claims` fails if this paragraph and that file disagree.
 - HURDAT2 was last revised 2026-09-29. NHC can correct older years at any time, and `npm run build` looks for a new file each time it runs. The 2026 season is due early in 2027.
 - **This year's storms, marked provisional**: until then, the 2026 landfalls and the storms that brushed Hawaii are drawn from NHC's bulletins and preliminary tracks, or from its final report once there is one, each with a link to the NHC page behind it. They sit in their own layer and never count in a total, chart, citation or export.
@@ -339,7 +339,7 @@ HurricaneMap/
 ├── data/
 │   ├── hurdat2-atlantic.txt    # optional source bundle: raw NOAA Atlantic best-track
 │   ├── hurdat2-nepac.txt       # optional source bundle: raw NOAA Eastern Pacific best-track
-│   ├── us-states.geojson       # US state polygons (point-in-polygon attribution)
+│   ├── us-states.geojson       # US state and territory polygons (point-in-polygon attribution)
 │   ├── land-mask.json          # North American coastline and islands (was the storm over water?)
 │   ├── landfalls.json          # flat list, one entry per US landfall event
 │   ├── storms.json             # full track + metadata for every US-landfalling storm
@@ -394,7 +394,7 @@ For storms without an `L` marker, most commonly EPac/CPac storms hitting Hawaii 
 
 Inferred landfalls are flagged with an `inferred` tag in the storm panel so you can tell them apart from official `L`-marker landfalls.
 
-The build also reads AOML's [detailed table of continental U.S. landfalls](https://web.archive.org/web/20261006170214/https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html) and scores the atlas against every hurricane in it that has a position, 1851 through 2024. The atlas matches 344 of the 359 reference landfalls (95.8%), and 344 of its own 358 have a match there (96.1%). A match means the same storm, within 125 km and 12 hours. Fifteen reference rows have none, and each is listed in `data/aoml-landfalls.json` by storm id, date and category so you can look it up. Some of those are storms the atlas does have, just at a point outside the window. The scores are also kept per decade, since an average across 174 years hides the weak spots. The weakest decade is the 2020s, at 83.3% (15 of 18).
+The build also reads AOML's [detailed table of continental U.S. landfalls](https://web.archive.org/web/20261006170214/https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html) and scores the atlas against every hurricane in it that has a position, 1851 through 2024. The atlas matches all 358 reference landfalls, and 358 of its own 369 have a match there (97.0%). A match means the same storm, within 125 km and 12 hours. Three rows of the table carry a storm number or a date that HURDAT2 does not (Idalia 2023 is numbered as Harold, Nicholas 2021 is dated fifteen days late, and the 1947 Fort Lauderdale hurricane a day early). The build pairs each with the HURDAT2 landfall at the same position, hour and minute, and `data/aoml-landfalls.json` keeps what AOML printed. Erin 1995 has a second row for its strongest winds before landfall, which is not scored as a landfall of its own. Any reference row without a match is listed there by storm id, date and category. The scores are also kept per decade, since an average across 174 years hides the weak spots.
 
 That table skips 1976-1982, the same seven years HURDAT2 leaves unmarked, so the inferred landfalls get their own check. AOML's [list of all U.S. hurricanes](https://web.archive.org/web/20261014113457/https://www.aoml.noaa.gov/hrd/hurdat/All_U.S._Hurricanes.html) gives a category for each state, and all seven hurricane landfalls the atlas infers for those years agree with it. It infers none for 1978, 1981 or 1982, and AOML lists none. Six agree from the track alone. The seventh is Frederic in 1979, where the last wind over water (115 kt) reads one category too high, so the landfall is held to AOML's Category 3. AOML also rates David in South Carolina and Frederic in Mississippi. Both storms reached those states overland, which leaves no landfall to find.
 
@@ -483,7 +483,7 @@ Hand-maintained seasonal snapshots are time-bounded rather than silently treated
 | Archived radar (NEXRAD composites) | [Iowa State IEM NEXRAD mosaic archive](https://mesonet.agron.iastate.edu/docs/nexrad_mosaic/), fetched live (CORS-enabled), no preprocessing |
 | ZIP codes and towns for nearby search | [Census Bureau Gazetteer Files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html), 2025 ZCTAs and places. Rebuild `data/places.json` with `py -3.12 scripts/build_places.py`. Searched on the device, never sent anywhere |
 | County pages | Census Bureau [cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html) (2024, 1:500,000) and [2020 centers of population](https://www.census.gov/geographies/reference-files/time-series/geo/centers-population.html). Rebuild `data/coastal-counties.json` with `py -3.12 scripts/build_coastal_counties.py` |
-| State boundaries | [PublicaMundi MappingAPI](https://github.com/PublicaMundi/MappingAPI) (US Census Bureau TIGER) |
+| State boundaries | [PublicaMundi MappingAPI](https://github.com/PublicaMundi/MappingAPI) (US Census Bureau TIGER). Vieques, Culebra and the U.S. Virgin Islands come from the Census Bureau's [2025 cartographic boundary file](https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html) at 1:5,000,000. Rebuild with `py -3.12 scripts/build_state_islands.py` |
 | Map tiles | [OpenStreetMap standard tiles](https://www.openstreetmap.org/), darkened by CSS in the dark theme |
 | Map library | [Leaflet 1.9](https://leafletjs.com/) |
 
