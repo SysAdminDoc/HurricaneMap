@@ -164,8 +164,11 @@ function render(landfalls) {
     return;
   }
 
+  // The scroll box is named for its table, not by the panel heading: the panel
+  // is already a region with that name, and two regions sharing one name give a
+  // screen reader's landmark list two entries it cannot tell apart.
   body.innerHTML = `
-    <div class="table-view-scroll" tabindex="0" role="region" aria-labelledby="table-view-title">
+    <div class="table-view-scroll" tabindex="0" role="region" aria-label="${escapeHtml(t('table.filteredLabel'))}">
       <table class="table-view-table" role="table" aria-label="${escapeHtml(t('table.filteredLabel'))}">
         <thead>
           <tr>${th('year')}${th('name')}${th('category')}${th('state')}${th('wind')}${th('pres', 'pressure')}</tr>
