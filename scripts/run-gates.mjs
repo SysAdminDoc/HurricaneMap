@@ -40,6 +40,8 @@ export const GATE_SCRIPTS = Object.freeze([
   // Asks NHC whether it has replaced a source file. With no network it reports
   // SKIP, so an offline run still finishes.
   'check:hurdat2',
+  // Asks NHC which provisional storms have a final report, and skips the same way.
+  'check:provisional-reports',
   'check:pages-size',
   'check:release-manifest',
   'check:stac',

@@ -82,7 +82,7 @@ That runs every release gate through `scripts/run-gates.mjs` and reports every o
 - **593 storms · 772 landfall events · 389 hurricane-strength landfalls** spanning 1851-2025.
 - **Layer depth is not the same as best-track depth.** The best track reaches back to 1851. The archived radar loop covers 1995-2025 (138 storms), advisory replay 2008-2024 (51 storms), and surveyed high-water marks 2003-2024 (25 storms). The About dialog states both tiers from `data/coverage.json`, and `npm run test:coverage-claims` fails if this paragraph and that file disagree.
 - HURDAT2 was last revised 2026-09-29. NHC can correct older years at any time, and `npm run build` looks for a new file each time it runs. The 2026 season is due early in 2027.
-- **This year's storms, marked provisional**: until then, the 2026 landfalls and the storms that brushed Hawaii are drawn from NHC's preliminary tracks, each with a link to the NHC bulletin or report behind it. They sit in their own layer and never count in a total, chart, citation or export.
+- **This year's storms, marked provisional**: until then, the 2026 landfalls and the storms that brushed Hawaii are drawn from NHC's bulletins and preliminary tracks, or from its final report once there is one, each with a link to the NHC page behind it. They sit in their own layer and never count in a total, chart, citation or export.
 - Both **Atlantic** and **Eastern North Pacific** HURDAT2 basins ingested (so storms like Iniki '92 on Kauai are included).
 - **Inferred-landfall detection** for storms whose 6-hourly track grazes U.S. land between synoptic times, which fixes Iniki and similar Pacific landfalls that don't carry an explicit `L` marker in HURDAT2.
 - **Hotspot / cold-spot analysis**: ranks every coastal state, lists ones that have never recorded a hurricane-strength landfall (Delaware, Maryland, Virginia, New Hampshire, Pennsylvania, DC).
@@ -187,7 +187,7 @@ These manual commands say `python` because that is the name on Windows. Use `pyt
 
 Set `HURRICANEMAP_PYTHON` to the full path of an interpreter to pin one. A pin is used or the run fails: it will not quietly fall back to a different interpreter.
 
-Use `node scripts/refresh-hurdat2.mjs --dry-run` to check NOAA's HURDAT2 directory locally. `npm run build` runs the same script with `--check`, and fails with the file's name when NHC has posted a newer one. If NHC doesn't answer, that check is reported as skipped and the rest of the run carries on. `npm run check:hurdat2` runs it alone. When source files change, rerun with `--apply`, rebuild derived JSON with an explicit timestamp such as `python scripts/preprocess_hurdat2.py --generated-at 2026-08-02T00:00:00Z`, then validate with `npm test`.
+Use `node scripts/refresh-hurdat2.mjs --dry-run` to check NOAA's HURDAT2 directory locally. `npm run build` runs the same script with `--check`, and fails with the file's name when NHC has posted a newer one. If NHC doesn't answer, that check is reported as skipped and the rest of the run carries on. `npm run check:hurdat2` runs it alone. `npm run check:provisional-reports` works the same way for this year's storms: it fails with the name of each one whose final report NHC has posted and the map doesn't use yet. When source files change, rerun with `--apply`, rebuild derived JSON with an explicit timestamp such as `python scripts/preprocess_hurdat2.py --generated-at 2026-08-02T00:00:00Z`, then validate with `npm test`.
 
 ### Distribution profiles
 
@@ -346,7 +346,7 @@ HurricaneMap/
 │   ├── nearby-passes.json      # tracks near the US of storms that never made landfall there
 │   ├── places.json             # ZIP code and town centers for the nearby search box (Census Gazetteer)
 │   ├── coastal-counties.json   # coastal county boundaries and population centers for the county pages
-│   ├── provisional-season.json # this season's storms from NHC's preliminary tracks, not in any total
+│   ├── provisional-season.json # this season's storms from NHC's advisories and final reports, not in any total
 │   ├── stats.json              # pre-computed stats: by state, decade, category, cold spots
 │   ├── metadata.json           # generated source provenance, coverage, and output metadata
 │   ├── coverage.json           # per-dataset archive ranges, counts, statuses, and distribution

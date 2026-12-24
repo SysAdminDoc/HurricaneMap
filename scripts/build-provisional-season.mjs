@@ -1,92 +1,48 @@
 #!/usr/bin/env node
 /**
  * Builds data/provisional-season.json: the storms of the season HURDAT2 does not
- * hold yet, from NHC's preliminary best tracks.
+ * hold yet, from provisional-storms.mjs and NHC's tracks.
  *
- *   node scripts/build-provisional-season.mjs [--retrieved-at YYYY-MM-DD] [--btk DIR]
+ *   node scripts/build-provisional-season.mjs [--retrieved-at YYYY-MM-DD] [--btk DIR] [--reports DIR]
+ *   node scripts/build-provisional-season.mjs --check [--reports DIR]
  *
- * The landfalls below are transcribed from the NHC product each one links to.
- * The preliminary tracks carry six-hourly fixes and no landfall records, and the
- * operational bulletins are text. When a final report replaces a bulletin, update
- * the entry and its source. When NHC adds the season to HURDAT2 the map stops
- * showing this file, and SEASON and STORMS move on to the next one.
+ * NHC replaces its advisories with a final report, storm by storm, for months
+ * after a season. Its preliminary tracks stay as the advisories left them, so a
+ * storm with a report takes its track from the file posted beside the report.
+ *
+ * --check asks NHC's report index which storms have a report, and fails with the
+ * name of each one the layer does not use yet. --reports reads saved copies of
+ * the index pages (tcr-atl.html, tcr-epac.html, tcr-cpac.html) and track files
+ * instead, and --btk saved preliminary tracks.
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BTK = 'https://ftp.nhc.noaa.gov/atcf/btk/';
-const ARCHIVE = 'https://www.nhc.noaa.gov/archive/2026/';
-const REPORTS = 'https://www.nhc.noaa.gov/data/tcr/';
-const SEASON = 2026;
+import { memberEndingWith, readDbf, readZip } from './gis-archive.mjs';
+import { SEASON, STORMS } from './provisional-storms.mjs';
+import { fetchSource, SourceUnreachableError } from './refresh-hurdat2.mjs';
+import { GATE_SKIPPED_EXIT_CODE } from './run-gates.mjs';
 
-const STORMS = [
-  {
-    id: 'AL012026',
-    name: 'Arthur',
-    source: { kind: 'report', url: `${REPORTS}AL012026_Arthur.pdf` },
-    // "the best track does not include a landfall point as the center generally
-    // straddled the Upper Texas coast."
-    impact: { kind: 'straddled', state: 'Texas', t: '2026-06-17T18:00:00Z', lat: 28.8, lon: -96.1, wind: 40 },
-  },
-  {
-    id: 'AL022026',
-    name: 'Bertha',
-    source: { kind: 'report', url: `${REPORTS}AL022026_Bertha.pdf` },
-    landfalls: [
-      { t: '2026-07-22T19:00:00Z', lat: 29.9, lon: -89.4, wind: 40, pres: 1000, state: 'Louisiana', place: 'St. Bernard Parish' },
-      { t: '2026-07-23T10:45:00Z', lat: 29.6, lon: -92.2, wind: 40, pres: 1003, state: 'Louisiana', place: 'Vermilion Parish' },
-    ],
-  },
-  {
-    id: 'AL052026',
-    name: 'Edouard',
-    source: { kind: 'bulletin', url: `${ARCHIVE}al05/al052026.update.09011924.shtml` },
-    landfalls: [
-      { t: '2026-09-01T19:20:00Z', lat: 29.7, lon: -93.8, wind: 50, pres: 996, state: 'Louisiana', place: 'Johnson Bayou' },
-    ],
-  },
-  {
-    id: 'AL092026',
-    name: 'Isaias',
-    source: { kind: 'bulletin', url: `${ARCHIVE}al09/al092026.update.10100129.shtml` },
-    landfalls: [
-      { t: '2026-10-10T01:30:00Z', lat: 30.4, lon: -86.5, wind: 90, pres: 971, state: 'Florida', place: 'Destin' },
-    ],
-  },
-  // Closest approach and warnings as NHC's advisory nearest the time gave them.
-  {
-    id: 'CP012026',
-    name: 'Lala',
-    source: { kind: 'advisory', url: `${ARCHIVE}cp01/cp012026.public.015.shtml` },
-    impact: { kind: 'passed', state: 'Hawaii', t: '2026-08-16T03:00:00Z', lat: 18.7, lon: -156.0, wind: 70, miles: 30, place: 'South Point', warning: 'hurricane', area: 'Hawaii County' },
-  },
-  {
-    id: 'EP122026',
-    name: 'Lowell',
-    source: { kind: 'advisory', url: `${ARCHIVE}ep12/ep122026.public.049.shtml` },
-    impact: { kind: 'passed', state: 'Hawaii', t: '2026-09-08T09:00:00Z', lat: 21.9, lon: -160.8, wind: 95, miles: 90, place: 'Lihue', warning: 'hurricane', area: 'Kauai County' },
-  },
-  {
-    id: 'EP152026',
-    name: 'Nolo',
-    source: { kind: 'advisory', url: `${ARCHIVE}ep15/ep152026.public.024.shtml` },
-    impact: { kind: 'passed', state: 'Hawaii', t: '2026-09-26T15:00:00Z', lat: 16.9, lon: -155.5, wind: 90, miles: 145, place: 'South Point', warning: 'tropical-storm', area: 'Hawaii County' },
-  },
-];
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const LAYER = path.join(root, 'data', 'provisional-season.json');
+const BTK = 'https://ftp.nhc.noaa.gov/atcf/btk/';
+const NHC = 'https://www.nhc.noaa.gov';
+// NHC also has one XML index of every report, but it runs behind these pages: on
+// 2026-12-24 it did not have Josephine's, which the Atlantic page did.
+const INDEX_PAGES = { AL: 'atl', EP: 'epac', CP: 'cpac' };
 
 const option = name => {
   const index = process.argv.indexOf(`--${name}`);
   return index === -1 ? null : process.argv[index + 1];
 };
+const isUrl = text => /^https?:/.test(text);
 
-async function readTrack(id) {
-  const file = `b${id.toLowerCase()}.dat`;
-  if (option('btk')) return readFile(path.join(option('btk'), file), 'latin1');
-  const response = await fetch(BTK + file, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) throw new Error(`${file}: ${response.status}`);
-  return response.text();
+/** A file from NHC, or the copy saved under `name` where --reports or --btk points. */
+async function readNhc(place, url, name) {
+  if (place && !isUrl(place)) return readFile(path.join(place, name));
+  const { pathname, search } = new URL(url);
+  return fetchSource(place ? new URL(pathname + search, place).href : url, async response => Buffer.from(await response.arrayBuffer()));
 }
 
 const degrees = text => {
@@ -109,29 +65,142 @@ export function parseBestTrack(text) {
   return [...fixes.values()];
 }
 
-async function main() {
-  const storms = [];
-  for (const { id, name, source, landfalls = [], impact = null } of STORMS) {
-    const track = parseBestTrack(await readTrack(id));
-    const [first, last] = [track[0][0], track.at(-1)[0]].map(t => Date.parse(t));
-    // A transcribed landfall that the storm's own track cannot reach is a typo.
-    for (const event of [...landfalls, ...(impact?.t ? [impact] : [])]) {
-      const time = Date.parse(event.t);
-      const near = track.filter(([t]) => Math.abs(Date.parse(t) - time) <= 6 * 3_600_000);
-      if (time < first || time > last || !near.some(([, lat, lon]) => Math.hypot(lat - event.lat, lon - event.lon) < 2.5)) {
-        throw new Error(`${name}: ${event.t} is not on its track`);
-      }
+/** The final report's own best track, from the shapefile NHC posts beside it. */
+export function parseReportTrack(zip, id) {
+  const { rows } = readDbf(memberEndingWith(readZip(zip), `${id.toLowerCase()}_pts.dbf`));
+  if (rows.length < 2) throw new Error('a best track needs at least two fixes');
+  return rows.map(row => {
+    const [year, month, day] = [row.YEAR, row.MONTH, row.DAY].map(part => String(Number(part)).padStart(2, '0'));
+    const t = `${year}-${month}-${day}T${row.HHMM.slice(0, 2)}:${row.HHMM.slice(2)}Z`;
+    const fix = [t, ...[row.LAT, row.LON, row.INTENSITY].map(Number), Number(row.MSLP) || null];
+    if (!Number.isFinite(Date.parse(t)) || !fix.slice(1, 4).every(Number.isFinite)) throw new Error(`${id}: unreadable fix ${JSON.stringify(row)}`);
+    return fix;
+  });
+}
+
+/** Every storm on one of NHC's season pages, with its report and track once posted. */
+export function parseReportIndex(html, basin, season) {
+  if (!html.includes(`<title>${season} `)) throw new Error(`NHC's ${INDEX_PAGES[basin]} report page is not for ${season}`);
+  const links = [...html.matchAll(/href=["']([^"']+)["']/g)].map(([, href]) => new URL(href, NHC).href);
+  const storms = new Map();
+  for (const [, cell] of html.matchAll(/<tr>\s*<td>([\s\S]*?)<\/td>/g)) {
+    // The Central Pacific page writes "(CP) 1", and repeats storms from the east as "(EP) 6".
+    const match = /^(?:\((\w\w)\) )?(\d+)$/.exec(cell.replace(/<[^>]*>|\*/g, '').trim());
+    if (!match || (match[1] && match[1] !== basin)) continue;
+    const id = `${basin}${match[2].padStart(2, '0')}${season}`;
+    storms.set(id, {
+      report: links.find(link => link.startsWith(`${NHC}/data/tcr/${id}_`) && link.endsWith('.pdf')) || null,
+      track: links.find(link => link === `${NHC}/gis/best_track/${id.toLowerCase()}_best_track.zip`) || null,
+    });
+  }
+  return storms;
+}
+
+async function readReportIndex(storms, season) {
+  const basins = [...new Set(storms.map(({ id }) => id.slice(0, 2)))];
+  const pages = await Promise.all(basins.map(async basin => {
+    const page = INDEX_PAGES[basin];
+    const html = await readNhc(option('reports'), `${NHC}/data/tcr/index.php?season=${season}&basin=${page}`, `tcr-${page}.html`);
+    return [...parseReportIndex(html.toString('utf8'), basin, season)];
+  }));
+  return new Map(pages.flat());
+}
+
+/** One line for each storm that does not show what its posted report says. */
+export function unusedReports(storms, index) {
+  return storms.flatMap(({ id, name, source, landfalls, impact, track_source: track }) => {
+    const posted = index.get(id);
+    if (!posted) throw new Error(`${name}: NHC's report index does not list ${id}, so the page may have changed`);
+    if (!posted.report) return source.kind === 'report' ? [`${name}: the layer cites ${source.url}, which NHC's index does not list.`] : [];
+    const events = [...landfalls, impact].filter(Boolean);
+    if (source.url !== posted.report || events.some(event => event.values_from !== 'report')) {
+      return [`${name}: ${posted.report} is posted, and the layer does not use it yet.`];
     }
-    storms.push({ id, name, source, landfalls, impact, track });
+    return posted.track && track.url !== posted.track ? [`${name}: ${posted.track} is posted, and the layer still shows the preliminary track.`] : [];
+  });
+}
+
+/** Why an event cannot have come from the source it names, or null. */
+export function eventMismatch(event, track) {
+  const time = Date.parse(event.t);
+  const fix = track.find(([t]) => Date.parse(t) === time);
+  // NHC's track file leaves out rows that fall off the hour, so a landfall whose
+  // values are still the advisory's can only be caught by the row it doesn't name.
+  const row = `${event.t.slice(8, 10)}/${event.t.slice(11, 13)}${event.t.slice(14, 16)}`;
+  if (event.values_from === 'report' && !event.report_row?.endsWith(` ${row}`)) return `${event.t} does not name row ${row} of the report's table`;
+  // A report's table and its track file are the same analysis, so a shared time
+  // has shared values. An advisory's are an estimate, and only have to be near.
+  if (event.values_from === 'report' && fix) {
+    const [, lat, lon, wind, pres] = fix;
+    const same = event.lat === lat && event.lon === lon && event.wind === wind && (event.pres ?? pres) === pres;
+    return same ? null : `${event.t} is ${lat}, ${lon} at ${wind} kt and ${pres} mb in the report`;
+  }
+  const [first, last] = [track[0][0], track.at(-1)[0]].map(t => Date.parse(t));
+  const near = track.filter(([t]) => Math.abs(Date.parse(t) - time) <= 6 * 3_600_000);
+  return time >= first && time <= last && near.some(([, lat, lon]) => Math.hypot(lat - event.lat, lon - event.lon) < 2.5)
+    ? null
+    : `${event.t} is not on its track`;
+}
+
+const UPDATE = 'Copy each report\'s values into scripts/provisional-storms.mjs, then run node scripts/build-provisional-season.mjs.';
+
+async function build() {
+  const index = await readReportIndex(STORMS, SEASON);
+  const storms = STORMS.map(({ id, name, source, landfalls = [], impact = null }) => {
+    const sourced = event => event && { ...event, values_from: source.kind };
+    const reportTrack = source.kind === 'report' && index.get(id)?.track;
+    return {
+      id,
+      name,
+      source,
+      landfalls: landfalls.map(sourced),
+      impact: sourced(impact),
+      track_source: reportTrack ? { kind: 'report', url: reportTrack } : { kind: 'preliminary', url: `${BTK}b${id.toLowerCase()}.dat` },
+    };
+  });
+  const unused = unusedReports(storms, index);
+  if (unused.length) throw new Error(`The layer was not written.\n${unused.join('\n')}\n${UPDATE}`);
+  for (const storm of storms) {
+    const { kind, url } = storm.track_source;
+    const file = await readNhc(option(kind === 'report' ? 'reports' : 'btk'), url, path.posix.basename(url));
+    storm.track = kind === 'report' ? parseReportTrack(file, storm.id) : parseBestTrack(file.toString('latin1'));
+    // A transcribed value that the storm's own track cannot reach is a typo.
+    for (const event of [...storm.landfalls, storm.impact].filter(Boolean)) {
+      const mismatch = eventMismatch(event, storm.track);
+      if (mismatch) throw new Error(`${storm.name}: ${mismatch}`);
+    }
   }
   const retrieved = option('retrieved-at') || new Date().toISOString().slice(0, 10);
-  const head = { schema_version: 1, season: SEASON, retrieved_at: retrieved, tracks: BTK };
+  const head = { schema_version: 1, season: SEASON, retrieved_at: retrieved, tracks: BTK, reports: `${NHC}/data/tcr/` };
   const body = storms.map(({ track, ...storm }) =>
     `    ${JSON.stringify(storm).slice(0, -1)},"track":[\n${track.map(fix => `      ${JSON.stringify(fix)}`).join(',\n')}\n    ]}`);
   const json = `${JSON.stringify(head, null, 2).slice(0, -2)},\n  "storms": [\n${body.join(',\n')}\n  ]\n}\n`;
   JSON.parse(json);
-  await writeFile(path.join(root, 'data', 'provisional-season.json'), json);
-  console.log(`provisional season ${SEASON}: ${storms.length} storms, ${storms.reduce((sum, storm) => sum + storm.landfalls.length, 0)} landfalls`);
+  await writeFile(LAYER, json);
+  console.log(`provisional season ${SEASON}: ${storms.length} storms, ${storms.reduce((sum, storm) => sum + storm.landfalls.length, 0)} landfalls, final reports used for ${
+    storms.filter(storm => storm.source.kind === 'report').length} storms`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+async function check() {
+  const { season, storms } = JSON.parse(await readFile(LAYER, 'utf8'));
+  let index;
+  try {
+    index = await readReportIndex(storms, season);
+  } catch (error) {
+    if (!(error instanceof SourceUnreachableError)) throw error;
+    console.log(`final report check skipped: NHC did not answer. ${error.message}`);
+    process.exitCode = GATE_SKIPPED_EXIT_CODE;
+    return;
+  }
+  const unused = unusedReports(storms, index);
+  if (unused.length) throw new Error(`The provisional layer is behind NHC's final reports.\n${unused.join('\n')}\n${UPDATE}`);
+  const names = posted => storms.filter(({ id }) => Boolean(index.get(id).report) === posted).map(({ name }) => name).join(', ') || 'none';
+  console.log(`final report check ok (used: ${names(true)}; not posted yet: ${names(false)})`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  (process.argv.includes('--check') ? check() : build()).catch(error => {
+    console.error(error.message || error);
+    process.exitCode = 1;
+  });
+}

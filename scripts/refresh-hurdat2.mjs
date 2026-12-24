@@ -116,7 +116,7 @@ export async function refreshHurdat2Files(options = {}) {
   const outputRoot = options.root || root;
   const minBytes = options.minBytes || 100_000;
 
-  const directoryHtml = await fetchText(sourceUrl);
+  const directoryHtml = await fetchSource(sourceUrl);
   const latest = selectLatestHurdatFiles(directoryHtml);
   const results = [];
   const pendingWrites = [];
@@ -125,7 +125,7 @@ export async function refreshHurdat2Files(options = {}) {
     const target = TARGETS[key];
     const candidate = latest[key];
     const url = new URL(candidate.file, sourceUrl).href;
-    const downloaded = normalizeHurdatText(await fetchText(url));
+    const downloaded = normalizeHurdatText(await fetchSource(url));
     validateHurdatText(downloaded, target, minBytes, candidate.file);
 
     const localPath = path.join(outputRoot, target.localPath);
@@ -215,11 +215,11 @@ function revisionSortKey(token) {
 }
 
 /** NHC gave no usable answer, which says nothing about whether a file is new. */
-class SourceUnreachableError extends Error {}
+export class SourceUnreachableError extends Error {}
 
-async function fetchText(url) {
+export async function fetchSource(url, read = response => response.text()) {
   let res;
-  let text;
+  let body;
   try {
     res = await fetch(url, {
       headers: {
@@ -227,11 +227,11 @@ async function fetchText(url) {
       },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    text = await res.text();
+    body = await read(res);
   } catch (error) {
     throw new SourceUnreachableError(`Failed to fetch ${url}: ${error.cause?.code || error.message}`);
   }
-  if (res.ok) return text;
+  if (res.ok) return body;
   // Any other refusal, a 404 above all, means the page moved and needs a person.
   const busy = res.status >= 500 || res.status === 429;
   throw new (busy ? SourceUnreachableError : Error)(`Failed to fetch ${url}: HTTP ${res.status}`);

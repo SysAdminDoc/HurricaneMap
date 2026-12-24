@@ -159,7 +159,10 @@ export async function buildCoverage({ root: base = root } = {}) {
         notes: ['This is a dated forecast snapshot, not a historical best-track value.'],
       }),
       dataset('provisional-season', {
-        sources: [source('NHC preliminary best tracks', provisional.tracks, provisional.retrieved_at)],
+        sources: [
+          source('NHC preliminary best tracks', provisional.tracks, provisional.retrieved_at),
+          source('NHC Tropical Cyclone Reports', provisional.reports, provisional.retrieved_at),
+        ],
         basins: basinsFromIds(provisional.storms.map(storm => storm.id)),
         year_range: [provisional.season, provisional.season],
         value_status: 'operational',

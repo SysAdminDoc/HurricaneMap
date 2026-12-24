@@ -1,10 +1,11 @@
 // The season NHC's track file does not hold yet, drawn apart from the record.
 //
-// Every total, chart and export counts HURDAT2, and these are NHC's preliminary
-// positions. So nothing here reaches getLandfalls() or getStorm(): the layer
-// reads its own file and draws its own markers, tracks and list. It shows only
-// while the year filter reaches the end of the record, and once HURDAT2 covers
-// the season it turns itself and its setting off.
+// Every total, chart and export counts HURDAT2, and these positions come from
+// NHC's advisories, or its final report where there is one. So nothing here
+// reaches getLandfalls() or getStorm(): the layer reads its own file and draws
+// its own markers, tracks and list. It shows only while the year filter reaches
+// the end of the record, and once HURDAT2 covers the season it turns itself and
+// its setting off.
 
 import {
   categoryClass, categoryLabel, filterLandfalls, formatTime, getCoverageYearRange, windToCategory,
