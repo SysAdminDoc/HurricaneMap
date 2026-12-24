@@ -102,7 +102,8 @@ async function performSearch(lat, lon, { show = true, label = placeLabel } = {})
       how: describePass(storm, pass),
       category: pass.category,
       distance_km: pass.distance_km,
-      bearing: compassText(bearingDeg(lat, lon, pass.track_point.lat, pass.track_point.lon)),
+      // Under half a mile reads as 0 mi, where a direction means nothing.
+      bearing: pass.distance_km < 0.8 ? '' : compassText(bearingDeg(lat, lon, pass.track_point.lat, pass.track_point.lon)),
       peak_wind: pass.peak_wind,
       when: pass.track_point.t,
     });
