@@ -2,8 +2,59 @@
   - button "Minimize on this date in history"
   - button "Close this-date panel": ×
   - heading "On this date in history" [level=2]
-  - paragraph: /Recorded U\.S\. landfalls within seven calendar days of \d+-\d+\./
+  - combobox "Month":
+    - option "January"
+    - option "February"
+    - option "March"
+    - option "April"
+    - option "May"
+    - option "June"
+    - option "July"
+    - option "August" [selected]
+    - option "September"
+    - option "October"
+    - option "November"
+    - option "December"
+  - combobox "Day":
+    - option "1"
+    - option "2"
+    - option "3"
+    - option "4"
+    - option "5"
+    - option "6"
+    - option "7"
+    - option "8" [selected]
+    - option "9"
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+    - option /\d+/
+  - paragraph: Recorded U.S. landfalls within seven calendar days of August 8.
   - list:
+    - listitem:
+      - text: /\d+/
+      - button "ERNESTO at U.S. Virgin Islands":
+        - strong: ERNESTO
+        - text: ""
+      - text: /TS \d+ kt Aug \d+, \d+, \d+:\d+ PM UTC in 5 days/
     - listitem:
       - text: /\d+/
       - button "DEBBY at South Carolina":
@@ -244,6 +295,12 @@
         - strong: /\d+ unnamed/
         - text: ""
       - text: /TS \d+ kt Aug \d+, \d+, \d+:\d+ PM UTC in 6 days/
+    - listitem:
+      - text: /\d+/
+      - button /\d+ unnamed at Florida/:
+        - strong: /\d+ unnamed/
+        - text: ""
+      - text: /TS \d+ kt Aug \d+, \d+, \d+:\d+ AM UTC in 5 days/
     - listitem:
       - text: /\d+/
       - button /\d+ unnamed at Florida/:

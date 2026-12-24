@@ -60,7 +60,7 @@
               },
               {
                 "role": "radio",
-                "name": "USD 2024",
+                "name": "USD 2025",
                 "checked": true
               }
             ]
@@ -528,7 +528,7 @@
                     "role": "strong",
                     "text": "Ekspozisyon popilasyon"
                   },
-                  "Aktyèl · 52 anrejistreman Bundled state population densities Dènye siksè: 08/08/2026 16:30:00 Pwochen tantativ: Pa pwograme Orijin: Done san entènèt ki vini ladan",
+                  "Aktyèl · 53 anrejistreman Bundled state population densities Dènye siksè: 08/08/2026 16:30:00 Pwochen tantativ: Pa pwograme Orijin: Done san entènèt ki vini ladan",
                   {
                     "role": "button",
                     "name": "Eseye ankò"
@@ -757,7 +757,7 @@
             "role": "strong",
             "text": "Kouvèti achiv la"
           },
-          "17 done · 1851–2025 · 593 tanpèt",
+          "17 done · 1851–2025 · 596 tanpèt",
           {
             "role": "list",
             "name": "Kouvèti achiv la",

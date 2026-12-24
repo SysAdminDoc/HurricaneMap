@@ -6,6 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+// Playwright 1.66's setViewportSize returns before the page lays out at the new
+// size: innerWidth already reads the new width while vw lengths and media
+// queries still match the old one until the next frame. Measure only after it.
+async function resize(page, size) {
+  await page.setViewportSize(size);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mime = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -554,7 +562,7 @@ for (const locale of ['en', 'es', 'ht']) {
   test(`header buttons fit their header in ${locale}`, async ({ page }) => {
     await prepareLocalizedPage(page, locale);
     for (const width of [721, 768, 1123, 1124, 1366]) {
-      await page.setViewportSize({ width, height: 844 });
+      await resize(page, { width, height: 844 });
       const problems = await page.evaluate(() => {
         const box = selector => document.querySelector(selector).getBoundingClientRect();
         const header = box('.app-header');
@@ -584,7 +592,7 @@ for (const locale of ['en', 'es', 'ht']) {
 }
 
 test('the phone header keeps its buttons in while More actions is open', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await resize(page, { width: 390, height: 844 });
   await prepareLocalizedPage(page, 'en');
   await domClick(page, '#toggle-mobile-actions');
   await expect(page.locator('#mobile-actions-menu')).toHaveAttribute('data-open', 'true');
@@ -1208,7 +1216,7 @@ test('a floating feed card names a surface that exists when it mounts', async ({
 
 for (const width of [390, 1366, 1920]) {
   test(`timeline years sit under their own bars at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
+    await resize(page, { width, height: 900 });
     await prepareLocalizedPage(page, 'en');
     for (const panel of ['closed', 'open']) {
       if (panel === 'open') await openStorm(page, 'AL122005');
@@ -1236,7 +1244,7 @@ for (const width of [390, 1366, 1920]) {
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 844 }]) {
   test(`map feed cards report trouble only at ${viewport.width}px`, async ({ page }) => {
-    await page.setViewportSize(viewport);
+    await resize(page, viewport);
     await prepareLocalizedPage(page, 'en');
     await page.evaluate(async () => {
       const { getMap } = await import('/src/map.js');
@@ -1281,7 +1289,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 844 
 
 for (const [width, height] of [[320, 568], [360, 640], [390, 844], [667, 375], [844, 390], [915, 412], [1124, 800], [1280, 720], [1600, 900]]) {
   test(`nothing live over the map covers anything else at ${width}x${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
+    await resize(page, { width, height });
     await prepareLocalizedPage(page, 'es');
     await page.evaluate(async () => {
       const { getMap } = await import('/src/map.js');

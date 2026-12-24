@@ -60,7 +60,7 @@
               },
               {
                 "role": "radio",
-                "name": "2024 USD",
+                "name": "2025 USD",
                 "checked": true
               }
             ]
@@ -528,7 +528,7 @@
                     "role": "strong",
                     "text": "Population exposure"
                   },
-                  "Current · 52 records Bundled state population densities Last success: 8/8/2026, 4:30:00 PM Next retry: Not scheduled Origin: Bundled offline data",
+                  "Current · 53 records Bundled state population densities Last success: 8/8/2026, 4:30:00 PM Next retry: Not scheduled Origin: Bundled offline data",
                   {
                     "role": "button",
                     "name": "Retry"
@@ -757,7 +757,7 @@
             "role": "strong",
             "text": "Archive coverage"
           },
-          "17 datasets · 1851–2025 · 593 storms",
+          "17 datasets · 1851–2025 · 596 storms",
           {
             "role": "list",
             "name": "Archive coverage",

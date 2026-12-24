@@ -12,7 +12,7 @@
   - strong: /\d+ mb/
   - text: "Tonbe sou tè Ozetazini:"
   - strong: "3"
-  - text: · Florida, Louisiana Van (kt) ↑ Presyon (mb) ↓ envèse L = rive atè Ozetazini
+  - text: · Florida, Louisiana Van (kt) ↑ Presyon (mb) ↓ envèse L = touche tè Ozetazini
   - img "Graf entansite nan tan": /\d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+-\d+ \d+-\d+ \d+-\d+ \d+-\d+ \d+-\d+ L L L/
   - heading /Andrew \(\d+\)/ [level=3]
   - button "×"
@@ -22,8 +22,23 @@
   - strong: /\d+ mb/
   - text: "Tonbe sou tè Ozetazini:"
   - strong: "3"
-  - text: · Florida, Louisiana Van (kt) ↑ Presyon (mb) ↓ envèse L = rive atè Ozetazini
+  - text: · Florida, Louisiana Van (kt) ↑ Presyon (mb) ↓ envèse L = touche tè Ozetazini
   - img "Graf entansite nan tan": /\d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+-\d+ \d+-\d+ \d+-\d+ \d+-\d+ \d+-\d+ L L L/
+  - group "Konpare sou kat la":
+    - text: ""
+    - paragraph: Separe kat la ant de premye tanpèt yo make yo, oswa fonn youn nan lòt la. De mwatye yo se menm kat la, konsa yo pa ka separe.
+    - radiogroup "Konpare sou kat la":
+      - radio "Toude trajektwa yo" [checked]
+      - text: Toude trajektwa yo
+      - radio "Separe"
+      - text: Separe
+      - radio "Fonn"
+      - text: Fonn
+    - text: Pozisyon divizè a
+    - slider "Pozisyon divizè a" [disabled]: /\d+/
+    - text: /Katrina \d+ kont Andrew \d+ Menm moman nan chak tanpèt/
+    - slider "Menm moman nan chak tanpèt": "0"
+    - status: "/Katrina \\d+: \\d+-\\d+-\\d+ \\d+:\\d+ UTC · Andrew \\d+: \\d+-\\d+-\\d+ \\d+:\\d+ UTC/"
   - heading "Side-by-side" [level=3]
   - table:
     - rowgroup:
@@ -72,10 +87,10 @@
         - rowheader /ACE \(\d+⁴ kt²\)/
         - cell /\d+\.\d+/
         - cell /\d+\.\d+/
-      - row /Vitès avans \(km\/h\) \d+\.\d+ \d+\.\d+/:
-        - rowheader "Vitès avans (km/h)"
-        - cell /\d+\.\d+/
-        - cell /\d+\.\d+/
+      - row /Vitès avans \d+ kt \d+ kt/:
+        - rowheader "Vitès avans"
+        - cell /\d+ kt/
+        - cell /\d+ kt/
       - row /RI detekte \+\d+ kt \/ \d+ èdtan \+\d+ kt \/ \d+ èdtan/:
         - rowheader "RI detekte"
         - cell /\+\d+ kt \/ \d+ èdtan/

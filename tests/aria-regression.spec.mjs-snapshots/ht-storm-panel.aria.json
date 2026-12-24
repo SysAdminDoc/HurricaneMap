@@ -17,10 +17,10 @@
         "name": "Katrina (2005)",
         "level": 2
       },
-      "Cat 3 lè li rive atè Entansite maksimòm:",
+      "Kat 3 lè li touche tè Entansite maksimòm:",
       {
         "role": "strong",
-        "text": "Cat 5 150 kt"
+        "text": "Kat 5 150 kt"
       },
       "Basen Atlantik AL122005",
       {
@@ -35,7 +35,7 @@
         "role": "region",
         "name": "Rezime siklòn",
         "children": [
-          "Tèks edikatif · sous anglè KATRINA (2005) was a Category 5 hurricane that formed in August in the Caribbean and made 3 landfalls in Florida, Louisiana, with peak intensity of 150 kt and caused 1,392 fatalities and $125B in damage. The storm underwent rapid intensification (+50 kt in 24h), experienced explosive deepening (−46 mb pressure drop), impacted multiple states. ⚡ Entansifikasyon rapid (+50 kt / 24è) 📉 Apwofondisman eksplozif (−46 mb / 24è) Van maksimòm 150 kt Presyon minimòm 902 mb ACE ⓘ 20.0 Vitès mwayèn deplasman ⓘ 19 km/h (12 mph) Touche tè Etazini 3 Ekspozisyon estime ⓘ 474K van Cat-2+ Risk ER ⓘ 🔴 Wo Pasaj ki pi pre",
+          "Tèks edikatif · sous anglè KATRINA (2005) was a Category 5 hurricane that formed in August in the Caribbean and made 3 landfalls in Florida, Louisiana, with peak intensity of 150 kt and caused 1,392 fatalities and $125B in damage. The storm underwent rapid intensification (+50 kt in 24h), experienced explosive deepening (−46 mb pressure drop), impacted multiple states. ⚡ Entansifikasyon rapid (+50 kt / 24è) 📉 Apwofondisman eksplozif (−46 mb / 24è) Van maksimòm 150 kt Presyon minimòm 902 mb ACE ⓘ 20.0 Vitès mwayèn deplasman ⓘ 10 kt (12 mph) Touche tè Etazini 3 Ekspozisyon estime ⓘ 474K van Cat-2+ Risk ER ⓘ 🔴 Wo Pasaj ki pi pre",
           {
             "role": "combobox",
             "name": "Pasaj ki pi pre",
@@ -143,13 +143,35 @@
             "role": "strong",
             "text": "12 mi"
           },
-          "(19 km) · 70 kt · 25 août 2005, 23:52 UTC Siklòn ki pase a mwens pase 31 mil, 1851 rive 2025: Cat 1+: 21 (anviwon youn chak 8.3 ane) • Cat 3+: 8 (anviwon youn chak 22 ane) • Cat 5: 1 nan 175 ane",
+          "(19 km) · 70 kt · 25 août 2005, 23:52 UTC Siklòn ki pase a mwens pase 31 mi, 1851 rive 2025:",
+          {
+            "role": "list",
+            "children": [
+              {
+                "role": "listitem",
+                "text": "Cat 1+: 21 nan 175 ane, anviwon youn chak 8.3 ane (entèval 90%: 6 rive 12). 97% chans pou gen omwen youn nan 30 ane."
+              },
+              {
+                "role": "listitem",
+                "text": "Cat 3+: 8 nan 175 ane, anviwon youn chak 22 ane (entèval 90%: 12 rive 44). 75% chans pou gen omwen youn nan 30 ane."
+              },
+              {
+                "role": "listitem",
+                "text": "Cat 5: 1 nan 175 ane, sa pa ase pou fè yon mwayèn. 16% chans pou gen omwen youn nan 30 ane."
+              }
+            ]
+          },
+          {
+            "role": "link",
+            "name": "Kijan yo kalkile yo",
+            "url": "methods/#return-periods"
+          },
           {
             "role": "heading",
             "name": "Enpak",
             "level": 3
           },
-          "Viktim 1,392 Dega $200.8B (2024 USD · $125.0B nominal) Dezas plizyè milya dola $201.3B (2024 USD · 1 833 moun ki mouri) Ant 1963 ak 2024, inondasyon dlo dous touye plis moun nan tanpèt sa yo pase gwo lanmè, van, tònad oswa vag. Etid la gratis pou li, men lisans li pa pèmèt atlas sa a pote chif yo.",
+          "Viktim 1,392 Dega $206.1B (USD 2025 · $125.0B nominal) Dezas plizyè milya dola $206.6B (2025 USD · 1 833 moun ki mouri) Ant 1963 ak 2024, inondasyon dlo dous touye plis moun nan tanpèt sa yo pase gwo lanmè, van, tònad oswa vag. Etid la gratis pou li, men lisans li pa pèmèt atlas sa a pote chif yo.",
           {
             "role": "link",
             "name": "Muller et al. 2026, npj Natural Hazards",
@@ -182,7 +204,7 @@
               }
             ]
           },
-          "NOAA/NCEI Storm Events Database bulk CSV · 24è anvan jouk 48è apre rive atè Ozetazini Peak rainfall (WPC) 16.43\" at PERRINE 4W FL Sous:",
+          "NOAA/NCEI Storm Events Database bulk CSV · 24è anvan jouk 48è apre touche tè Ozetazini Pi gwo lapli (WPC) 16.43\" nan PERRINE 4W FL Sous:",
           {
             "role": "link",
             "name": "NOAA WPC TC Rainfall",
@@ -216,7 +238,7 @@
                 "children": [
                   {
                     "role": "button",
-                    "name": "Ian (2022) Cat 5 3 rive atè 99%"
+                    "name": "Ian (2022) Kat 5 4 touche tè 99%"
                   }
                 ]
               },
@@ -225,7 +247,7 @@
                 "children": [
                   {
                     "role": "button",
-                    "name": "Belle (1976) Cat 3 2 rive atè 98%"
+                    "name": "Belle (1976) Kat 3 2 touche tè 98%"
                   }
                 ]
               },
@@ -234,7 +256,7 @@
                 "children": [
                   {
                     "role": "button",
-                    "name": "Carol (1954) Cat 3 2 rive atè 98%"
+                    "name": "Carol (1954) Kat 3 2 touche tè 98%"
                   }
                 ]
               },
@@ -243,7 +265,7 @@
                 "children": [
                   {
                     "role": "button",
-                    "name": "San non (1856) Cat 4 1 rive atè 97%"
+                    "name": "San non (1856) Kat 4 1 touche tè 97%"
                   }
                 ]
               },
@@ -252,7 +274,7 @@
                 "children": [
                   {
                     "role": "button",
-                    "name": "Celia (1970) Cat 4 1 rive atè 97%"
+                    "name": "Celia (1970) Kat 4 1 touche tè 97%"
                   }
                 ]
               }
@@ -274,7 +296,7 @@
             "name": "Entansite nan tan",
             "level": 3
           },
-          "Van (kt) ↑ Presyon (mb) ↓ envèse L = rive atè Ozetazini",
+          "Van (kt) ↑ Presyon (mb) ↓ envèse L = touche tè Ozetazini",
           {
             "role": "img",
             "name": "Graf entansite nan tan",
@@ -305,33 +327,51 @@
               {
                 "role": "listitem",
                 "children": [
-                  "Cat 1 Florida 25 août 2005, 22:30 UTC",
+                  "Kat 1 Florida 25 août 2005, 22:30 UTC",
                   {
                     "role": "button",
                     "name": "Montre radà NEXRAD pou 25 août 2005, 22:30 UTC",
                     "text": "Radà"
+                  },
+                  "Ak 70 kt, anviwon 9 kt anplis oswa anmwens, kategori a ta ka yon nivo pi ba (TT).",
+                  {
+                    "role": "link",
+                    "name": "Poukisa sa enpòtan",
+                    "url": "methods/#rounding"
                   }
                 ]
               },
               {
                 "role": "listitem",
                 "children": [
-                  "Cat 3 Louisiana 29 août 2005, 11:10 UTC",
+                  "Kat 3 Louisiana 29 août 2005, 11:10 UTC",
                   {
                     "role": "button",
                     "name": "Montre radà NEXRAD pou 29 août 2005, 11:10 UTC",
                     "text": "Radà"
+                  },
+                  "Ak 110 kt, anviwon 10 kt anplis oswa anmwens, kategori a ta ka yon nivo pi wo (Kat 4).",
+                  {
+                    "role": "link",
+                    "name": "Poukisa sa enpòtan",
+                    "url": "methods/#rounding"
                   }
                 ]
               },
               {
                 "role": "listitem",
                 "children": [
-                  "Cat 3 Louisiana 29 août 2005, 14:45 UTC",
+                  "Kat 3 Louisiana 29 août 2005, 14:45 UTC",
                   {
                     "role": "button",
                     "name": "Montre radà NEXRAD pou 29 août 2005, 14:45 UTC",
                     "text": "Radà"
+                  },
+                  "Ak 105 kt, anviwon 10 kt anplis oswa anmwens, kategori a ta ka yon nivo pi ba (Kat 2) oswa pi wo (Kat 4).",
+                  {
+                    "role": "link",
+                    "name": "Poukisa sa enpòtan",
+                    "url": "methods/#rounding"
                   }
                 ]
               }

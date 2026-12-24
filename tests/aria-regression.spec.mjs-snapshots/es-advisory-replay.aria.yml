@@ -14,4 +14,4 @@
   - paragraph:
     - link "Leer la discusión del pronóstico":
       - /url: https://www.nhc.noaa.gov/archive/2024/al14/al142024.discus.001.shtml
-  - status: /Verificado en 8 plazos · error medio de trayectoria \d+(?:\.\d+)? mn A las \d+ h el centro pronosticado estaba a \d+(?:\.\d+)? mn de donde realmente estuvo la tormenta\./
+  - status: /Verificado en 8 plazos · error medio de trayectoria \d+ mi A las \d+ h el centro pronosticado estaba a \d+ mi de donde realmente estuvo la tormenta\./

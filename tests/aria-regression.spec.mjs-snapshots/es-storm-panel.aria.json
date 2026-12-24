@@ -35,7 +35,7 @@
         "role": "region",
         "name": "Resumen del huracán",
         "children": [
-          "Texto educativo · fuente en inglés KATRINA (2005) was a Category 5 hurricane that formed in August in the Caribbean and made 3 landfalls in Florida, Louisiana, with peak intensity of 150 kt and caused 1,392 fatalities and $125B in damage. The storm underwent rapid intensification (+50 kt in 24h), experienced explosive deepening (−46 mb pressure drop), impacted multiple states. ⚡ Intensificación rápida (+50 kt / 24 h) 📉 Profundización explosiva (−46 mb / 24 h) Viento máximo 150 kt Presión mínima 902 mb ACE ⓘ 20.0 Velocidad media de avance ⓘ 19 km/h (12 mph) Toques de tierra en EE. UU. 3 Exposición est. ⓘ 474K vientos de Cat-2+ Riesgo de IR ⓘ 🔴 Alto Paso más cercano a",
+          "Texto educativo · fuente en inglés KATRINA (2005) was a Category 5 hurricane that formed in August in the Caribbean and made 3 landfalls in Florida, Louisiana, with peak intensity of 150 kt and caused 1,392 fatalities and $125B in damage. The storm underwent rapid intensification (+50 kt in 24h), experienced explosive deepening (−46 mb pressure drop), impacted multiple states. ⚡ Intensificación rápida (+50 kt / 24 h) 📉 Profundización explosiva (−46 mb / 24 h) Viento máximo 150 kt Presión mínima 902 mb ACE ⓘ 20.0 Velocidad media de avance ⓘ 10 kt (12 mph) Toques de tierra en EE. UU. 3 Exposición est. ⓘ 474K vientos de Cat-2+ Riesgo de IR ⓘ 🔴 Alto Paso más cercano a",
           {
             "role": "combobox",
             "name": "Paso más cercano a",
@@ -143,13 +143,35 @@
             "role": "strong",
             "text": "12 mi"
           },
-          "(19 km) · 70 kt · 25 ago 2005, 23:52 UTC Huracanes a menos de 31 millas, de 1851 a 2025: Cat 1+: 21 (uno cada 8.3 años, aproximadamente) • Cat 3+: 8 (uno cada 22 años, aproximadamente) • Cat 5: 1 en 175 años",
+          "(19 km) · 70 kt · 25 ago 2005, 23:52 UTC Huracanes a menos de 31 mi, de 1851 a 2025:",
+          {
+            "role": "list",
+            "children": [
+              {
+                "role": "listitem",
+                "text": "Cat 1+: 21 en 175 años, uno cada 8.3 años aproximadamente (rango del 90%: de 6 a 12). 97% de probabilidad de al menos uno en 30 años."
+              },
+              {
+                "role": "listitem",
+                "text": "Cat 3+: 8 en 175 años, uno cada 22 años aproximadamente (rango del 90%: de 12 a 44). 75% de probabilidad de al menos uno en 30 años."
+              },
+              {
+                "role": "listitem",
+                "text": "Cat 5: 1 en 175 años, muy pocos para calcular un promedio. 16% de probabilidad de al menos uno en 30 años."
+              }
+            ]
+          },
+          {
+            "role": "link",
+            "name": "Cómo se calculan",
+            "url": "methods/#return-periods"
+          },
           {
             "role": "heading",
             "name": "Impactos",
             "level": 3
           },
-          "Víctimas mortales 1,392 Daños $200.8B (2024 USD · $125.0B nominal) Desastre de mil millones $201.3B (2024 USD · 1833 muertes) Entre 1963 y 2024, las inundaciones de agua dulce mataron a más personas en estas tormentas que la marejada, el viento, los tornados o el oleaje. El estudio es de lectura libre, pero su licencia no permite que este atlas incluya las cifras.",
+          "Víctimas mortales 1,392 Daños $206.1B (USD de 2025 · $125.0B nominal) Desastre de mil millones $206.6B (2025 USD · 1833 muertes) Entre 1963 y 2024, las inundaciones de agua dulce mataron a más personas en estas tormentas que la marejada, el viento, los tornados o el oleaje. El estudio es de lectura libre, pero su licencia no permite que este atlas incluya las cifras.",
           {
             "role": "link",
             "name": "Muller et al. 2026, npj Natural Hazards",
@@ -182,7 +204,7 @@
               }
             ]
           },
-          "NOAA/NCEI Storm Events Database bulk CSV · 24 h antes hasta 48 h después del tocamiento de tierra en EE. UU. Peak rainfall (WPC) 16.43\" at PERRINE 4W FL Fuente:",
+          "NOAA/NCEI Storm Events Database bulk CSV · 24 h antes hasta 48 h después del tocamiento de tierra en EE. UU. Lluvia máxima (WPC) 16.43\" en PERRINE 4W FL Fuente:",
           {
             "role": "link",
             "name": "NOAA WPC TC Rainfall",
@@ -216,7 +238,7 @@
                 "children": [
                   {
                     "role": "button",
-                    "name": "Ian (2022) Cat 5 3 tocamientos de tierra 99%"
+                    "name": "Ian (2022) Cat 5 4 tocamientos de tierra 99%"
                   }
                 ]
               },
@@ -310,6 +332,12 @@
                     "role": "button",
                     "name": "Mostrar el radar NEXRAD del 25 ago 2005, 22:30 UTC",
                     "text": "Radar"
+                  },
+                  "Con 70 kt, y un margen de unos 9 kt, la categoría podría ser un nivel más baja (TT).",
+                  {
+                    "role": "link",
+                    "name": "Por qué importa",
+                    "url": "methods/#rounding"
                   }
                 ]
               },
@@ -321,6 +349,12 @@
                     "role": "button",
                     "name": "Mostrar el radar NEXRAD del 29 ago 2005, 11:10 UTC",
                     "text": "Radar"
+                  },
+                  "Con 110 kt, y un margen de unos 10 kt, la categoría podría ser un nivel más alta (Cat 4).",
+                  {
+                    "role": "link",
+                    "name": "Por qué importa",
+                    "url": "methods/#rounding"
                   }
                 ]
               },
@@ -332,6 +366,12 @@
                     "role": "button",
                     "name": "Mostrar el radar NEXRAD del 29 ago 2005, 14:45 UTC",
                     "text": "Radar"
+                  },
+                  "Con 105 kt, y un margen de unos 10 kt, la categoría podría ser un nivel más baja (Cat 2) o más alta (Cat 4).",
+                  {
+                    "role": "link",
+                    "name": "Por qué importa",
+                    "url": "methods/#rounding"
                   }
                 ]
               }

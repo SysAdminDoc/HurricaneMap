@@ -11,6 +11,14 @@ import { fileURLToPath } from 'node:url';
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+// Playwright 1.66's setViewportSize returns before the page lays out at the new
+// size: innerWidth already reads the new width while vw lengths and media
+// queries still match the old one until the next frame. Measure only after it.
+async function resize(page, size) {
+  await page.setViewportSize(size);
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const mime = new Map([
   ['.html', 'text/html; charset=utf-8'],
@@ -68,7 +76,7 @@ for (const [label, route] of PAGES) {
     for (const colorScheme of SCHEMES) {
       for (const viewport of VIEWPORTS) {
         await page.emulateMedia({ colorScheme });
-        await page.setViewportSize(viewport);
+        await resize(page, viewport);
         await page.goto(`${baseUrl}/${route}`);
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -83,7 +91,7 @@ for (const [label, route] of PAGES) {
 }
 
 test('a table that scrolls sideways on a phone can be reached and has a name', async ({ page }) => {
-  await page.setViewportSize(VIEWPORTS[0]);
+  await resize(page, VIEWPORTS[0]);
   await page.goto(`${baseUrl}/storms/hugo-1989/`);
   const regions = page.locator('.table-scroll');
   const count = await regions.count();

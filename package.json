@@ -165,11 +165,11 @@
     "test": "npm run build && npm run test:smoke && npm run test:visual-platform && npm run test:visual && npm run test:aria && npm run test:optional-feeds-browser && npm run test:browser-matrix && npm run test:offline-smoke && npm run test:offline-smoke:classic && npm run test:distribution-offline && npm run test:globe3d-smoke"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.63.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "acorn": "^8.18.0",
     "ajv": "^8.20.0",
     "esbuild": "^0.28.2",
-    "playwright": "^1.63.0"
+    "playwright": "^1.66.1"
   }
 }

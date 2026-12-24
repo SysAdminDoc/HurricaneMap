@@ -24,6 +24,21 @@
   - strong: "3"
   - text: · Florida, Louisiana Wind (kt) ↑ Pressure (mb) ↓ inverted L = U.S. landfall
   - img "Intensity over time chart": /\d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+-\d+ \d+-\d+ \d+-\d+ \d+-\d+ \d+-\d+ L L L/
+  - group "Compare on the map":
+    - text: ""
+    - paragraph: Split the map between the first two pinned storms, or fade one into the other. Both halves are the same map, so they cannot drift apart.
+    - radiogroup "Compare on the map":
+      - radio "Both tracks" [checked]
+      - text: Both tracks
+      - radio "Split"
+      - text: Split
+      - radio "Crossfade"
+      - text: Crossfade
+    - text: Divider position
+    - slider "Divider position" [disabled]: /\d+/
+    - text: /Katrina \d+ against Andrew \d+ Same point in each storm/
+    - slider "Same point in each storm": "0"
+    - status: "/Katrina \\d+: \\d+-\\d+-\\d+ \\d+:\\d+ UTC · Andrew \\d+: \\d+-\\d+-\\d+ \\d+:\\d+ UTC/"
   - heading "Side-by-side" [level=3]
   - table:
     - rowgroup:
@@ -72,10 +87,10 @@
         - rowheader /ACE \(\d+⁴ kt²\)/
         - cell /\d+\.\d+/
         - cell /\d+\.\d+/
-      - row /Forward speed \(km\/h\) \d+\.\d+ \d+\.\d+/:
-        - rowheader "Forward speed (km/h)"
-        - cell /\d+\.\d+/
-        - cell /\d+\.\d+/
+      - row /Forward speed \d+ kt \d+ kt/:
+        - rowheader "Forward speed"
+        - cell /\d+ kt/
+        - cell /\d+ kt/
       - row /RI detected \+\d+ kt \/ \d+[hmsp]+ \+\d+ kt \/ \d+[hmsp]+/:
         - rowheader "RI detected"
         - cell /\+\d+ kt \/ \d+[hmsp]+/

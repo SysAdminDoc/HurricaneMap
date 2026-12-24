@@ -24,6 +24,21 @@
   - strong: "3"
   - text: · Florida, Louisiana Viento (kt) ↑ Presión (mb) ↓ invertida L = tocamiento de tierra en EE. UU.
   - img "Gráfico de intensidad a lo largo del tiempo": /\d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+ \d+-\d+ \d+-\d+ \d+-\d+ \d+-\d+ \d+-\d+ L L L/
+  - group "Comparar en el mapa":
+    - text: ""
+    - paragraph: Divide el mapa entre las dos primeras tormentas fijadas, o funde una en la otra. Ambas mitades son el mismo mapa, así que no pueden separarse.
+    - radiogroup "Comparar en el mapa":
+      - radio "Ambas trayectorias" [checked]
+      - text: Ambas trayectorias
+      - radio "Dividir"
+      - text: Dividir
+      - radio "Fundido"
+      - text: Fundido
+    - text: Posición del divisor
+    - slider "Posición del divisor" [disabled]: /\d+/
+    - text: /Katrina \d+ contra Andrew \d+ Mismo punto de cada tormenta/
+    - slider "Mismo punto de cada tormenta": "0"
+    - status: "/Katrina \\d+: \\d+-\\d+-\\d+ \\d+:\\d+ UTC · Andrew \\d+: \\d+-\\d+-\\d+ \\d+:\\d+ UTC/"
   - heading "Side-by-side" [level=3]
   - table:
     - rowgroup:
@@ -72,10 +87,10 @@
         - rowheader /ACE \(\d+⁴ kt²\)/
         - cell /\d+\.\d+/
         - cell /\d+\.\d+/
-      - row /Velocidad de avance \(km\/h\) \d+\.\d+ \d+\.\d+/:
-        - rowheader "Velocidad de avance (km/h)"
-        - cell /\d+\.\d+/
-        - cell /\d+\.\d+/
+      - row /Velocidad de avance \d+ kt \d+ kt/:
+        - rowheader "Velocidad de avance"
+        - cell /\d+ kt/
+        - cell /\d+ kt/
       - row /RI detectada \+\d+ kt \/ \d+ h \+\d+ kt \/ \d+ h/:
         - rowheader "RI detectada"
         - cell /\+\d+ kt \/ \d+ h/

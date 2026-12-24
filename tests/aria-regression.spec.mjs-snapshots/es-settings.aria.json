@@ -60,7 +60,7 @@
               },
               {
                 "role": "radio",
-                "name": "USD 2024",
+                "name": "USD 2025",
                 "checked": true
               }
             ]
@@ -528,7 +528,7 @@
                     "role": "strong",
                     "text": "Exposición de población"
                   },
-                  "Actual · 52 registros Bundled state population densities Último éxito: 8/8/2026, 16:30:00 Próximo intento: No programado Origen: Datos sin conexión incluidos",
+                  "Actual · 53 registros Bundled state population densities Último éxito: 8/8/2026, 16:30:00 Próximo intento: No programado Origen: Datos sin conexión incluidos",
                   {
                     "role": "button",
                     "name": "Reintentar"
@@ -757,7 +757,7 @@
             "role": "strong",
             "text": "Cobertura del archivo"
           },
-          "17 conjuntos · 1851–2025 · 593 tormentas",
+          "17 conjuntos · 1851–2025 · 596 tormentas",
           {
             "role": "list",
             "name": "Cobertura del archivo",

@@ -35,7 +35,7 @@
         "role": "region",
         "name": "Storm summary",
         "children": [
-          "Educational text · English source KATRINA (2005) was a Category 5 hurricane that formed in August in the Caribbean and made 3 landfalls in Florida, Louisiana, with peak intensity of 150 kt and caused 1,392 fatalities and $125B in damage. The storm underwent rapid intensification (+50 kt in 24h), experienced explosive deepening (−46 mb pressure drop), impacted multiple states. ⚡ Rapid intensification (+50 kt / 24h) 📉 Explosive deepening (−46 mb / 24h) Peak wind 150 kt Min pressure 902 mb ACE ⓘ 20.0 Avg forward speed ⓘ 19 km/h (12 mph) U.S. landfalls 3 Est. exposure ⓘ 474K Cat-2+ winds RI risk ⓘ 🔴 High Closest pass to",
+          "Educational text · English source KATRINA (2005) was a Category 5 hurricane that formed in August in the Caribbean and made 3 landfalls in Florida, Louisiana, with peak intensity of 150 kt and caused 1,392 fatalities and $125B in damage. The storm underwent rapid intensification (+50 kt in 24h), experienced explosive deepening (−46 mb pressure drop), impacted multiple states. ⚡ Rapid intensification (+50 kt / 24h) 📉 Explosive deepening (−46 mb / 24h) Peak wind 150 kt Min pressure 902 mb ACE ⓘ 20.0 Avg forward speed ⓘ 10 kt (12 mph) U.S. landfalls 3 Est. exposure ⓘ 474K Cat-2+ winds RI risk ⓘ 🔴 High Closest pass to",
           {
             "role": "combobox",
             "name": "Closest pass to",
@@ -143,13 +143,35 @@
             "role": "strong",
             "text": "12 mi"
           },
-          "(19 km) · 70 kt · Aug 25, 2005, 11:52 PM UTC Hurricanes within 31 miles, 1851 to 2025: Cat 1+: 21 (about one every 8.3 years) • Cat 3+: 8 (about one every 22 years) • Cat 5: 1 in 175 years",
+          "(19 km) · 70 kt · Aug 25, 2005, 11:52 PM UTC Hurricanes within 31 mi, 1851 to 2025:",
+          {
+            "role": "list",
+            "children": [
+              {
+                "role": "listitem",
+                "text": "Cat 1+: 21 in 175 years, about one every 8.3 years (90% range 6 to 12). 97% chance of at least one in 30 years."
+              },
+              {
+                "role": "listitem",
+                "text": "Cat 3+: 8 in 175 years, about one every 22 years (90% range 12 to 44). 75% chance of at least one in 30 years."
+              },
+              {
+                "role": "listitem",
+                "text": "Cat 5: 1 in 175 years, too few for an average. 16% chance of at least one in 30 years."
+              }
+            ]
+          },
+          {
+            "role": "link",
+            "name": "How these are worked out",
+            "url": "methods/#return-periods"
+          },
           {
             "role": "heading",
             "name": "Impacts",
             "level": 3
           },
-          "Fatalities 1,392 Damage $200.8B (2024 USD · $125.0B nominal) Billion-dollar disaster $201.3B (2024 USD · 1,833 deaths) Across 1963 to 2024, freshwater flooding killed more people in these storms than surge, wind, tornadoes or surf. The study is free to read, but its licence does not let this atlas carry the figures.",
+          "Fatalities 1,392 Damage $206.1B (2025 USD · $125.0B nominal) Billion-dollar disaster $206.6B (2025 USD · 1,833 deaths) Across 1963 to 2024, freshwater flooding killed more people in these storms than surge, wind, tornadoes or surf. The study is free to read, but its licence does not let this atlas carry the figures.",
           {
             "role": "link",
             "name": "Muller et al. 2026, npj Natural Hazards",
@@ -216,7 +238,7 @@
                 "children": [
                   {
                     "role": "button",
-                    "name": "Ian (2022) Cat 5 3 landfalls 99%"
+                    "name": "Ian (2022) Cat 5 4 landfalls 99%"
                   }
                 ]
               },
@@ -310,6 +332,12 @@
                     "role": "button",
                     "name": "Show NEXRAD radar for Aug 25, 2005, 10:30 PM UTC",
                     "text": "Radar"
+                  },
+                  "At 70 kt, give or take about 9 kt, the category could be one step lower (TS).",
+                  {
+                    "role": "link",
+                    "name": "Why that matters",
+                    "url": "methods/#rounding"
                   }
                 ]
               },
@@ -321,6 +349,12 @@
                     "role": "button",
                     "name": "Show NEXRAD radar for Aug 29, 2005, 11:10 AM UTC",
                     "text": "Radar"
+                  },
+                  "At 110 kt, give or take about 10 kt, the category could be one step higher (Cat 4).",
+                  {
+                    "role": "link",
+                    "name": "Why that matters",
+                    "url": "methods/#rounding"
                   }
                 ]
               },
@@ -332,6 +366,12 @@
                     "role": "button",
                     "name": "Show NEXRAD radar for Aug 29, 2005, 02:45 PM UTC",
                     "text": "Radar"
+                  },
+                  "At 105 kt, give or take about 10 kt, the category could be one step lower (Cat 2) or higher (Cat 4).",
+                  {
+                    "role": "link",
+                    "name": "Why that matters",
+                    "url": "methods/#rounding"
                   }
                 ]
               }

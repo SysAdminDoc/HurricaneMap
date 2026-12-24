@@ -6,7 +6,12 @@
   - button /\d+ mi/
   - button /\d+ mi/
   - button "📍 Use my location"
-  - paragraph: Your coordinates center this search and add distance to active storms. They stay in this tab session unless you opt in below.
+  - search:
+    - text: ZIP code or town
+    - searchbox "ZIP code or town"
+    - button "Find"
+    - text: The search runs on this device and nothing you type is sent. The coordinates of the place go to NOAA to look up current wind guidance.
+  - paragraph: Your coordinates center this search and add distance to active storms. They also go to NOAA to look up current wind guidance. HurricaneMap keeps them only for this tab session unless you opt in below.
   - checkbox /Remember on this device for \d+ hours Stores only latitude and longitude\. Saved views never include them\./
   - strong: /Remember on this device for \d+ hours/
   - text: Stores only latitude and longitude. Saved views never include them.
@@ -15,45 +20,44 @@
   - text: /\d+ storms within \d+ mi/
   - paragraph: /Category and wind are the strongest each storm had inside the circle\. Storms that never came within \d+ miles of the United States aren't included\./
   - list:
-    - listitem: /Unnamed \d+ Cat 1 · 1 mi S · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 1 · 1 mi NW · \d+ kt Landfall in Florida · closest Jun \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ Cat 1 · 1 mi S · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 2 · 2 mi NW · \d+ kt Landfall in Florida · closest Oct 5, \d+, \d+:\d+ PM UTC/
     - listitem: /King \d+ Cat 4 · 2 mi SW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Unnamed \d+ Cat 3 · 4 mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TD · 4 mi E · \d+ kt Passed over land, no U\.S\. landfall · closest Jul 2, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ Cat 3 · 4 mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 3 · 5 mi NE · \d+ kt Landfall in Florida, Louisiana · closest Aug \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TS · 6 mi E · \d+ kt Landfall in Massachusetts · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · 6 mi N · \d+ kt Landfall in Florida · closest Jun \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Cleo \d+ Cat 2 · 6 mi E · \d+ kt Landfall in Florida, Georgia · closest Aug \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ TS · 6 mi E · \d+ kt Landfall in Massachusetts · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 2 · 8 mi N · \d+ kt Landfall in Florida · closest Nov 4, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi SW · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Sally \d+ TS · \d+ mi S · \d+ kt Landfall in Florida, Alabama · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Ana \d+ TD · \d+ mi N · \d+ kt Passed over land, no U\.S\. landfall · closest Jun \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Sally \d+ TS · \d+ mi S · \d+ kt Landfall in Florida, Alabama · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Katrina \d+ Cat 1 · \d+ mi NW · \d+ kt Landfall in Florida, Louisiana · closest Aug \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 4 · \d+ mi SW · \d+ kt Landfall in Florida, Alabama · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 1 · \d+ mi SE · \d+ kt Landfall in North Carolina · closest Oct \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi NE · \d+ kt Landfall in Florida · closest Jun \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 1 · \d+ mi NW · \d+ kt Landfall in Florida, Georgia · closest Oct \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Ivan \d+ TD · \d+ mi N · \d+ kt Landfall in Alabama, Louisiana · closest Sep \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi NE · \d+ kt Landfall in Florida · closest Jun \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Dolly \d+ TD · \d+ mi NE · \d+ kt Passed over land, no U\.S\. landfall · closest Aug \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Ivan \d+ TD · \d+ mi N · \d+ kt Landfall in Alabama, Louisiana · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 1 · \d+ mi N · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed over land, no U\.S\. landfall · closest Nov \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 2 · \d+ mi S · \d+ kt Landfall in Florida · closest Oct 6, \d+, \d+:\d+ AM UTC/
     - listitem: /Andrew \d+ Cat 5 · \d+ mi S · \d+ kt Landfall in Florida, Louisiana · closest Aug \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi S · \d+ kt Landfall in Mississippi · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi NW · \d+ kt Passed over land, no U\.S\. landfall · closest Sep \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Unnamed \d+ Cat 4 · \d+ mi N · \d+ kt Landfall in Florida, Louisiana · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Bonnie \d+ TS · \d+ mi SW · \d+ kt Landfall in Florida · closest Jul \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Ignacio \d+ — · \d+ mi N · — Passed offshore · closest/
-    - listitem: /Unnamed \d+ Cat 1 · \d+ mi S · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ Cat 4 · \d+ mi N · \d+ kt Landfall in Florida, Louisiana · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 1 · \d+ mi NE · \d+ kt Landfall in Florida · closest Sep \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ Cat 1 · \d+ mi S · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi E · \d+ kt Landfall in North Carolina · closest Sep \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Unnamed \d+ TD · \d+ mi SE · \d+ kt Passed offshore · closest May \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Dawn \d+ TD · \d+ mi E · \d+ kt Passed offshore · closest Sep 5, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ Cat 4 · \d+ mi SW · \d+ kt Landfall in Florida, South Carolina · closest Sep \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ TD · \d+ mi SE · \d+ kt Passed offshore · closest May \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi W · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida · closest Jun \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ Cat 4 · \d+ mi SW · \d+ kt Landfall in Florida, South Carolina · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Alma \d+ TD · \d+ mi E · \d+ kt Passed over land, no U\.S\. landfall · closest Aug \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida · closest Jun \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 3 · \d+ mi SE · \d+ kt Passed offshore · closest Oct \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi W · \d+ kt Landfall in Florida · closest Oct 6, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 2 · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
@@ -63,79 +67,76 @@
     - listitem: /Unnamed \d+ TS · \d+ mi E · \d+ kt Landfall in North Carolina · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Irene \d+ Cat 1 · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Dottie \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida, South Carolina · closest Aug \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi NE · \d+ kt Landfall in Florida, Louisiana, Mississippi · closest Aug \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Floyd \d+ Cat 1 · \d+ mi S · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi NE · \d+ kt Landfall in Florida, Louisiana, Mississippi · closest Aug \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi W · \d+ kt Passed over land, no U\.S\. landfall · closest Jun \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Harvey \d+ TS · \d+ mi N · \d+ kt Landfall in Florida · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida · closest Feb 3, \d+, \d+:\d+ AM UTC/
     - listitem: /Gerda \d+ TD · \d+ mi N · \d+ kt Landfall in Maine · closest Sep 7, \d+, \d+:\d+ AM UTC/
-    - listitem: /Harvey \d+ TS · \d+ mi N · \d+ kt Landfall in Florida · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed offshore · closest Oct 5, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi E · \d+ kt Passed offshore · closest Oct 6, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi N · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi NE · \d+ kt Landfall in Florida · closest Nov 1, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi N · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Jerry \d+ TS · \d+ mi E · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi N · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Ernesto \d+ TS · \d+ mi W · \d+ kt Landfall in Florida, North Carolina · closest Aug \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Unnamed \d+ Cat 2 · \d+ mi SE · \d+ kt Passed offshore · closest Oct \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Fabian \d+ TS · \d+ mi SE · \d+ kt Passed offshore · closest Oct \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ Cat 2 · \d+ mi SE · \d+ kt Passed offshore · closest Oct \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Jerry \d+ TS · \d+ mi E · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi N · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Inez \d+ Cat 2 · \d+ mi S · \d+ kt Landfall in Florida · closest Oct 4, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 1 · \d+ mi E · \d+ kt Landfall in South Carolina · closest Aug \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed offshore · closest Oct \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /David \d+ Cat 2 · \d+ mi NE · \d+ kt Landfall in Florida, Georgia · closest Sep 3, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed over land, no U\.S\. landfall · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Isidore \d+ TS · \d+ mi NE · \d+ kt Landfall in Florida · closest Sep \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /David \d+ Cat 2 · \d+ mi NE · \d+ kt Landfall in Florida, Georgia · closest Sep 3, \d+, \d+:\d+ AM UTC/
     - listitem: /Isbell \d+ Cat 2 · \d+ mi NW · \d+ kt Landfall in Florida, North Carolina · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Betsy \d+ Cat 3 · \d+ mi S · \d+ kt Landfall in Florida, Louisiana · closest Sep 8, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi NW · \d+ kt Passed over land, no U\.S\. landfall · closest Aug \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct 7, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ Cat 4 · \d+ mi SE · \d+ kt Passed offshore · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Florence \d+ TS · \d+ mi NW · \d+ kt Passed over land, no U\.S\. landfall · closest Sep \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ Cat 4 · \d+ mi SE · \d+ kt Passed offshore · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 4 · \d+ mi NE · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Irene \d+ — · \d+ mi N · — Passed offshore · closest/
-    - listitem: /Three \d+ TD · \d+ mi E · \d+ kt Passed offshore · closest Jul \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Olivia \d+ — · \d+ mi N · — Passed offshore · closest/
+    - listitem: /Three \d+ TD · \d+ mi E · \d+ kt Passed over land, no U\.S\. landfall · closest Jul \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Felice \d+ TD · \d+ mi S · \d+ kt Landfall in Texas · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi S · \d+ kt Passed offshore · closest Jun 2, \d+, \d+:\d+ PM UTC/
+    - listitem: /Dorian \d+ TD · \d+ mi E · \d+ kt Passed over land, no U\.S\. landfall · closest Aug 2, \d+, \d+:\d+ AM UTC/
     - listitem: /Gordon \d+ TS · \d+ mi SW · \d+ kt Landfall in Florida, Mississippi · closest Sep 3, \d+, \d+:\d+ AM UTC/
-    - listitem: /Dorian \d+ TD · \d+ mi E · \d+ kt Passed offshore · closest Aug 2, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 3 · \d+ mi S · \d+ kt Landfall in Florida · closest Sep \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Wilma \d+ Cat 3 · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi SE · \d+ kt Passed offshore · closest May \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Wilma \d+ Cat 3 · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi NE · \d+ kt Landfall in Florida · closest Sep 7, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi W · \d+ kt Landfall in Florida, South Carolina · closest Sep 8, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi SW · \d+ kt Landfall in Florida · closest Jul \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida · closest Jul 2, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi W · \d+ kt Landfall in Florida · closest May \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Unnamed \d+ Cat 4 · \d+ mi NW · \d+ kt Landfall in Florida · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed offshore · closest Aug \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida · closest Jul 2, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ Cat 4 · \d+ mi NW · \d+ kt Landfall in Florida · closest Sep \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Nicole \d+ TS · \d+ mi E · \d+ kt Passed over land, no U\.S\. landfall · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 4 · \d+ mi NE · \d+ kt Landfall in Florida, South Carolina · closest Sep \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Isaias \d+ TS · \d+ mi E · \d+ kt Landfall in North Carolina · closest Aug 2, \d+, \d+:\d+ AM UTC/
-    - listitem: /Nicole \d+ TS · \d+ mi E · \d+ kt Passed offshore · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed offshore · closest Oct 2, \d+, \d+:\d+ PM UTC/
     - listitem: /Dennis \d+ TS · \d+ mi W · \d+ kt Landfall in Florida, North Carolina · closest Aug \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Chris \d+ TD · \d+ mi NE · \d+ kt Landfall in Georgia · closest Aug \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Eta \d+ TS · \d+ mi SW · \d+ kt Landfall in Florida · closest Nov 9, \d+, \d+:\d+ AM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed offshore · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi NE · \d+ kt Passed offshore · closest Nov \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ Cat 2 · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed offshore · closest Sep \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Eta \d+ TS · \d+ mi SW · \d+ kt Landfall in Florida · closest Nov 9, \d+, \d+:\d+ AM UTC/
     - listitem: /Brenda \d+ TD · \d+ mi W · \d+ kt Passed over land, no U\.S\. landfall · closest Jun \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ Cat 3 · \d+ mi NE · \d+ kt Landfall in Florida · closest Sep 4, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ Cat 2 · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi NW · \d+ kt Passed over land, no U\.S\. landfall · closest Jul \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ Cat 3 · \d+ mi NE · \d+ kt Landfall in Florida · closest Sep 4, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 2 · \d+ mi NE · \d+ kt Landfall in Florida · closest Aug 7, \d+, \d+:\d+ PM UTC/
-    - listitem: /Bob \d+ TS · \d+ mi NW · \d+ kt Landfall in South Carolina · closest Jul \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi NW · \d+ kt Passed over land, no U\.S\. landfall · closest Sep \d+, \d+, \d+:\d+ AM UTC/
-    - listitem: /Unnamed \d+ Cat 3 · \d+ mi SE · \d+ kt Passed offshore · closest Oct 5, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi NW · \d+ kt Passed over land, no U\.S\. landfall · closest Jun \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Debby \d+ — · \d+ mi S · — Passed offshore · closest/
+    - listitem: /Unnamed \d+ Cat 3 · \d+ mi SE · \d+ kt Passed offshore · closest Oct 5, \d+, \d+:\d+ PM UTC/
+    - listitem: /Bob \d+ TS · \d+ mi NW · \d+ kt Landfall in South Carolina · closest Jul \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 5 · \d+ mi SW · \d+ kt Landfall in Florida · closest Sep 3, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi E · \d+ kt Passed offshore · closest Jun \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Donna \d+ Cat 4 · \d+ mi SW · \d+ kt Landfall in Florida, North Carolina, New York, Connecticut · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Mitch \d+ TS · \d+ mi N · \d+ kt Landfall in Florida · closest Nov 5, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed offshore · closest Sep \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ Cat 3 · \d+ mi N · \d+ kt Landfall in Florida, Georgia · closest Aug \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 2 · \d+ mi NE · \d+ kt Landfall in Florida · closest Jul \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ Cat 1 · \d+ mi NE · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ PM UTC/
+    - listitem: /Unnamed \d+ Cat 3 · \d+ mi N · \d+ kt Landfall in Florida, Georgia · closest Aug \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ TS · \d+ mi SE · \d+ kt Passed offshore · closest Oct \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ Cat 1 · \d+ mi NE · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 1 · \d+ mi NW · \d+ kt Landfall in Florida · closest Oct \d+, \d+, \d+:\d+ PM UTC/
     - listitem: /Unnamed \d+ Cat 2 · \d+ mi SE · \d+ kt Passed offshore · closest Oct \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Fay \d+ TS · \d+ mi W · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ AM UTC/
@@ -144,14 +145,14 @@
     - listitem: /Unnamed \d+ TS · \d+ mi N · \d+ kt Landfall in Florida · closest Aug 2, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 1 · \d+ mi N · \d+ kt Landfall in Florida · closest Jul \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Alex \d+ TS · \d+ mi NW · \d+ kt Passed over land, no U\.S\. landfall · closest Jun 4, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TD · \d+ mi E · \d+ kt Passed offshore · closest Aug \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ TD · \d+ mi E · \d+ kt Passed over land, no U\.S\. landfall · closest Aug \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ Cat 2 · \d+ mi N · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Unnamed \d+ TD · \d+ mi N · \d+ kt Passed over land, no U\.S\. landfall · closest Oct \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Ana \d+ TD · \d+ mi NE · \d+ kt Landfall in South Carolina · closest May 6, \d+, \d+:\d+ AM UTC/
     - listitem: /Irma \d+ Cat 3 · \d+ mi W · \d+ kt Landfall in Florida · closest Sep \d+, \d+, \d+:\d+ PM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida, North Carolina, New York, Connecticut · closest Nov 1, \d+, \d+:\d+ AM UTC/
-    - listitem: /Unnamed \d+ TS · \d+ mi SW · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Ana \d+ TD · \d+ mi NE · \d+ kt Landfall in South Carolina · closest May 6, \d+, \d+:\d+ AM UTC/
     - listitem: /Frances \d+ Cat 2 · \d+ mi N · \d+ kt Landfall in Florida · closest Sep 5, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi SW · \d+ kt Landfall in Florida · closest Aug \d+, \d+, \d+:\d+ AM UTC/
+    - listitem: /Unnamed \d+ TS · \d+ mi NW · \d+ kt Landfall in Florida, North Carolina, New York, Connecticut · closest Nov 1, \d+, \d+:\d+ AM UTC/
     - listitem: /Matthew \d+ Cat 4 · \d+ mi NE · \d+ kt Landfall in South Carolina · closest Oct 6, \d+, \d+:\d+ PM UTC/
     - listitem: /Jeanne \d+ Cat 3 · \d+ mi N · \d+ kt Landfall in Puerto Rico, Florida · closest Sep \d+, \d+, \d+:\d+ AM UTC/
     - listitem: /Ophelia \d+ TD · \d+ mi E · \d+ kt Passed offshore · closest Sep 6, \d+, \d+:\d+ AM UTC/

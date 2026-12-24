@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-23T00:00:00Z",
-  "expires_at_utc": "2027-03-23T00:00:00Z",
-  "lockfile_sha256": "517ac39582e4cf67736658cc19fb52bde4e534d7f705bdaa3182c0850ac1bd8e",
+  "generated_at_utc": "2026-12-24T00:00:00Z",
+  "expires_at_utc": "2027-03-24T00:00:00Z",
+  "lockfile_sha256": "d736bf005ad08712e02c6fbd0b64e7dbdf77ac6416902245ab8d44b0b96ef9e7",
   "command": "npm audit --json --audit-level=high",
   "audit": {
     "auditReportVersion": 2,
