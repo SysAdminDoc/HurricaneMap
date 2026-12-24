@@ -21,6 +21,7 @@ import {
 import { buildCityPages } from './build-city-pages.mjs';
 import { buildSocialImages } from './build-social-images.mjs';
 import { COASTAL_CITIES } from '../src/metrics.js';
+import { RECORD_ERAS } from '../src/timeline.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -173,6 +174,16 @@ assert.match(methods, /storms\/erin-1995\/[^<]*">[^<]*<\/a> two rows for one lan
 assert.doesNotMatch(methods, /AOML landfalls with no match in the atlas/, 'the disagreement table must go when nothing disagrees');
 assert.match(methods, /<h2 id="islands">/, 'the methods page must say how islands and territories are counted');
 assert.match(methods, /Lenny in 1999 is left out/, 'Lenny\'s withdrawn St. Croix landfall must be explained');
+// The page and the timeline's shading have to name the same years, with the
+// papers they come from.
+const eraSection = methods.split('<h2 id="record-eras">')[1]?.split('<h2')[0] ?? '';
+for (const said of [
+  `Before ${RECORD_ERAS.tracked}`, `From ${RECORD_ERAS.tracked} to ${RECORD_ERAS.coast - 1}`, `likely complete from ${RECORD_ERAS.coast}`,
+  `before ${RECORD_ERAS.aircraft}`, `before ${RECORD_ERAS.satellites}`,
+  'nature.com/articles/s41467-021-24268-5', 'landsea-franklin-mwr2013.pdf',
+]) {
+  assert.ok(eraSection.includes(said), `the methods page's section on incomplete years is missing "${said}"`);
+}
 
 assert.ok(
   locations.includes('https://sysadmindoc.github.io/HurricaneMap/docs/VPAT.html'),

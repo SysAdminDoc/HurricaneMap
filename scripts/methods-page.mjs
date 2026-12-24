@@ -3,6 +3,7 @@
 import { AOML_STATE_CODES, PAGE_CSS, SITE, categoryLabel, displayName, escapeHtml, formatUtc, stormSlug } from './build-storm-pages.mjs';
 import { presentReturnPeriod } from '../src/metric-presenters.js';
 import { CITY_RADIUS_KM, computeReturnPeriod, kmToMi } from '../src/metrics.js';
+import { RECORD_ERAS } from '../src/timeline.js';
 
 const EXAMPLE = presentReturnPeriod(computeReturnPeriod(8, 175));
 
@@ -12,6 +13,12 @@ const RETURN_PERIOD_SECTION = `  <h2 id="return-periods">How often is a count, n
   <p>That average is only as good as the number of storms behind it. The 90% range shows how far off it could be if hurricanes arrive at random at a steady rate. For k storms in T years it runs from 2T/χ²(0.95, 2k + 2) to 2T/χ²(0.05, 2k) years, where χ²(p, n) is the chi-square value with n degrees of freedom that a share p of outcomes fall below. For eight storms in 175 years that is ${EXAMPLE.low} to ${EXAMPLE.high} years. One storm can't give an average, so its row leaves that out.</p>
   <p>The chance of at least one in 30 years, about the length of a mortgage, is 1 − e<sup>−30k/T</sup>. For the same eight storms it is ${EXAMPLE.chance}%. It doesn't account for a changing climate or for storms the early record missed.</p>
   <p>The National Hurricane Center publishes its own return periods, and they won't match these. They come from a 1987 computer model called HURISK, use storms through 2010 and count passes within 50 nautical miles (58 miles). See <a href="https://www.nhc.noaa.gov/climo/">NHC's climatology page</a>.</p>
+`;
+
+// The same years the timeline and the trend chart shade.
+const RECORD_ERAS_SECTION = `  <h2 id="record-eras">Which years are incomplete</h2>
+  <p>The timeline and the trend chart shade two spans of years whose landfall counts are likely short. Before ${RECORD_ERAS.tracked} nobody kept a systematic record; that year the U.S. Signal Corps began cataloging Atlantic hurricanes. From ${RECORD_ERAS.tracked} to ${RECORD_ERAS.coast - 1}, parts of the coast still had too few people to report every hurricane that hit them. Counts are likely complete from ${RECORD_ERAS.coast}. These dates come from <a href="https://www.nature.com/articles/s41467-021-24268-5">Vecchi and others (2021), "Changes in Atlantic major hurricane frequency since the late-19th century"</a>. That paper covers hurricanes on the U.S. mainland, not tropical storms or landfalls in Hawaii, Puerto Rico and the U.S. Virgin Islands.</p>
+  <p>Strengths took longer to pin down. Many recorded winds are too low from before ${RECORD_ERAS.aircraft}, when aircraft weren't yet flying into storms in the western Atlantic, and from before ${RECORD_ERAS.satellites}, when satellites didn't yet cover the whole ocean. Storms that stayed at sea were missed in those years too. See <a href="https://www.nhc.noaa.gov/pdf/landsea-franklin-mwr2013.pdf">Landsea and Franklin (2013), "Atlantic Hurricane Database Uncertainty and Presentation of a New Database Format"</a>.</p>
 `;
 
 // "BFL2" is Category 2 in southwest Florida. A leading I marks an inland county.
@@ -137,6 +144,7 @@ ${correctedRows}
   <h2 id="early-years">Early years miss storms</h2>
   <p>Before satellites, a storm was known only if a ship, an island or a coastal town met it. Routine satellite coverage began in the 1960s. Some early storms were never recorded, and others were rated weaker than they were because nobody measured the worst of the wind. A quiet decade in the 1800s may not have been quiet, so be careful reading a trend into it.</p>
 
+${RECORD_ERAS_SECTION}
 ${RETURN_PERIOD_SECTION}
   <h2 id="rounding">Winds are rounded to 5 knots</h2>
   <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong. When a landfall sits within 5 knots of a category limit, the atlas says so.</p>

@@ -109,9 +109,9 @@ HurricaneMap's software dependencies are listed in `package.json` and resolved i
 
 ## Data Accuracy & Disclaimers
 
-- **HURDAT2 Completeness:** HURDAT2 coverage is complete only from ~1900 onward. Pre-1851 storms exist but are sparse; pre-1900 data is incomplete.
+- **HURDAT2 Completeness:** U.S. hurricane landfall counts are likely complete from 1900. Earlier years are less complete, most of all before 1878, when nobody cataloged Atlantic hurricanes systematically. The Atlantic record starts in 1851.
 - **Landfall Detection:** Landfalls are marked in HURDAT2 with an `L` flag when the center crossed the coastline. HurricaneMap also infers landfalls for storms whose 6-hourly track grazes U.S. land between synoptic observation times.
-- **Pre-Satellite Era:** Observations before ~1945 (pre-aircraft) and before ~1960 (pre-satellite) are based on ship reports, coastal weather stations, and historical accounts; accuracy is lower.
+- **Pre-Satellite Era:** Observations before 1944 (pre-aircraft) and before 1972 (pre-satellite) are based on ship reports, coastal weather stations, and historical accounts; accuracy is lower.
 - **Track Uncertainty:** Historical track positions, especially pre-1900, carry substantial uncertainty (±100+ km). Modern satellite-era tracks (post-1960) are generally accurate to ±10-20 km.
 - **Wind Speeds:** Saffir-Simpson categories are computed from maximum sustained wind speeds. Category assignments may differ slightly depending on methodology (e.g., 1-minute vs. 10-minute average winds).
 

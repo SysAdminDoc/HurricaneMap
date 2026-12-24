@@ -8,8 +8,18 @@
 import { t } from './i18n.js';
 import { YEAR_FALLBACK_MAX, YEAR_FALLBACK_MIN } from './url-state.js';
 
-// Daily satellite pictures reach every ocean storm from about here on.
-export const FULL_COVERAGE_YEAR = 1970;
+// The first year of each better-watched era. Everything that shades, explains or
+// exports the record's gaps reads these, so the years agree everywhere.
+// Vecchi et al. 2021 give the first two, Landsea and Franklin 2013 the others.
+export const RECORD_ERAS = Object.freeze({
+  tracked: 1878, // the U.S. Signal Corps starts cataloging Atlantic hurricanes
+  coast: 1900, // enough people on the coast to report every hurricane that hit it
+  aircraft: 1944, // planes fly into storms
+  satellites: 1972, // satellites cover the whole basin
+});
+
+/** The same in a line of English, for exported files. */
+export const RECORD_ERAS_SUMMARY = `U.S. hurricane landfall counts are likely complete from ${RECORD_ERAS.coast}; wind speeds are less certain before ${RECORD_ERAS.aircraft} (no aircraft) and before ${RECORD_ERAS.satellites} (no full satellite coverage)`;
 
 let host = null;
 let onChange = null;
@@ -47,6 +57,23 @@ function slotStart(year) {
   return ((year - Y0) / (Y1 - Y0 + 1)) * 100;
 }
 
+/**
+ * The years shown whose landfall counts are likely short. `end` is the first
+ * year after the band.
+ */
+export function undercountBands(minYear, maxYear) {
+  const { tracked, coast } = RECORD_ERAS;
+  return [
+    { id: 'early', start: minYear, end: Math.min(tracked, maxYear + 1), label: t('timeline.sparseEarly', tracked) },
+    { id: 'late', start: Math.max(tracked, minYear), end: Math.min(coast, maxYear + 1), label: t('timeline.sparseLate', tracked, coast - 1) },
+  ].filter(band => band.end > band.start);
+}
+
+export function recordErasNote() {
+  const { tracked, coast, aircraft, satellites } = RECORD_ERAS;
+  return t('timeline.sparseWhy', tracked, coast, aircraft, satellites);
+}
+
 function axisLabelYears() {
   const years = [Y0];
   for (let year = Math.ceil(Y0 / 50) * 50; year < Y1; year += 50) {
@@ -82,11 +109,11 @@ export function mountTimeline(landfalls, callbacks) {
         <div class="timeline-legend" aria-label="${t('timeline.legend')}" data-i18n-aria-label="timeline.legend">
           <span class="timeline-legend-item"><i style="--legend-color:var(--cat-ts)"></i><span data-i18n="timeline.ts">${t('timeline.ts')}</span></span>
           ${[1, 2, 3, 4, 5].map(cat => `<span class="timeline-legend-item"><i style="--legend-color:var(--cat-${cat})"></i><span>${t('timeline.cat', cat)}</span></span>`).join('')}
-          <span class="timeline-legend-item timeline-legend-sparse" title="${t('timeline.sparseWhy', FULL_COVERAGE_YEAR)}"><i></i><span>${t('timeline.sparse', FULL_COVERAGE_YEAR)}</span></span>
+          ${undercountBands(Y0, Y1).map(band => `<span class="timeline-legend-item" title="${recordErasNote()}"><i class="tl-era-${band.id}"></i><span>${band.label}</span></span>`).join('')}
         </div>
       </div>
-      <div class="timeline-axis" id="timeline-axis" role="slider" aria-label="${t('filters.yearRange')}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y0}" aria-valuetext="${Y0} to ${Y1}" aria-describedby="timeline-sparse-why" style="--sparse-end:${slotStart(FULL_COVERAGE_YEAR)}%" tabindex="0"></div>
-      <span class="visually-hidden" id="timeline-sparse-why">${t('timeline.sparseWhy', FULL_COVERAGE_YEAR)}</span>
+      <div class="timeline-axis" id="timeline-axis" role="slider" aria-label="${t('filters.yearRange')}" aria-valuemin="${Y0}" aria-valuemax="${Y1}" aria-valuenow="${Y0}" aria-valuetext="${Y0} to ${Y1}" aria-describedby="timeline-sparse-why" tabindex="0"></div>
+      <span class="visually-hidden" id="timeline-sparse-why">${recordErasNote()}</span>
       <div class="timeline-labels">
         ${axisLabelYears().map(year => `<span style="left:${(slotStart(year) + slotStart(year + 1)) / 2}%">${year}</span>`).join('')}
       </div>
@@ -251,6 +278,14 @@ export function redraw(landfalls) {
 
   const axis = host.querySelector('#timeline-axis');
   axis.innerHTML = '';
+  for (const { id, start, end } of undercountBands(Y0, Y1)) {
+    const band = document.createElement('div');
+    band.className = `tl-era tl-era-${id}`;
+    band.style.left = `${slotStart(start)}%`;
+    band.style.width = `${slotStart(end) - slotStart(start)}%`;
+    band.setAttribute('aria-hidden', 'true');
+    axis.appendChild(band);
+  }
   for (let y = Y0; y <= Y1; y++) {
     const v = byYear.get(y);
     // Presentational: pointer/keyboard interaction lives on the axis, which

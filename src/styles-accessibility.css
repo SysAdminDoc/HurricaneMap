@@ -648,6 +648,7 @@ html.high-contrast #map .leaflet-tile-pane {
      season tiers and the radar scale at once. The user agent must keep its
      hands off them. */
   .tl-bar,
+  .tl-era,
   .timeline-legend-item i,
   .ct-dot,
   .cp-swatch,

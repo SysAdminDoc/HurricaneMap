@@ -81,7 +81,7 @@ globalThis.document = {
   documentElement: { lang: 'en' },
   body: Object.assign(makeElement('body'), { contains: () => true }),
   createElement: tag => makeElement(tag),
-  getElementById: () => null,
+  getElementById: id => makeElement(id),
   querySelector: () => null,
   querySelectorAll: () => [],
   addEventListener() {},
@@ -89,7 +89,9 @@ globalThis.document = {
   dispatchEvent() { return true; },
 };
 
-const { mountTimeline } = await import('../src/timeline.js');
+const { mountTimeline, RECORD_ERAS, undercountBands } = await import('../src/timeline.js');
+const { renderClimateTrendsChart } = await import('../src/stats.js');
+const { setLocale } = await import('../src/i18n.js');
 
 function mount({ yearMin = 1851, yearMax = 2025 } = {}) {
   const changes = [];
@@ -221,8 +223,70 @@ function mount({ yearMin = 1851, yearMax = 2025 } = {}) {
   assert.ok(Number.parseFloat(selection.style.left) < 99.5 && Math.abs(right - 100) < 1e-6, 'the last year is outlined inside the axis');
 }
 
+// The shaded years. Each band has to cover whole bars, from the left edge of its
+// first year to the right edge of its last, and the two have to meet at 1878.
+assert.deepEqual(RECORD_ERAS, { tracked: 1878, coast: 1900, aircraft: 1944, satellites: 1972 });
+{
+  const { axis } = mount();
+  const slots = 2025 - 1851 + 1;
+  const bands = axis.children
+    .filter(child => /\btl-era\b/.test(child.className))
+    .map(child => [
+      child.className,
+      Number.parseFloat(child.style.left) / 100 * slots,
+      (Number.parseFloat(child.style.left) + Number.parseFloat(child.style.width)) / 100 * slots,
+    ].map(value => (typeof value === 'number' ? Math.round(value * 1e6) / 1e6 : value)));
+  assert.deepEqual(bands, [
+    ['tl-era tl-era-early', 0, 1878 - 1851],
+    ['tl-era tl-era-late', 1878 - 1851, 1900 - 1851],
+  ], 'the bands must end on the left edges of the 1878 and 1900 bars');
+  assert.ok(axis.children.findIndex(child => child.className.includes('tl-bar')) > 1, 'the bands go behind the bars');
+
+  // A range that starts inside a band shades what is left of it, and one that
+  // starts later shades nothing.
+  assert.deepEqual(undercountBands(1890, 2025).map(({ id, start, end }) => [id, start, end]), [['late', 1890, 1900]]);
+  assert.deepEqual(undercountBands(1900, 2025), []);
+}
+
+// The trend chart shades the same years on its own scale: 1851 at x 50, 2025 at
+// x 780.
+{
+  const rolling = Array.from({ length: 2025 - 1851 + 1 }, (_, index) => (
+    { year: 1851 + index, rolling_avg_landfalls: 4, rolling_avg_ace: 50, rolling_avg_speed: 20 }));
+  const host = makeElement();
+  renderClimateTrendsChart(host, { rolling, trends: { landfalls_slope: 0, ace_slope: 0, speed_slope: 0 } });
+  const yearAt = x => 1851 + (Number(x) - 50) / 730 * (2025 - 1851);
+  const rects = [...host.innerHTML.matchAll(/<rect fill="url\(#ct-era-(early|late)\)" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)]
+    .map(([, id, x, width]) => [id, Math.round(yearAt(x) * 1e6) / 1e6, Math.round(yearAt(Number(x) + Number(width)) * 1e6) / 1e6]);
+  assert.deepEqual(rects, [['early', 1851, 1878], ['late', 1878, 1900]], 'the trend chart must shade the same years');
+  // Lines at two spacings rather than two colors, and the name of each band.
+  const spacing = id => Number(new RegExp(`<pattern id="ct-era-${id}" width="(\\d+)"`).exec(host.innerHTML)?.[1]);
+  assert.ok(spacing('late') >= 2 * spacing('early'), 'the older band must be hatched visibly closer');
+  for (const { label } of undercountBands(1851, 2025)) assert.ok(host.innerHTML.includes(`>${label}</text>`), `the chart must name "${label}"`);
+}
+
+// What a screen reader gets: when counts are complete, and when strengths are
+// not, in every language. The About list says the same with its years typed in.
+for (const locale of ['en', 'es', 'ht']) {
+  await setLocale(locale);
+  const { host } = mount();
+  const why = /id="timeline-sparse-why">([^<]+)</.exec(host.innerHTML)[1];
+  assert.match(host.innerHTML, /id="timeline-axis"[^>]*aria-describedby="timeline-sparse-why"/);
+  const { default: strings } = await import(`../src/locales/${locale}.js`);
+  for (const text of [why, strings['about.gapObservations']]) {
+    for (const year of [RECORD_ERAS.coast, RECORD_ERAS.aircraft, RECORD_ERAS.satellites]) {
+      assert.ok(text.includes(String(year)), `${locale}: "${text}" must name ${year}`);
+    }
+  }
+  assert.doesNotMatch(why, /\{\d\}/, `${locale}: every year must be filled in`);
+  for (const { id, label } of undercountBands(1851, 2025)) {
+    assert.ok(host.innerHTML.includes(`<i class="tl-era-${id}"></i><span>${label}</span>`), `${locale}: the key must name "${label}"`);
+  }
+}
+await setLocale('en');
+
 console.log(
   'timeline selection ok (both ends map exactly, a backwards drag sorts itself, a jitter under the threshold '
   + 'is one year, out-of-bounds clamps, secondary pointers are ignored, and the drawn span matches the '
-  + 'reported one)',
+  + 'reported one); the undercounted years are shaded and named in en, es and ht',
 );

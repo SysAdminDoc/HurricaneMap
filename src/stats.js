@@ -8,7 +8,7 @@ import { computeClimateTrends } from './metrics.js';
 import { fetchSeasonalOutlook, renderOutlookBanner } from './seasonal-outlook.js';
 import { escapeHtml } from './html-utils.js';
 import { exportLandfallsPerYear } from './export.js';
-import { FULL_COVERAGE_YEAR } from './timeline.js';
+import { recordErasNote, undercountBands } from './timeline.js';
 import { summarizeImpactCoverage } from './impact-coverage.js';
 import { mountOptionalFeedStatus } from './optional-feed-ui.js';
 
@@ -227,7 +227,7 @@ function coloredBar(label, count, max, cssVar) {
   </div>`;
 }
 
-function renderClimateTrendsChart(host, trends) {
+export function renderClimateTrendsChart(host, trends) {
   if (!trends || !trends.rolling || trends.rolling.length === 0) {
     host.innerHTML = `<p class="panel-muted">${t('stats.noRollingTrendData')}</p>`;
     return;
@@ -260,6 +260,17 @@ function renderClimateTrendsChart(host, trends) {
   const acePath = data.map((d) => `${margin.left + xScale(d.year)},${margin.top + yScaleACE(d.rolling_avg_ace)}`).join(' ');
   const speedPath = data.map((d) => `${margin.left + xScale(d.year)},${margin.top + yScaleSpeed(d.rolling_avg_speed)}`).join(' ');
 
+  // Each band's name starts under its left edge, one line down from the last, so
+  // the two never run into each other.
+  const bands = undercountBands(minYear, maxYear).map((band, index) => {
+    const x = margin.left + xScale(band.start);
+    const end = margin.left + xScale(band.end);
+    return `
+      <rect fill="url(#ct-era-${band.id})" x="${x}" y="${margin.top}" width="${end - x}" height="${plotH}" />
+      <line class="ct-era-edge" x1="${end}" y1="${margin.top}" x2="${end}" y2="${margin.top + plotH}" />
+      <text class="ct-label" x="${x}" y="${margin.top + plotH + 14 * (index + 1)}">${band.label}</text>`;
+  }).join('');
+
   const svg = `
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="background:var(--mantle);border-radius:8px;border:1px solid var(--surface0);">
       <defs>
@@ -268,14 +279,16 @@ function renderClimateTrendsChart(host, trends) {
           .ct-landfalls { stroke: var(--ink-link); }
           .ct-ace { stroke: var(--ink-accent); }
           .ct-speed { stroke: var(--cat-1); }
-          .ct-sparse { fill: var(--surface1); opacity: 0.35; }
+          .ct-era-line, .ct-era-edge { stroke: var(--subtext); }
+          .ct-era-line { stroke-opacity: 0.75; }
           .ct-axis { stroke: var(--surface0); stroke-width: 1; }
           .ct-label { font-size: 11px; fill: var(--subtext); }
           .ct-title { font-size: 12px; fill: var(--text); font-weight: 600; }
         </style>
+        <pattern id="ct-era-early" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="ct-era-line" x1="2" y1="0" x2="2" y2="4" /></pattern>
+        <pattern id="ct-era-late" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="ct-era-line" x1="2" y1="0" x2="2" y2="9" /></pattern>
       </defs>
-      
-      <rect class="ct-sparse" x="${margin.left}" y="${margin.top}" width="${xScale(FULL_COVERAGE_YEAR)}" height="${plotH}" />
+${bands}
 
       <!-- Y axes -->
       <line x1="${margin.left}" y1="${margin.top}" x2="${margin.left}" y2="${height - margin.bottom}" class="ct-axis" />
@@ -310,7 +323,7 @@ function renderClimateTrendsChart(host, trends) {
   // Add a small text summary of trends
   const trendDir = (slope) => (slope > 0 ? t('stats.trendIncreasing') : slope < 0 ? t('stats.trendDecreasing') : t('stats.trendStable'));
   const summary = `
-    <p class="stats-note">${t('timeline.sparseWhy', FULL_COVERAGE_YEAR)}</p>
+    <p class="stats-note">${recordErasNote()}</p>
     <p class="trend-summary">
       <strong>${t('stats.trendDirectionLabel')}</strong><br/>
       ${t('stats.trendLandfalls')} ${trendDir(trends.trends.landfalls_slope)} · 

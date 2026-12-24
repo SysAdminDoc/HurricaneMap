@@ -10850,15 +10850,33 @@ html:not(.light-theme) #map .leaflet-tile-pane {
   width: 100%;
 }
 
-/* Years the record likely undercounts, behind the bars. */
-.timeline-axis {
-  /* timeline.js sets the real width inline; with none set there is no band. */
-  --sparse-end: 0%;
-  background-image: linear-gradient(to right, color-mix(in srgb, var(--subtext) 16%, transparent) var(--sparse-end), transparent var(--sparse-end));
+/* Years whose landfall counts are likely short, behind the bars. Close lines,
+   then wide ones, then none: no color to tell apart, and no fill, because any
+   tint back here takes contrast from the bars. */
+.tl-era {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  border-right: 1px solid var(--subtext);
+  pointer-events: none;
 }
 
-.timeline-legend-sparse i {
-  background: color-mix(in srgb, var(--subtext) 40%, transparent);
+.tl-era-early,
+.timeline-legend-item i.tl-era-early {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--subtext) 75%, transparent) 0 1px, transparent 1px 4px);
+}
+
+.tl-era-late,
+.timeline-legend-item i.tl-era-late {
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--subtext) 75%, transparent) 0 1px, transparent 1px 9px);
+}
+
+.timeline-legend-item i[class^="tl-era-"] {
+  box-sizing: border-box;
+  width: 14px;
+  height: 9px;
+  border: 1px solid var(--subtext);
 }
 
 .lf-line-note {

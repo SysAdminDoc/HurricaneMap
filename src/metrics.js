@@ -5,6 +5,7 @@ import {
 } from './impact-utils.js';
 import { windToCategory } from './data.js';
 import { csvEscape } from './csv.js';
+import { RECORD_ERAS_SUMMARY } from './timeline.js';
 import {
   MILES_PER_KM, MISSING_METRIC, presentNumber, presentWindWithKnots,
 } from './metric-presenters.js';
@@ -431,7 +432,7 @@ function exportCSVPublication(storm, citation = buildCitation()) {
     `# - Wind speed categories use operational Saffir-Simpson thresholds (1971+)`,
     `# - Pre-1851 storms excluded; data spans 1851-${new Date().getFullYear()}`,
     `# - Landfalls include both explicit (L marker) and inferred detections`,
-    `# - Pre-aircraft (pre-1944) and pre-satellite (pre-1960s) data are less complete`,
+    `# - ${RECORD_ERAS_SUMMARY}`,
     `# - For citations and complete methodology, see https://github.com/SysAdminDoc/HurricaneMap`,
     `#`,
     ...citationCommentLines(citation),

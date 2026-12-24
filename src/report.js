@@ -3,6 +3,7 @@
 import { filterLandfalls, getCoverageYearRange, getImpactsFor, getLandfalls } from './data.js';
 import { buildExportProvenance } from './export-provenance.js';
 import { buildCitation } from './citation.js';
+import { RECORD_ERAS_SUMMARY } from './timeline.js';
 import { getDamageMillions, getFatalityCount } from './impact-utils.js';
 import {
   presentCategory,
@@ -156,7 +157,7 @@ ${citation.ris}
 - **Categories** assigned by Saffir-Simpson scale based on maximum sustained winds at landfall.
 - **Wind Speed** recorded in knots (kt); conversion to mph: kt x 1.15078.
 - **Impact leaders** use the bundled impact dataset when a storm has parsed casualty or damage data; storms without impact records are excluded from deadliest/costliest rankings.
-- **Pre-1945 data** is less accurate due to pre-aircraft reconnaissance; pre-satellite data should be interpreted with caution.
+- **Early years:** ${RECORD_ERAS_SUMMARY}.
 
 ## Release Provenance
 

@@ -416,7 +416,8 @@ A storm's **headline landfall category** is the highest category recorded at *an
 ## Known data quirks
 
 - **HURDAT2 marks no continental-U.S. landfalls for 1976-1982.** The atlas works them out from the track. The hurricanes among them are checked against AOML. The tropical storms have no such reference, so one that only brushed the coast between two fixes could be missing.
-- **Pre-1944** (no aircraft reconnaissance) and **pre-late-1960s** (no satellite) systematically under-sample storm count and bias intensities low, see Landsea & Franklin 2013.
+- **U.S. hurricane landfall counts are likely complete from 1900.** Nobody cataloged Atlantic hurricanes systematically before 1878, and until about 1900 parts of the coast had too few people to report every one, see Vecchi et al. 2021. The timeline and the trend chart shade both spans.
+- **Pre-1944** (no aircraft reconnaissance) and **pre-1972** (no full satellite coverage) intensities can run low, and storms that stayed at sea were missed, see Landsea & Franklin 2013.
 - **Wind radii** (34/50/64 kt) only present from 2004 onward in HURDAT2; modern storms use them for 2D swaths, 3D wind cones, and the screening exposure metric. **Radius of maximum wind** only begins in 2021 and remains too sparse for historical comparison.
 - **Hawaii 1959 Hurricane Dot, 1992 Iniki** etc. are inferred landfalls because HURDAT2's `L` marker convention doesn't apply outside continental U.S. The category comes from the 6-hourly fixes on either side of the coast, as described above.
 
@@ -461,7 +462,8 @@ Hand-maintained seasonal snapshots are time-bounded rather than silently treated
 
 ### Data Accuracy Notes
 
-- **Pre-1944** (no aircraft) and **pre-1960s** (no satellite): lower completeness and accuracy
+- **Pre-1900**: U.S. hurricane landfalls are likely missing, most of all before 1878
+- **Pre-1944** (no aircraft) and **pre-1972** (no full satellite coverage): less certain intensities, and storms missed at sea
 - **1976-1982**: HURDAT2 marks no continental U.S. landfalls, so these come from the track
 - **Historical uncertainty:** Pre-1900 tracks have ±100+ km uncertainty; modern (post-1960) ±10-20 km
 - **More details:** [Data Accuracy & Disclaimers in LICENSE.md](LICENSE.md#data-accuracy--disclaimers)

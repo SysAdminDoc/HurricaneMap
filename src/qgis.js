@@ -3,6 +3,7 @@
 import { ensureStormsLoaded, filterLandfalls, getAllStorms, getCoverageYearRange, getLandfalls } from './data.js';
 import { buildExportProvenance } from './export-provenance.js';
 import { buildCitation } from './citation.js';
+import { RECORD_ERAS_SUMMARY } from './timeline.js';
 import { convertWindKnots, presentCategory, roundMetric } from './metric-presenters.js';
 
 export async function exportQGISGeoJSON(filters) {
@@ -127,7 +128,7 @@ export function buildQGISGeoJSON({
         'Point features represent landfall locations, one per landfall record',
         'Coordinates are WGS 84 longitude/latitude pairs as required by RFC 7946 GeoJSON',
         'Wind speeds are in knots (kt); convert to mph with kt x 1.15078',
-        'For pre-1945 data, see HURDAT2 documentation on data quality',
+        RECORD_ERAS_SUMMARY,
       ],
       provenance: buildExportProvenance({
         artifactPaths: [

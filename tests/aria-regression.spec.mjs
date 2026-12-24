@@ -1229,7 +1229,7 @@ for (const width of [390, 1366, 1920]) {
           }).length,
         };
       });
-      await expect.poll(measure, { message: `panel ${panel}` }).toEqual({ count: 5, astray: [], legend: 6 });
+      await expect.poll(measure, { message: `panel ${panel}` }).toEqual({ count: 5, astray: [], legend: 8 });
     }
   });
 }
