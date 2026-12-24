@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -167,6 +167,63 @@ export async function refreshHurdat2Files(options = {}) {
   };
 }
 
+/** What fetchSource returns when a conditional request finds the file unchanged. */
+export const NOT_MODIFIED = Symbol('not modified');
+
+function checkCachePath() {
+  return process.env.HURDAT2_CHECK_CACHE || path.join(root, 'node_modules/.cache/hurricanemap/hurdat2-check.json');
+}
+
+/**
+ * The reissue check without the 11 MB download on every run. A file the
+ * listing names differently is a reissue on its name alone, so it is not
+ * fetched. A file under the name the lock holds is fetched with the validators
+ * NHC sent for it last time, which costs a 304 and no body while it is
+ * unchanged. The validators are this clone's own, kept under node_modules.
+ */
+export async function checkHurdat2Reissue(options = {}) {
+  const sourceUrl = options.sourceUrl || process.env.HURDAT2_SOURCE_URL || DEFAULT_SOURCE_URL;
+  const minBytes = options.minBytes || 100_000;
+  const cachePath = options.cachePath || checkCachePath();
+  const latest = selectLatestHurdatFiles(await fetchSource(sourceUrl));
+  const cache = await readFile(cachePath, 'utf8').then(JSON.parse, () => ({}));
+  const results = [];
+  for (const key of ['atlantic', 'nepac']) {
+    const target = TARGETS[key];
+    const candidate = latest[key];
+    const url = new URL(candidate.file, sourceUrl).href;
+    const result = { key, label: target.label, file: candidate.file, url, notModified: false };
+    results.push(result);
+    const held = options.lock.sources.find(source => source.id === key);
+    if (held?.source_file !== candidate.file) continue;
+    const cached = cache[url];
+    const conditional = {};
+    if (cached?.sha256 && cached.etag) conditional['if-none-match'] = cached.etag;
+    if (cached?.sha256 && cached.lastModified) conditional['if-modified-since'] = cached.lastModified;
+    let validators = {};
+    const body = await fetchSource(url, response => {
+      validators = { etag: response.headers.get('etag') || undefined, lastModified: response.headers.get('last-modified') || undefined };
+      return response.text();
+    }, conditional);
+    if (body === NOT_MODIFIED) {
+      result.newSha256 = cached.sha256;
+      result.notModified = true;
+      continue;
+    }
+    const text = normalizeHurdatText(body);
+    validateHurdatText(text, target, minBytes, candidate.file);
+    result.newSha256 = sha256(text);
+    cache[url] = { ...validators, sha256: result.newSha256 };
+  }
+  try {
+    await mkdir(path.dirname(cachePath), { recursive: true });
+    await writeFileAtomically(cachePath, `${JSON.stringify(cache, null, 2)}\n`, 'utf8');
+  } catch (error) {
+    console.warn(`HURDAT2 check could not keep NHC's validators (${error.message}); the next check downloads the files again.`);
+  }
+  return results;
+}
+
 /** One line for each source file NHC has replaced since the lock was written. */
 export function describeReissues(results, lock) {
   return results.flatMap(result => {
@@ -217,21 +274,22 @@ function revisionSortKey(token) {
 /** NHC gave no usable answer, which says nothing about whether a file is new. */
 export class SourceUnreachableError extends Error {}
 
-export async function fetchSource(url, read = response => response.text()) {
+export async function fetchSource(url, read = response => response.text(), conditional = {}) {
   let res;
   let body;
   try {
     res = await fetch(url, {
       headers: {
         'user-agent': 'Mozilla/5.0 (hurdat2 refresh)',
+        ...conditional,
       },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    body = await read(res);
+    body = res.status === 304 && Object.keys(conditional).length ? NOT_MODIFIED : await read(res);
   } catch (error) {
     throw new SourceUnreachableError(`Failed to fetch ${url}: ${error.cause?.code || error.message}`);
   }
-  if (res.ok) return body;
+  if (res.ok || body === NOT_MODIFIED) return body;
   // Any other refusal, a 404 above all, means the page moved and needs a person.
   const busy = res.status >= 500 || res.status === 429;
   throw new (busy ? SourceUnreachableError : Error)(`Failed to fetch ${url}: HTTP ${res.status}`);
@@ -282,30 +340,36 @@ Detects the latest NOAA HURDAT2 Atlantic and NE/NC Pacific text files,
 downloads them, compares them with data/hurdat2-*.txt, and writes canonical
 local files when --apply is supplied. --check exits 1 and names the file when
 NOAA has a newer one than data/hurdat2-sources.json records, and exits
-${GATE_SKIPPED_EXIT_CODE}, which the release gates count as skipped, when NOAA does not answer.`);
+${GATE_SKIPPED_EXIT_CODE}, which the release gates count as skipped, when NOAA does not answer. It keeps
+NOAA's validators under node_modules/.cache, so an unchanged file is not
+downloaded twice.`);
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.check && args.apply) throw new Error('--check only looks; run --apply on its own.');
-  let result;
-  try {
-    result = await refreshHurdat2Files(args);
-  } catch (error) {
-    if (!args.check || !(error instanceof SourceUnreachableError)) throw error;
-    console.log(`HURDAT2 reissue check skipped: NHC did not answer. ${error.message}`);
-    process.exitCode = GATE_SKIPPED_EXIT_CODE;
+  if (args.check) {
+    const lock = JSON.parse(await readFile(path.join(root, SOURCE_LOCK), 'utf8'));
+    let results;
+    try {
+      results = await checkHurdat2Reissue({ sourceUrl: args.sourceUrl, lock });
+    } catch (error) {
+      if (!(error instanceof SourceUnreachableError)) throw error;
+      console.log(`HURDAT2 reissue check skipped: NHC did not answer. ${error.message}`);
+      process.exitCode = GATE_SKIPPED_EXIT_CODE;
+      return;
+    }
+    const reissues = describeReissues(results, lock);
+    if (reissues.length) throw new Error(`HURDAT2 has been reissued.\n${reissues.join('\n')}`);
+    const fetched = results.filter(item => !item.notModified).length;
+    console.log(`HURDAT2 reissue check ok (NHC still lists ${results.map(item => item.file).join(' and ')}; ${fetched ? `downloaded ${fetched} to compare` : 'not modified since the last check'})`);
     return;
   }
+  const result = await refreshHurdat2Files(args);
   console.log(`HURDAT2 refresh ${result.apply ? 'apply' : 'dry-run'} complete (${result.changed ? 'changes detected' : 'no changes'}).`);
   for (const item of result.results) {
     const status = item.changed ? 'changed' : 'unchanged';
     console.log(`- ${item.label}: ${item.file} -> ${item.localPath} (${status}, ${item.bytes.toLocaleString()} bytes, ${item.newSha256.slice(0, 12)})`);
-  }
-  if (args.check) {
-    const reissues = describeReissues(result.results, JSON.parse(await readFile(path.join(root, SOURCE_LOCK), 'utf8')));
-    if (reissues.length) throw new Error(`HURDAT2 has been reissued.\n${reissues.join('\n')}`);
-    console.log(`HURDAT2 reissue check ok (NHC still lists ${result.results.map(item => item.file).join(' and ')})`);
   }
 }
 

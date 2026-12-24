@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -170,15 +171,32 @@ const served = new Map(await Promise.all(held.map(async source => [
   await readFile(path.join(root, source.local_path)),
 ])));
 let status = 200;
+// The check used to download both files, about 11 MB, on every gate run. NHC
+// answers a conditional request with 304 and no body, so only the first run
+// should pay for the files, and a renamed file needs no download at all.
+let downloads = 0;
 const nhc = createServer((request, response) => {
   const name = path.basename(request.url);
   response.statusCode = status;
-  response.end(served.get(name) || [...served.keys()].map(file => `<a href="${file}">${file}</a>`).join('\n'));
+  const file = served.get(name);
+  if (file && status === 200) {
+    const etag = `"${createHash('sha1').update(file).digest('hex')}"`;
+    response.setHeader('ETag', etag);
+    if (request.headers['if-none-match'] === etag) {
+      response.statusCode = 304;
+      response.end();
+      return;
+    }
+    downloads += 1;
+  }
+  response.end(file || [...served.keys()].map(entry => `<a href="${entry}">${entry}</a>`).join('\n'));
 });
 await new Promise(resolve => nhc.listen(0, '127.0.0.1', resolve));
 const url = `http://127.0.0.1:${nhc.address().port}/`;
+const cacheDir = await mkdtemp(path.join(tmpdir(), 'hurdat2-check-'));
 const runCheck = () => new Promise(resolve => {
-  execFile(process.execPath, [path.join(root, 'scripts/refresh-hurdat2.mjs'), '--check', '--url', url], (error, stdout, stderr) => {
+  const env = { ...process.env, HURDAT2_CHECK_CACHE: path.join(cacheDir, 'validators.json') };
+  execFile(process.execPath, [path.join(root, 'scripts/refresh-hurdat2.mjs'), '--check', '--url', url], { env }, (error, stdout, stderr) => {
     const result = { status: error ? error.code : 0, stdout, stderr };
     resolve({ ...result, outcome: classifyGateResult(result) });
   });
@@ -187,6 +205,12 @@ try {
   const current = await runCheck();
   assert.equal(current.outcome, 'passed', current.stderr);
   for (const { source_file: file } of held) assert.ok(current.stdout.includes(file), `the pass must name ${file}`);
+  assert.equal(downloads, held.length, 'the first check downloads each file once');
+
+  const again = await runCheck();
+  assert.equal(again.outcome, 'passed', again.stderr);
+  assert.equal(downloads, held.length, `a second check downloaded a file NHC had not changed: ${again.stdout}`);
+  assert.match(again.stdout, /not modified/);
 
   // The page answers but is not where it was. That needs a person, not a skip.
   status = 404;
@@ -202,14 +226,17 @@ try {
 
   const newer = 'hurdat2-1851-2099-03012100.txt';
   served.set(newer, served.get(held.find(source => source.id === 'atlantic').source_file));
+  const before = downloads;
   const reissued = await runCheck();
   assert.equal(reissued.outcome, 'failed', 'a newer file on the data page must fail the gates');
   assert.ok(reissued.stderr.includes(newer), `the failure must name the file: ${reissued.stderr}`);
+  assert.equal(downloads, before, 'a file the listing has renamed needs no download to be reported');
 } finally {
   await new Promise(resolve => nhc.close(resolve));
 }
 const offline = await runCheck();
 assert.equal(offline.outcome, 'skipped', `a machine with no network must not fail the gates: ${offline.stderr}`);
 assert.match(offline.stdout, /skipped: NHC did not answer/);
+await rm(cacheDir, { recursive: true, force: true });
 
 console.log('hurdat2 refresh ok (reissue check passes, fails by file name, and skips when NHC does not answer)');
