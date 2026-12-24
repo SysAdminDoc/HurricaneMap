@@ -40,6 +40,7 @@ All notable changes to HurricaneMap.
 - Storm summaries no longer say "formed in August in off the African coast".
 - A push from a clone with the new git hook turned on runs the release checks and the accessibility snapshots first, and stops if either fails.
 - The check for a new NOAA hurricane track file runs with the local release checks. It used to be a weekly GitHub job, which GitHub switches off when the project is quiet.
+- That check asks NOAA whether the track files changed since the last check, instead of downloading both of them, about 11 MB, every time.
 - The example notebook's setup installs versions of its Jupyter server packages that have their known security flaws fixed.
 - The security notes explain why a flaw reported in a library inside the 3D globe doesn't affect this site, and the release checks ask for a fresh look whenever the globe's version changes.
 - Arthur now shows the position and wind from the National Hurricane Center's final report: 50 kt just off the upper Texas coast, where the map had 40 kt. Arthur's and Bertha's tracks come from their final reports too. The other 2026 storms still show advisory values until their reports are posted.
@@ -85,6 +86,8 @@ All notable changes to HurricaneMap.
 - A storm that passed right over a place no longer gets a compass direction next to its 0 mi distance.
 - In the dark high contrast theme, the timeline bars, their key, the season tiers and the legend dots are bright enough to see against the black. Category labels on colored chips are black, and easier to read.
 - A screen reader's list of page regions names the landfall table's scroll area for the table. It used to repeat the panel's name, so the list had two entries that sounded the same.
+- The help for the sea surface temperature layer says it shows the newest day NOAA has, usually a day or two old. It used to call the layer a September 2024 snapshot.
+- The downloads and the summary report cite the paper behind HURDAT2 by its real title and journal: Landsea and Franklin, 2013, in Monthly Weather Review. They used to give it the wrong title and a NOAA report number.
 
 ## v1.11.1: Three corrections to the coastline release (2026-09-10)
 
