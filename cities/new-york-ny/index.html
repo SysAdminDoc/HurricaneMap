@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Dataset","name":"Storms passing within 31 miles (50 km) of New York, NY","description":"22 storms passed within 31 miles (50 km) of New York between 1861 and 2021, 1 of them at hurricane strength.","url":"https://sysadmindoc.github.io/HurricaneMap/cities/new-york-ny/","spatialCoverage":{"@type":"Place","name":"New York, NY","geo":{"@type":"GeoCoordinates","latitude":40.7128,"longitude":-74.006}},"creator":{"@type":"Organization","name":"NOAA National Hurricane Center"},"isBasedOn":"https://www.nhc.noaa.gov/data/#hurdat","license":"https://github.com/SysAdminDoc/HurricaneMap/blob/main/LICENSE.md","variableMeasured":["Closest approach distance","Maximum sustained wind","Saffir-Simpson category"],"version":"1.11.1"},{"@type":"Article","headline":"Hurricanes that have hit New York, NY","description":"22 storms passed within 31 miles (50 km) of New York between 1861 and 2021, 1 of them at hurricane strength.","url":"https://sysadmindoc.github.io/HurricaneMap/cities/new-york-ny/","datePublished":"2026-09-29","isPartOf":{"@type":"WebSite","name":"HurricaneMap","url":"https://sysadmindoc.github.io/HurricaneMap/"}}]}</script>
 <style>:root{color-scheme:dark light;--bg:#11111b;--fg:#cdd6f4;--muted:#a6adc8;--line:#313244;--link:#89b4fa}
-@media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#6c6f85;--line:#ccd0dd;--link:#1e66f5}}
+@media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#5c5f77;--line:#ccd0dd;--link:#1558d6}}
 *{box-sizing:border-box}
 body{margin:0;padding:0 1rem 4rem;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main,header{max-width:64rem;margin:0 auto}
@@ -27,6 +27,7 @@ dl.facts div{border:1px solid var(--line);border-radius:.5rem;padding:.5rem .75r
 dl.facts dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 dl.facts dd{margin:.15rem 0 0;font-weight:600}
 .table-scroll{overflow-x:auto}
+.table-scroll:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:.4rem}
 th,td{text-align:left;padding:.35rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -53,35 +54,41 @@ nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;pa
   </dl>
 
   <h2>How often New York is hit</h2>
-  <div class="table-scroll">
+  <div class="table-scroll" role="region" aria-label="Hurricanes that passed within 31 miles (50 km) of New York, NY, 1851 to 2025 (175 years)" tabindex="0">
     <table>
       <caption>Hurricanes that passed within 31 miles (50 km) of New York, NY, 1851 to 2025 (175 years)</caption>
       <thead>
-        <tr><th scope="col">Strongest within the circle</th><th scope="col">Hurricanes</th><th scope="col">Average interval</th></tr>
+        <tr><th scope="col">Strongest within the circle</th><th scope="col">Hurricanes</th><th scope="col">Average interval</th><th scope="col">90% range</th><th scope="col">Chance of at least one in 30 years</th></tr>
       </thead>
       <tbody>
       <tr>
         <td>Category 1 or stronger</td>
-        <td>1</td>
-        <td>Once in 175 years</td>
+        <td>1 storm in 175 years</td>
+        <td>No average from one storm</td>
+        <td>37 to 3,412 years</td>
+        <td>16%</td>
       </tr>
       <tr>
         <td>Category 3 or stronger</td>
-        <td>0</td>
-        <td>None on record</td>
+        <td>None in 175 years</td>
+        <td>No estimate</td>
+        <td>No estimate</td>
+        <td>No estimate</td>
       </tr>
       <tr>
         <td>Category 5</td>
-        <td>0</td>
-        <td>None on record</td>
+        <td>None in 175 years</td>
+        <td>No estimate</td>
+        <td>No estimate</td>
+        <td>No estimate</td>
       </tr>
       </tbody>
     </table>
   </div>
-  <p>The average interval is the 175 years of the record divided by the number of hurricanes. Two can still arrive in the same season. Each storm counts at the strongest it was inside the circle, whether or not it came ashore.</p>
+  <p>The average interval is the 175 years of the record divided by the number of hurricanes. Two can still arrive in the same season. A few storms can't pin down an average, so the 90% range shows how far off it could be. <a href="../../methods/#return-periods">How these are worked out</a>. Each storm counts at the strongest it was inside the circle, whether or not it came ashore.</p>
 
   <h2>Every storm on record</h2>
-  <div class="table-scroll">
+  <div class="table-scroll" role="region" aria-label="Every storm that passed within 31 miles (50 km) of New York, NY, oldest first" tabindex="0">
     <table>
       <caption>Every storm that passed within 31 miles (50 km) of New York, NY, oldest first</caption>
       <thead>

@@ -269,8 +269,25 @@ export function renderRedirectPage({ title, reason, target, label }) {
 `;
 }
 
+// A wide table scrolls sideways inside its wrapper on a phone. A wrapper that
+// scrolls has to take focus, or a reader without a pointer can't reach the
+// columns that are off screen, and a focusable region needs a name. The name is
+// the table's own caption, so every table on these pages has to carry one.
+export function labelScrollRegions(html) {
+  return html.replace(/<div class="table-scroll">(?=\s*(<table>)?(?:\s*<caption>([\s\S]*?)<\/caption>)?)/g, (wrapper, table, caption) => {
+    // A wrapper around a sentence ("No hurricanes on record") never scrolls.
+    if (!table) return wrapper;
+    if (!caption) throw new Error('a .table-scroll wrapper holds a table with no caption to name it by');
+    const name = caption.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    return `<div class="table-scroll" role="region" aria-label="${name}" tabindex="0">`;
+  });
+}
+
+// Light-scheme muted text and links are 5.5:1 and 5.4:1 on the page background
+// (WCAG 1.4.3 asks for 4.5:1). The lighter pair they replace measured 4.4:1 and
+// 4.3:1. tests/generated-pages.spec.mjs runs axe on one page of each kind.
 export const PAGE_CSS = `:root{color-scheme:dark light;--bg:#11111b;--fg:#cdd6f4;--muted:#a6adc8;--line:#313244;--link:#89b4fa}
-@media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#6c6f85;--line:#ccd0dd;--link:#1e66f5}}
+@media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#5c5f77;--line:#ccd0dd;--link:#1558d6}}
 *{box-sizing:border-box}
 body{margin:0;padding:0 1rem 4rem;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main,header{max-width:64rem;margin:0 auto}
@@ -283,6 +300,7 @@ dl.facts div{border:1px solid var(--line);border-radius:.5rem;padding:.5rem .75r
 dl.facts dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 dl.facts dd{margin:.15rem 0 0;font-weight:600}
 .table-scroll{overflow-x:auto}
+.table-scroll:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:.4rem}
 th,td{text-align:left;padding:.35rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -793,6 +811,9 @@ export async function buildStormPages({ write = true } = {}) {
   files.push(...indexes.files);
   files.push({ path: path.join('methods', 'index.html'), body: renderMethodsPage({ aoml, storms, revisionDate, appVersion }) });
   files.push({ path: 'sitemap.xml', body: renderSitemap(entries, revisionDate, indexes, JSON.parse(countiesRaw).counties) });
+  for (const file of files) {
+    if (file.path.endsWith('.html')) file.body = labelScrollRegions(file.body);
+  }
 
   if (write) {
     for (const directory of [OUT_DIR, ...INDEX_DIRS]) {

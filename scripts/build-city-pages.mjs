@@ -28,6 +28,7 @@ import {
   escapeHtml,
   escapeJsonLd,
   formatUtc,
+  labelScrollRegions,
   renderRedirectPage,
   stormSlug,
 } from './build-storm-pages.mjs';
@@ -408,6 +409,9 @@ export async function buildCityPages({ write = true } = {}) {
 
   const counties = buildCountyFiles({ countyData: JSON.parse(countiesRaw), storms, landfalls, lastYear, context });
   files.push(...counties.files);
+  for (const file of files) {
+    if (file.path.endsWith('.html')) file.body = labelScrollRegions(file.body);
+  }
 
   if (write) {
     await rm(OUT_DIR, { recursive: true, force: true });

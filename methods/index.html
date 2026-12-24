@@ -11,7 +11,7 @@
 <meta property="og:description" content="How HurricaneMap counts U.S. landfalls, and every hurricane where it disagrees with NOAA&#39;s own landfall list.">
 <meta property="og:url" content="https://sysadmindoc.github.io/HurricaneMap/methods/">
 <style>:root{color-scheme:dark light;--bg:#11111b;--fg:#cdd6f4;--muted:#a6adc8;--line:#313244;--link:#89b4fa}
-@media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#6c6f85;--line:#ccd0dd;--link:#1e66f5}}
+@media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#5c5f77;--line:#ccd0dd;--link:#1558d6}}
 *{box-sizing:border-box}
 body{margin:0;padding:0 1rem 4rem;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main,header{max-width:64rem;margin:0 auto}
@@ -24,6 +24,7 @@ dl.facts div{border:1px solid var(--line);border-radius:.5rem;padding:.5rem .75r
 dl.facts dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 dl.facts dd{margin:.15rem 0 0;font-weight:600}
 .table-scroll{overflow-x:auto}
+.table-scroll:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:.4rem}
 th,td{text-align:left;padding:.35rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -57,6 +58,12 @@ nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;pa
   <h2 id="early-years">Early years miss storms</h2>
   <p>Before satellites, a storm was known only if a ship, an island or a coastal town met it. Routine satellite coverage began in the 1960s. Some early storms were never recorded, and others were rated weaker than they were because nobody measured the worst of the wind. A quiet decade in the 1800s may not have been quiet, so be careful reading a trend into it.</p>
 
+  <h2 id="return-periods">How often is a count, not a forecast</h2>
+  <p>City and county pages, and the storm panel on the map, count the hurricanes whose center passed within 31 miles (50 km), then divide the years on record by that count. Eight hurricanes in 175 years is one about every 22 years.</p>
+  <p>That average is only as good as the number of storms behind it. The 90% range shows how far off it could be if hurricanes arrive at random at a steady rate. For k storms in T years it runs from 2T/χ²(0.95, 2k + 2) to 2T/χ²(0.05, 2k) years, where χ²(p, n) is the chi-square value with n degrees of freedom that a share p of outcomes fall below. For eight storms in 175 years that is 12 to 44 years. One storm can't give an average, so its row leaves that out.</p>
+  <p>The chance of at least one in 30 years, about the length of a mortgage, is 1 − e<sup>−30k/T</sup>. For the same eight storms it is 75%. It doesn't account for a changing climate or for storms the early record missed.</p>
+  <p>The National Hurricane Center publishes its own return periods, and they won't match these. They come from a 1987 computer model called HURISK, use storms through 2010 and count passes within 50 nautical miles (58 miles). See <a href="https://www.nhc.noaa.gov/climo/">NHC's climatology page</a>.</p>
+
   <h2 id="rounding">Winds are rounded to 5 knots</h2>
   <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong. When a landfall sits within 5 knots of a category limit, the atlas says so.</p>
 
@@ -64,7 +71,7 @@ nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;pa
   <p>AOML's detailed table has 358 hurricane landfalls with a position. The atlas matches all 358 by storm, time and place.</p>
   <h2 id="aoml-corrections">Rows in AOML's table read with HURDAT2's number or date</h2>
   <p>3 rows of AOML's table carry a storm number or a date that HURDAT2 does not. Each sits at the exact position, hour and minute of a landfall HURDAT2 marks, so the atlas reads the row as that landfall. They are not counted as disagreements.</p>
-  <div class="table-scroll">
+  <div class="table-scroll" role="region" aria-label="AOML rows paired with a HURDAT2 landfall at the same position and hour" tabindex="0">
     <table>
       <caption>AOML rows paired with a HURDAT2 landfall at the same position and hour</caption>
       <thead>
@@ -99,7 +106,7 @@ nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;pa
 
   <h2 id="aoml-states">States AOML rates for 1976 to 1982</h2>
   <p>For 1976 to 1982, AOML rates these states too. The atlas has no landfall there because each storm reached them over land or without its center crossing the coast at that strength.</p>
-  <div class="table-scroll">
+  <div class="table-scroll" role="region" aria-label="AOML state ratings with no matching landfall, 1976 to 1982" tabindex="0">
     <table>
       <caption>AOML state ratings with no matching landfall, 1976 to 1982</caption>
       <thead>

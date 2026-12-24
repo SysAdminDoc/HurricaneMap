@@ -18,7 +18,7 @@
 <meta name="twitter:image" content="https://sysadmindoc.github.io/HurricaneMap/social/celia-1970.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Dataset","name":"Hurricane Celia (1970) best track","description":"Celia made one recorded U.S. landfall in Texas during 1970, reaching 120 kt at its peak.","url":"https://sysadmindoc.github.io/HurricaneMap/storms/celia-1970/","identifier":"AL041970","temporalCoverage":"1970-07-31T00:00:00Z/1970-08-05T18:00:00Z","creator":{"@type":"Organization","name":"NOAA National Hurricane Center"},"isBasedOn":"https://www.nhc.noaa.gov/data/#hurdat","license":"https://github.com/SysAdminDoc/HurricaneMap/blob/main/LICENSE.md","variableMeasured":["Latitude","Longitude","Maximum sustained wind","Minimum central pressure","System status"],"version":"1.11.1"},{"@type":"Article","headline":"Hurricane Celia (1970) landfalls and track","description":"Celia made one recorded U.S. landfall in Texas during 1970, reaching 120 kt at its peak.","url":"https://sysadmindoc.github.io/HurricaneMap/storms/celia-1970/","datePublished":"2026-09-29","isPartOf":{"@type":"WebSite","name":"HurricaneMap","url":"https://sysadmindoc.github.io/HurricaneMap/"}}]}</script>
 <style>:root{color-scheme:dark light;--bg:#11111b;--fg:#cdd6f4;--muted:#a6adc8;--line:#313244;--link:#89b4fa}
-@media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#6c6f85;--line:#ccd0dd;--link:#1e66f5}}
+@media(prefers-color-scheme:light){:root{--bg:#eff1f5;--fg:#4c4f69;--muted:#5c5f77;--line:#ccd0dd;--link:#1558d6}}
 *{box-sizing:border-box}
 body{margin:0;padding:0 1rem 4rem;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main,header{max-width:64rem;margin:0 auto}
@@ -31,6 +31,7 @@ dl.facts div{border:1px solid var(--line);border-radius:.5rem;padding:.5rem .75r
 dl.facts dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 dl.facts dd{margin:.15rem 0 0;font-weight:600}
 .table-scroll{overflow-x:auto}
+.table-scroll:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 caption{text-align:left;color:var(--muted);font-size:.8rem;padding-bottom:.4rem}
 th,td{text-align:left;padding:.35rem .6rem;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -59,7 +60,7 @@ nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;pa
   </dl>
 
   <h2>U.S. landfalls</h2>
-  <div class="table-scroll">
+  <div class="table-scroll" role="region" aria-label="U.S. landfalls recorded for this storm" tabindex="0">
     <table>
       <caption>U.S. landfalls recorded for this storm</caption>
       <thead>
@@ -79,7 +80,7 @@ nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;pa
   </div>
 
   <h2>Track</h2>
-  <div class="table-scroll">
+  <div class="table-scroll" role="region" aria-label="Six-hourly best-track positions, 25 observations" tabindex="0">
     <table>
       <caption>Six-hourly best-track positions, 25 observations</caption>
       <thead>

@@ -154,7 +154,7 @@
     "test:visual": "node scripts/run-visual-regression.mjs",
     "test:visual:update": "node scripts/run-visual-regression.mjs --update-snapshots",
     "test:visual-platform": "node scripts/test-visual-platform.mjs",
-    "test:aria": "playwright test tests/aria-regression.spec.mjs --workers=1",
+    "test:aria": "playwright test tests/aria-regression.spec.mjs tests/generated-pages.spec.mjs --workers=1",
     "test:optional-feeds-browser": "playwright test tests/aria-regression.spec.mjs --grep \"optional feed states\" --workers=1",
     "test:browser-matrix": "node scripts/test-browser-matrix.mjs",
     "test:offline-smoke": "node scripts/smoke-offline-service-worker.mjs",

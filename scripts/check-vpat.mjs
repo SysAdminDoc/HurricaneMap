@@ -27,7 +27,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VPAT_PATH = 'docs/VPAT.html';
-const WATCHED = ['src/styles-accessibility.css', 'tests/aria-regression.spec.mjs'];
+const WATCHED = ['src/styles-accessibility.css', 'tests/aria-regression.spec.mjs', 'tests/generated-pages.spec.mjs'];
 const PUBLIC_URL = 'https://sysadmindoc.github.io/HurricaneMap/docs/VPAT.html';
 const EXPECTED_ROWS = 40;
 
