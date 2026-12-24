@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-23T00:00:00Z",
-  "source_commit": "bde4dbc00cecbc7b0003690627609a8c417c0265",
+  "generated_at_utc": "2026-12-24T00:00:00Z",
+  "source_commit": "0bc703e656bf97adc065fe849c1abf81b2eff2e7",
   "catalog": {
     "basins": [
       "AL",
@@ -12,8 +12,8 @@
       2025
     ],
     "storm_count": 593,
-    "landfall_event_count": 757,
-    "hurricane_landfall_count": 378
+    "landfall_event_count": 772,
+    "hurricane_landfall_count": 389
   },
   "datasets": [
     {
@@ -56,12 +56,12 @@
       "value_status": "final",
       "availability": {
         "runnable": true,
-        "records": 757,
+        "records": 772,
         "storms": 593,
         "frames": null,
         "advisories": null,
         "marks": null,
-        "detail": "593 final best-track storms; 757 landfall events, including 39 inferred events."
+        "detail": "593 final best-track storms; 772 landfall events, including 39 inferred events."
       },
       "distribution": [
         "core",
@@ -380,13 +380,13 @@
         {
           "name": "NHC archived forecast/advisory products",
           "url": "https://www.nhc.noaa.gov/archive/",
-          "revision_date": "2026-12-23",
+          "revision_date": "2026-12-24",
           "basin": "AL"
         },
         {
           "name": "NHC GIS forecast archive",
           "url": "https://www.nhc.noaa.gov/gis/archive_forecast.php",
-          "revision_date": "2026-12-23",
+          "revision_date": "2026-12-24",
           "basin": "AL"
         }
       ],

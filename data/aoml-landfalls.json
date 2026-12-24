@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-23T00:00:00Z",
+  "generated_at_utc": "2026-12-24T00:00:00Z",
   "source": {
     "url": "https://web.archive.org/web/20261006170214/https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html",
     "original_url": "https://www.aoml.noaa.gov/hrd/hurdat/UShurrs_detailed.html",
@@ -9635,10 +9635,10 @@
       "direct_landfall_count": 359
     },
     "detected": {
-      "record_count": 358,
-      "matched_count": 344,
-      "precision": 0.960894,
-      "recall": 0.958217
+      "record_count": 369,
+      "matched_count": 355,
+      "precision": 0.96206,
+      "recall": 0.988858
     },
     "per_decade": [
       {
@@ -9652,18 +9652,18 @@
       {
         "decade": 1860,
         "ground_truth_count": 19,
-        "detected_count": 18,
-        "matched_count": 18,
+        "detected_count": 19,
+        "matched_count": 19,
         "precision": 1.0,
-        "recall": 0.947368
+        "recall": 1.0
       },
       {
         "decade": 1870,
         "ground_truth_count": 23,
-        "detected_count": 22,
-        "matched_count": 22,
+        "detected_count": 23,
+        "matched_count": 23,
         "precision": 1.0,
-        "recall": 0.956522
+        "recall": 1.0
       },
       {
         "decade": 1880,
@@ -9676,10 +9676,10 @@
       {
         "decade": 1890,
         "ground_truth_count": 23,
-        "detected_count": 22,
-        "matched_count": 22,
+        "detected_count": 23,
+        "matched_count": 23,
         "precision": 1.0,
-        "recall": 0.956522
+        "recall": 1.0
       },
       {
         "decade": 1900,
@@ -9692,10 +9692,10 @@
       {
         "decade": 1910,
         "ground_truth_count": 22,
-        "detected_count": 21,
-        "matched_count": 21,
+        "detected_count": 22,
+        "matched_count": 22,
         "precision": 1.0,
-        "recall": 0.954545
+        "recall": 1.0
       },
       {
         "decade": 1920,
@@ -9716,10 +9716,10 @@
       {
         "decade": 1940,
         "ground_truth_count": 30,
-        "detected_count": 30,
-        "matched_count": 27,
-        "precision": 0.9,
-        "recall": 0.9
+        "detected_count": 32,
+        "matched_count": 29,
+        "precision": 0.90625,
+        "recall": 0.966667
       },
       {
         "decade": 1950,
@@ -9732,10 +9732,10 @@
       {
         "decade": 1960,
         "ground_truth_count": 19,
-        "detected_count": 19,
-        "matched_count": 18,
-        "precision": 0.947368,
-        "recall": 0.947368
+        "detected_count": 20,
+        "matched_count": 19,
+        "precision": 0.95,
+        "recall": 1.0
       },
       {
         "decade": 1970,
@@ -9756,10 +9756,10 @@
       {
         "decade": 1990,
         "ground_truth_count": 20,
-        "detected_count": 19,
-        "matched_count": 17,
-        "precision": 0.894737,
-        "recall": 0.85
+        "detected_count": 21,
+        "matched_count": 19,
+        "precision": 0.904762,
+        "recall": 0.95
       },
       {
         "decade": 2000,
@@ -9772,72 +9772,21 @@
       {
         "decade": 2010,
         "ground_truth_count": 17,
-        "detected_count": 17,
-        "matched_count": 16,
-        "precision": 0.941176,
-        "recall": 0.941176
+        "detected_count": 18,
+        "matched_count": 17,
+        "precision": 0.944444,
+        "recall": 1.0
       },
       {
         "decade": 2020,
         "ground_truth_count": 18,
-        "detected_count": 19,
-        "matched_count": 15,
-        "precision": 0.789474,
-        "recall": 0.833333
+        "detected_count": 20,
+        "matched_count": 16,
+        "precision": 0.8,
+        "recall": 0.888889
       }
     ],
     "missed_reference_rows": [
-      {
-        "storm_id": "AL071865",
-        "name": null,
-        "year": 1865,
-        "t": "1865-10-23T10:00:00Z",
-        "category": 2,
-        "states_affected": [
-          "BFL2"
-        ]
-      },
-      {
-        "storm_id": "AL091870",
-        "name": "Twin Key West (II)",
-        "year": 1870,
-        "t": "1870-10-20T14:00:00Z",
-        "category": 1,
-        "states_affected": [
-          "BFL1"
-        ]
-      },
-      {
-        "storm_id": "AL041894",
-        "name": null,
-        "year": 1894,
-        "t": "1894-09-25T11:00:00Z",
-        "category": 1,
-        "states_affected": [
-          "BFL1"
-        ]
-      },
-      {
-        "storm_id": "AL021919",
-        "name": null,
-        "year": 1919,
-        "t": "1919-09-10T07:00:00Z",
-        "category": 4,
-        "states_affected": [
-          "BFL4",
-          "CFL2"
-        ]
-      },
-      {
-        "storm_id": "AL131944",
-        "name": null,
-        "year": 1944,
-        "t": "1944-10-18T21:00:00Z",
-        "category": 3,
-        "states_affected": [
-          "BFL3"
-        ]
-      },
       {
         "storm_id": "AL041947",
         "name": null,
@@ -9846,27 +9795,6 @@
         "category": 4,
         "states_affected": [
           "CFL4",
-          "BFL2"
-        ]
-      },
-      {
-        "storm_id": "AL081948",
-        "name": null,
-        "year": 1948,
-        "t": "1948-09-21T17:00:00Z",
-        "category": 3,
-        "states_affected": [
-          "BFL4",
-          "CFL2"
-        ]
-      },
-      {
-        "storm_id": "AL091966",
-        "name": "Inez",
-        "year": 1966,
-        "t": "1966-10-05T02:00:00Z",
-        "category": 2,
-        "states_affected": [
           "BFL2"
         ]
       },
@@ -9881,37 +9809,6 @@
         ]
       },
       {
-        "storm_id": "AL071998",
-        "name": "Georges",
-        "year": 1998,
-        "t": "1998-09-25T15:30:00Z",
-        "category": 2,
-        "states_affected": [
-          "BFL2"
-        ]
-      },
-      {
-        "storm_id": "AL131999",
-        "name": "Irene",
-        "year": 1999,
-        "t": "1999-10-15T13:00:00Z",
-        "category": 1,
-        "states_affected": [
-          "BFL1"
-        ]
-      },
-      {
-        "storm_id": "AL112017",
-        "name": "Irma",
-        "year": 2017,
-        "t": "2017-09-10T13:00:00Z",
-        "category": 4,
-        "states_affected": [
-          "BFL4",
-          "CFL1"
-        ]
-      },
-      {
         "storm_id": "AL142021",
         "name": "Nicholas",
         "year": 2021,
@@ -9919,16 +9816,6 @@
         "category": 1,
         "states_affected": [
           "CTX1"
-        ]
-      },
-      {
-        "storm_id": "AL092022",
-        "name": "Ian",
-        "year": 2022,
-        "t": "2022-09-28T02:00:00Z",
-        "category": 3,
-        "states_affected": [
-          "BFL3"
         ]
       },
       {

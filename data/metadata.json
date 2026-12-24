@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-23T00:00:00Z",
+  "generated_at_utc": "2026-12-24T00:00:00Z",
   "generator": {
     "name": "scripts/preprocess_hurdat2.py",
     "app_version": "1.11.1",
-    "source_commit": "bde4dbc00cecbc7b0003690627609a8c417c0265",
+    "source_commit": "0bc703e656bf97adc065fe849c1abf81b2eff2e7",
     "source_manifest": "data/hurdat2-sources.json",
     "runtime": "Python 3.12.10"
   },
@@ -262,8 +262,8 @@
       2025
     ],
     "storm_count": 593,
-    "landfall_event_count": 757,
-    "hurricane_landfall_count": 378,
+    "landfall_event_count": 772,
+    "hurricane_landfall_count": 389,
     "impact_row_count": 242,
     "basins": [
       "AL",
@@ -273,33 +273,33 @@
   "outputs": {
     "landfalls": {
       "path": "data/landfalls.json",
-      "size_bytes": 142344,
-      "modified_utc": "2026-12-23T00:00:00Z",
-      "sha256": "e6efec19fe8e01a0705909ed89646be0df0952d6b6e6b7dc95fe06c81ff8e7ad"
+      "size_bytes": 145131,
+      "modified_utc": "2026-12-24T00:00:00Z",
+      "sha256": "e469873cc87de02d9fba607f1af63eae16154df1cf10cb41f1bf02ff0810f56c"
     },
     "storms": {
       "path": "data/storms.json",
-      "size_bytes": 2284305,
-      "modified_utc": "2026-12-23T00:00:00Z",
-      "sha256": "37f9e4c854c93ea99843f7192b19e8cfade48ccdfa4ea3744c81bba33b2e8243"
+      "size_bytes": 2286345,
+      "modified_utc": "2026-12-24T00:00:00Z",
+      "sha256": "434734c3b0ce252418917dc5fe0154a844eccfaffa7b1bbcb33d9d0da24833e3"
     },
     "storms_gzip": {
       "path": "data/storms.json.gz",
-      "size_bytes": 233806,
-      "modified_utc": "2026-12-23T00:00:00Z",
-      "sha256": "53d23caf243d7863a8c4c1cfb9b7ad4314a6e1a86694389bfb059e1d2867a491"
+      "size_bytes": 234039,
+      "modified_utc": "2026-12-24T00:00:00Z",
+      "sha256": "cbd4def50caeecedc94f41f3f7a933ba3f4b872b20ce9c952ee011f93229fc36"
     },
     "nearby_passes": {
       "path": "data/nearby-passes.json",
-      "size_bytes": 354360,
-      "modified_utc": "2026-12-23T00:00:00Z",
-      "sha256": "025eab80ec8140b5c3b61d6532ef1f6aab7a6f3bb02237617b92b906803dc994"
+      "size_bytes": 358028,
+      "modified_utc": "2026-12-24T00:00:00Z",
+      "sha256": "5be2147b59e19212f7fb6d53ef0e97a89deee1f9e40ed5085ac7ed7dface9af6"
     },
     "stats": {
       "path": "data/stats.json",
-      "size_bytes": 8363,
-      "modified_utc": "2026-12-23T00:00:00Z",
-      "sha256": "a3d575a7734d9f5e25dccbae5c5aa34a4330a8bdfb78f6d4ecde5df6cf007a99"
+      "size_bytes": 8367,
+      "modified_utc": "2026-12-24T00:00:00Z",
+      "sha256": "2b022002a65eaf7f43586eb999c807cabffa6d28470f73083f76e0b73f2e350a"
     }
   },
   "methodology": {

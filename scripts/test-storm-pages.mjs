@@ -610,4 +610,14 @@ assert.equal(miamiRows, Number(miamiSummary), `Miami's list has ${miamiRows} row
 // A storm that stayed at sea is on the list, marked, and has no page to link to.
 assert.match(cityPages.get('cities/cape-hatteras-nc/index.html'), /<td>1993<\/td>\s*<td>Emily<\/td>[\s\S]*?<td>None<\/td>/);
 
+// County pages place a landfall in the county whose boundary holds it. Andrew
+// came ashore in Miami-Dade; Irma's Cudjoe Key landfall and Ian's pass over the
+// Dry Tortugas belong to Monroe, which the state outline used to leave out.
+const countyLandfalls = slug => cityPages.get(`counties/${slug}/index.html`)
+  .split('<caption>Landfalls')[1].split('</table>')[0];
+assert.match(countyLandfalls('miami-dade-county-fl'), />Andrew<\/a>/, 'Andrew 1992 is missing from Miami-Dade County');
+assert.match(countyLandfalls('monroe-county-fl'), /2017-09-10 13:00 UTC[\s\S]*?>Irma<\/a>/, 'Irma at Cudjoe Key is missing from Monroe County');
+assert.match(countyLandfalls('monroe-county-fl'), />Ian<\/a>/, 'Ian over the Dry Tortugas is missing from Monroe County');
+assert.doesNotMatch(countyLandfalls('miami-dade-county-fl'), />Irma<\/a>/, 'Irma never came ashore in Miami-Dade');
+
 console.log(`storm pages ok (${first.entries.length} storms, ${cityFirst.entries.length} cities, reproducible, ${megabytes.toFixed(1)} MB, ${locations.length} sitemap URLs)`);

@@ -345,6 +345,9 @@
         "storms_gzip": {
           "$ref": "#/$defs/output"
         },
+        "nearby_passes": {
+          "$ref": "#/$defs/output"
+        },
         "stats": {
           "$ref": "#/$defs/output"
         }

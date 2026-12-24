@@ -31,9 +31,9 @@ assert scope["minimum_category"] == 1
 
 detected = validation["detected"]
 # 1976-1982 is scored by state below, so its landfalls are not counted here.
-assert detected["record_count"] == 358, detected
+assert detected["record_count"] == 369, detected
 assert validation["ground_truth"]["record_count"] == 359, validation["ground_truth"]
-assert detected["matched_count"] == 344, detected
+assert detected["matched_count"] == 355, detected
 
 # Floors, not equalities: a HURDAT2 refresh moves the counts, and this has to
 # fail when the atlas gets worse rather than whenever it changes at all.
@@ -48,7 +48,7 @@ assert all(row["recall"] is None or row["recall"] >= 0.8 for row in per_decade),
 
 # Every unmatched reference row is named, so a person can go and look at it.
 missed = validation["missed_reference_rows"]
-assert len(missed) == validation["ground_truth"]["record_count"] - detected["matched_count"] == 15, len(missed)
+assert len(missed) == validation["ground_truth"]["record_count"] - detected["matched_count"] == 4, len(missed)
 assert all(row["storm_id"] and row["year"] and row["t"] for row in missed), missed[:3]
 
 # HURDAT2 marks no landfalls for 1976-1982 and the detailed table skips those
