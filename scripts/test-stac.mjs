@@ -88,7 +88,7 @@ assert.ok(
 // event/hazard/impact/response required on an item's properties, with
 // additionalProperties:false over the monty: namespace, and nothing here can
 // supply those honestly: a radar reflectivity frame is not an event, a hazard,
-// an impact or a response, the HURDAT2 item covers 593 storms and so has no
+// an impact or a response, the HURDAT2 item covers 596 storms and so has no
 // single country, and monty:corr_id is "the unique identifier assigned by the
 // Monty system", which a HURDAT2 storm id is not and which cannot be looked up
 // because Monty's API is 401-gated. Emitting src_event_id alone would be a

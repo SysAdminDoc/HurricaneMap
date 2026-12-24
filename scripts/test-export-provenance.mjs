@@ -58,7 +58,7 @@ function assertProvenance(provenance, label) {
   assert(provenance.data_release.manifest_sha256.length === 64, `${label}: manifest hash`);
   assert(provenance.data_release.artifacts.length >= 5, `${label}: bound artifacts`);
   assert.deepEqual(JSON.parse(JSON.stringify(provenance.data_release.coverage)), expectedCoverage, `${label}: coverage mirror`);
-  assert.equal(provenance.data_release.coverage.catalog.storm_count, 593, `${label}: coverage storm count`);
+  assert.equal(provenance.data_release.coverage.catalog.storm_count, 596, `${label}: coverage storm count`);
   assert.equal(provenance.data_release.coverage.datasets.find(dataset => dataset.id === 'radar-archive').availability.frames, 1697, `${label}: radar coverage`);
   assert.equal(provenance.data_release.coverage.datasets.find(dataset => dataset.id === 'ncei-billions').availability.runnable, false, `${label}: closed coverage`);
   assert(provenance.methodology.length >= 2, `${label}: methodology`);

@@ -1147,7 +1147,7 @@ async function assertHeaderTextIsNotCut(browser, baseUrl, locale = 'en') {
               // overflowing is not the defect on its own: an element that shows
               // an ellipsis overflows by definition. The defect is overflowing
               // with no ellipsis to show for it, which is how the header read
-              // "...Atlas · 593 st".
+              // "...Atlas · 596 st".
               //
               // There are two ways to declare an ellipsis that never renders,
               // and both have to be refused or the excuse covers more than the
@@ -2541,7 +2541,7 @@ async function assertFocusReturns(page, id, label) {
 
 /**
  * The empty state. A filter combination that matches nothing used to render a
- * blank map under "0 of 757" with no message and no way back, which reads as a
+ * blank map under "0 of 780" with no message and no way back, which reads as a
  * broken app rather than an empty answer.
  *
  * The combination is derived from the data rather than assumed: the state
@@ -5970,7 +5970,7 @@ async function assertLocalizedWorkflowChrome(browser, baseUrl) {
           savedEmpty: t('savedViews.empty'),
           tableLabel: t('table.filteredLabel'),
           tableYear: t('table.column.year'),
-          tableCount: t('table.countMany', (757).toLocaleString(getLocale())),
+          tableCount: t('table.countMany', (780).toLocaleString(getLocale())),
           trackTitle: t('table.trackTimelineTitle'),
           trackHighlights: t('table.trackHighlights'),
           spatialTitle: t('spatial.title'),
@@ -6647,8 +6647,8 @@ try {
   }, null, { timeout: 5000 });
   const provenanceText = await page.textContent('#data-provenance-body');
   const aboutText = await page.textContent('#info-modal');
-  assert(/593\s+storms/.test(provenanceText), 'About provenance did not render the storm count.');
-  assert(/757\s+landfalls/.test(provenanceText), 'About provenance did not render the landfall count.');
+  assert(/596\s+storms/.test(provenanceText), 'About provenance did not render the storm count.');
+  assert(/780\s+landfalls/.test(provenanceText), 'About provenance did not render the landfall count.');
   // This used to pin "16 of 16" and "100.0% precision", which were the numbers
   // from a check that only covered 1983-1990. The gate now scores every year
   // the AOML table gives a position for, so the dialog is held to the artifact
@@ -8011,7 +8011,7 @@ try {
   await page.waitForSelector('#climate-trends-chart svg', { timeout: 15000 });
   await page.waitForFunction(() => {
     const host = document.querySelector('#impact-coverage-summary');
-    return /242 of 593/.test(host?.textContent || '') &&
+    return /242 of 596/.test(host?.textContent || '') &&
       host?.querySelectorAll('.impact-coverage-table tbody tr').length > 100;
   }, null, { timeout: 15000 });
   const stats = await page.evaluate(() => {
