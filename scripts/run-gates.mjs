@@ -47,6 +47,7 @@ export const GATE_SCRIPTS = Object.freeze([
   'check:baseline',
   'check:export-provenance',
   'check:popup-sinks',
+  'check:contacted-hosts',
   'check:aria-quicklinks',
   'validate:data',
   'test:discovery',

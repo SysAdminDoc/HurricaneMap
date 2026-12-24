@@ -2149,6 +2149,19 @@ label > input[type="checkbox"] {
   margin-top: 3px;
 }
 
+.contacted-hosts-table {
+  min-width: 460px;
+}
+
+.contacted-hosts-table th[scope="row"] {
+  width: 34%;
+}
+
+.contacted-hosts-table code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
 .archive-coverage-source + .archive-coverage-source {
   margin-top: 7px;
   padding-top: 7px;

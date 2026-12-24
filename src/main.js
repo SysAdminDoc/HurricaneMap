@@ -189,6 +189,7 @@ const els = {
   aomlValidation: document.getElementById('aoml-validation'),
   dataProvenanceBody: document.getElementById('data-provenance-body'),
   archiveCoverageBody: document.getElementById('archive-coverage-body'),
+  contactedHostsBody: document.getElementById('contacted-hosts-body'),
   loading: document.getElementById('loading'),
 };
 
@@ -198,6 +199,7 @@ const loadAboutRenderer = once(async () => {
     aomlValidation: els.aomlValidation,
     dataProvenanceBody: els.dataProvenanceBody,
     archiveCoverageBody: els.archiveCoverageBody,
+    contactedHostsBody: els.contactedHostsBody,
   });
 });
 
@@ -206,6 +208,7 @@ async function renderAbout() {
   aboutRenderer.renderAomlValidation();
   aboutRenderer.renderDataProvenance();
   aboutRenderer.renderArchiveCoverage();
+  aboutRenderer.renderContactedHosts();
 }
 
 const filterController = createFilterController({

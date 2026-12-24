@@ -211,6 +211,33 @@ Cesium also runs under least privilege. Because its bundled Knockout needs `unsa
 
 Build and test dependencies use maintained npm release lines: esbuild 0.28.2 (MIT), Playwright and Playwright Test 1.63.0 (Apache-2.0), and axe-core Playwright 4.13.0 (MPL-2.0). `npm run check:security` runs the live `npm audit --json --audit-level=high` gate and falls back to the lockfile-bound, time-bounded snapshot in `security/npm-audit-snapshot.json` when the advisory service is unavailable; `npm run check:security:offline` exercises the deterministic snapshot path directly. Both commands also verify the reviewed Leaflet/Cesium versions, hashes, SRI values, licenses, and decision expiry. Before merging an update, run `npm outdated`, `npm run check:security`, and `npm test`; the latter includes a lockfile/vendor security and license audit, bundle budget, browser accessibility/layout checks including locale-aware ARIA snapshots, the deterministic desktop/mobile visual matrix for shell, storm, statistics, comparison, settings, advisory replay, playback, light, dark, and high-contrast states, the local Chromium/Firefox/WebKit contract matrix, offline service-worker check, and Cesium globe smoke. `npm run test:browser-matrix` reports each engine's shell/manifest/search/panel and offline-cache result separately, explicitly naming unsupported capabilities. The visual fixture aborts external requests, stubs the map renderer, masks live chrome, and uses a 0.1% maximum pixel-diff ratio. Checked-in lossless WebP baselines are intentionally Windows/Chromium-specific; `npm run test:visual` and `npm run test:visual:update` run on Windows and emit a clear successful skip on Linux/macOS to avoid false cross-platform pixel failures. `package.json` requires Node.js 24 or newer. Node 22 leaves support on 2027-04-30. Vendored library and font notices, versions, sources, and font hashes are recorded in [`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).
 
+## Privacy
+
+There is no account, advertising or analytics, and settings, saved views and checklists stay in the browser. The site and its bundled data come from the address you open. The public copy is on GitHub Pages, which logs visitors' IP addresses.
+
+Some features load from other hosts. Each one sees your IP address, your browser type and the address of the site. This table lists every one of them, when it is contacted and what else it gets. About shows the same list in the app.
+
+| Host | When | What else it gets |
+| --- | --- | --- |
+| `tile.openstreetmap.org`, `*.tile.openstreetmap.org` (OpenStreetMap) | Every visit, for the background map | The map area and zoom level you're looking at |
+| `mapservices.weather.noaa.gov` (NOAA) | Every visit, for active storms and the tropical outlook. Also for surge forecasts while a storm is active, and when you search for storms near a place | The coordinates of the place you search near, including your own location if you use it. Otherwise nothing else |
+| `services9.arcgis.com` (Esri) | While a storm is active and the NHC forecast cone is on, as it is by default | Nothing else |
+| `api.weather.gov` (NOAA) | While a storm is active and the NHC forecast cone is on, for watches and warnings | Nothing else |
+| `cdn.star.nesdis.noaa.gov` (NOAA) | While a storm is active and the GOES satellite backdrop is on | Nothing else |
+| `www.nhc.noaa.gov` (NOAA) | While the marine wind-warning outlook is on | Nothing else |
+| `www.fema.gov` (FEMA) | When you open a named storm, for its disaster declarations | The storm's name and dates |
+| `api.tidesandcurrents.noaa.gov` (NOAA) | When you load water levels for a storm | The tide stations and the dates of the storm |
+| `mesonet.agron.iastate.edu` (Iowa State University) | When you open a radar image that isn't saved with the site | The time of the image and the map area |
+| `pae-paha.pacioos.hawaii.edu` (PacIOOS) | While sea surface temperature is on | The map area and zoom level you're looking at |
+| `tiles.arcgis.com` (Esri) | While population density or storm surge is on | The map area and zoom level you're looking at |
+| `geocode.arcgis.com` (Esri) | When you look up an address for its evacuation zone | The address you type |
+| `services.arcgis.com` (Esri) | When you look up an address or a map point for its evacuation zone | The coordinates of the address or point |
+| `cesium.com`, `*.cesium.com` (Cesium) | When you open the 3D storm globe | Nothing else |
+
+Links to other sites contact them only when you open one. A copy served through the Cloudflare Worker reads NHC's storm list, outlook and marine warnings through its own address.
+
+`src/contacted-hosts.js` is the list. `npm run check:contacted-hosts` fails when a Content Security Policy allows a host that isn't on it, or when this table and the app disagree.
+
 ## Browser support
 
 Support here is written as Baseline dates rather than browser versions. Chrome moved to a two-week release cadence on 2026-09-08, so a milestone number written into a README goes stale within the fortnight. A Baseline date never moves once it has been assigned.
@@ -295,7 +322,8 @@ HurricaneMap/
 │   ├── main.js             # app boot, canonical filters/hash, data/map orchestration
 │   ├── filter-controller.js # filter-control DOM wiring and state-option population
 │   ├── shell-ui.js         # injected top-level control and export wiring
-│   ├── about-ui.js         # provenance and archive-coverage About rendering
+│   ├── about-ui.js         # provenance, archive-coverage and contacted-host About rendering
+│   ├── contacted-hosts.js  # every other host the app can contact, for About and the README
 │   ├── compare-rows.js     # typed comparison metrics shared by panel and CSV
 │   ├── data.js             # JSON loaders + index helpers
 │   ├── citation.js         # release citation and data-pin authority
@@ -349,7 +377,7 @@ HurricaneMap/
 
 ### Module ownership
 
-`main.js` is the only owner of canonical filters, shared-hash state, visible-landfall state, and map redraw orchestration. `filter-controller.js` owns filter-control DOM wiring and state-option population; `shell-ui.js` owns top-level DOM actions through injected loaders and callbacks; neither calculates metrics. `about-ui.js` owns provenance and archive-coverage rendering, while `compare-rows.js` owns the typed comparison metric contract consumed by both the panel and CSV serializer. `panel.js` owns storm markup/data composition, while `panel-controls.js` owns listeners for controls created by that markup, including replay, playback, and panel exports. `citation.js` owns the release citation and permalink identity; `citation-ui.js` mounts its shared controls. `export.js`, `report.js`, `qgis.js`, and `svg-export.js` remain the format-specific serialization owners. New work should extend the existing owner or add a focused boundary rather than duplicating filter state or metric calculations.
+`main.js` is the only owner of canonical filters, shared-hash state, visible-landfall state, and map redraw orchestration. `filter-controller.js` owns filter-control DOM wiring and state-option population; `shell-ui.js` owns top-level DOM actions through injected loaders and callbacks; neither calculates metrics. `about-ui.js` owns provenance, archive-coverage and contacted-host rendering, while `compare-rows.js` owns the typed comparison metric contract consumed by both the panel and CSV serializer. `panel.js` owns storm markup/data composition, while `panel-controls.js` owns listeners for controls created by that markup, including replay, playback, and panel exports. `citation.js` owns the release citation and permalink identity; `citation-ui.js` mounts its shared controls. `export.js`, `report.js`, `qgis.js`, and `svg-export.js` remain the format-specific serialization owners. New work should extend the existing owner or add a focused boundary rather than duplicating filter state or metric calculations.
 
 ## How landfalls are detected
 

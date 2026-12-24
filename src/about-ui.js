@@ -6,6 +6,7 @@ import { escapeHtml } from './html-utils.js';
 import { getDateLocale, t } from './i18n.js';
 import { layerDepths, nextRevisionExpectation } from './coverage-claims.js';
 import { MISSING_METRIC } from './metric-presenters.js';
+import { CONTACTED_HOSTS } from './contacted-hosts.js';
 
 // About reports on the build itself, so an absent field here means the metadata
 // did not load, not that the value was never recorded. That is a different
@@ -60,10 +61,36 @@ function coverageCount(value, key) {
   return Number.isFinite(value) ? `${formatNumber(value)} ${t(key)}` : null;
 }
 
+/** The hosts table, scrollable and reachable by keyboard where it doesn't fit. */
+export function contactedHostsMarkup() {
+  const cell = key => escapeHtml(t(key));
+  const rows = CONTACTED_HOSTS.map(({ id, hosts, operator, sent }) => `
+          <tr>
+            <th scope="row">${hosts.map(host => `<code>${escapeHtml(host)}</code>`).join(' ')}<small>${escapeHtml(operator)}</small></th>
+            <td>${escapeHtml(t(`hosts.when.${id}`))}</td>
+            <td>${escapeHtml(t(`hosts.sent.${sent}`))}</td>
+          </tr>`).join('');
+  return `
+      <p class="archive-coverage-intro">${cell('about.hostsIntro')}</p>
+      <p class="archive-coverage-intro">${cell('about.hostsSelf')}</p>
+      <div class="archive-coverage-table-wrap" tabindex="0" role="region" aria-labelledby="contacted-hosts-title">
+        <table class="archive-coverage-table contacted-hosts-table">
+          <caption class="sr-only">${cell('about.hostsTitle')}</caption>
+          <thead><tr>
+            <th scope="col">${cell('about.hostsHost')}</th>
+            <th scope="col">${cell('about.hostsWhen')}</th>
+            <th scope="col">${cell('about.hostsSent')}</th>
+          </tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+}
+
 export function createAboutRenderer({
   aomlValidation,
   dataProvenanceBody,
   archiveCoverageBody,
+  contactedHostsBody,
 }) {
   function renderAomlValidation() {
     if (!aomlValidation) return;
@@ -241,12 +268,17 @@ export function createAboutRenderer({
       </div>`;
   }
 
+  function renderContactedHosts() {
+    if (contactedHostsBody) contactedHostsBody.innerHTML = contactedHostsMarkup();
+  }
+
   function renderAll() {
     renderAomlValidation();
     renderDataProvenance();
     renderArchiveCoverage();
+    renderContactedHosts();
   }
 
   document.addEventListener('hm-locale:change', renderAll);
-  return { renderAomlValidation, renderDataProvenance, renderArchiveCoverage, renderAll };
+  return { renderAomlValidation, renderDataProvenance, renderArchiveCoverage, renderContactedHosts, renderAll };
 }
