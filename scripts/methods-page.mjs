@@ -59,6 +59,7 @@ export function renderMethodsPage({ aoml, storms, revisionDate, appVersion }) {
   <h2 id="counting">What counts as a landfall</h2>
   <p>A landfall is the moment the center of a storm crosses the U.S. coast. A storm that comes ashore twice adds two landfalls, so there are more landfalls here than storms. Each landfall takes the wind at that moment, not the strongest wind the storm ever had.</p>
   <p>NOAA's Atlantic Oceanographic and Meteorological Laboratory (AOML) keeps a list of hurricanes that <em>affected</em> each state. A storm can stay offshore and be on that list. It can also be listed for a state it reached over land, which has no separate landfall here.</p>
+  <p>Landfalls in the Florida Keys and on the Dry Tortugas count for Florida. The state outlines the atlas uses leave those islands out, so it places them with the Census outline of Monroe County instead. Only the landfalls NHC itself marks there are counted, because the Dry Tortugas outline is mostly open water.</p>
 
   <h2 id="unmarked-years">1976 to 1982 is worked out from the track</h2>
   <p>HURDAT2, the National Hurricane Center's record, marks no continental U.S. landfalls for these seven years. The atlas finds the point where each track crosses the coast and estimates the wind there from the positions on either side. Hurricanes are held to AOML's category for the state where AOML gives one. Pages for these storms say the landfall was inferred.</p>

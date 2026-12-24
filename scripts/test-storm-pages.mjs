@@ -620,4 +620,20 @@ assert.match(countyLandfalls('monroe-county-fl'), /2017-09-10 13:00 UTC[\s\S]*?>
 assert.match(countyLandfalls('monroe-county-fl'), />Ian<\/a>/, 'Ian over the Dry Tortugas is missing from Monroe County');
 assert.doesNotMatch(countyLandfalls('miami-dade-county-fl'), />Irma<\/a>/, 'Irma never came ashore in Miami-Dade');
 
+// Every landfall NHC marks in the Keys and the Dry Tortugas counts as Florida's.
+// The state outline has no islands, so these were dropped as foreign until
+// Monroe County's own outline placed them.
+for (const [id, t] of [
+  ['AL071865', '1865-10-23T10:00:00Z'], ['AL091870', '1870-10-20T14:00:00Z'], ['AL041894', '1894-09-25T11:00:00Z'],
+  ['AL021897', '1897-09-10T18:00:00Z'], ['AL021919', '1919-09-10T07:00:00Z'], ['AL021928', '1928-08-13T03:00:00Z'],
+  ['AL131944', '1944-10-18T21:00:00Z'], ['AL081948', '1948-09-21T17:00:00Z'], ['AL091966', '1966-10-05T02:00:00Z'],
+  ['AL121994', '1994-11-15T13:00:00Z'], ['AL071998', '1998-09-25T15:30:00Z'], ['AL131999', '1999-10-15T13:00:00Z'],
+  ['AL062008', '2008-08-18T20:30:00Z'], ['AL112017', '2017-09-10T13:00:00Z'], ['AL092022', '2022-09-28T02:00:00Z'],
+]) {
+  assert(landfallRows.some(row => row.storm_id === id && row.t === t && row.state === 'Florida' && !row.inferred),
+    `NHC's ${id} landfall at ${t} in the Florida Keys is missing`);
+}
+assert.deepEqual(landfallRows.filter(row => row.storm_id === 'AL112017').map(row => row.wind), [115, 100],
+  'Irma should come ashore twice in Florida, first at 115 kt on Cudjoe Key');
+
 console.log(`storm pages ok (${first.entries.length} storms, ${cityFirst.entries.length} cities, reproducible, ${megabytes.toFixed(1)} MB, ${locations.length} sitemap URLs)`);
