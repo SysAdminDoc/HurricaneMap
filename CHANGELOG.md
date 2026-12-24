@@ -17,7 +17,7 @@ All notable changes to HurricaneMap.
 - Storm tracks now come from the National Hurricane Center's September 2026 revision, which reworked 1971 to 1975. Carmen (1974) is a Category 3 in Louisiana, and Agnes (1972) in Florida, Edith (1971) in Louisiana and Fern (1971) in Texas are all Category 1. Agnes no longer has a New York landfall.
 - Eloise (1975) is a Category 3 in Florida instead of a tropical storm in Alabama, and Iniki (1992) is a Category 4 in Hawaii. NHC didn't change either storm. The map reads their landfalls better now.
 - Landfalls for 1976 to 1982, the years NHC leaves unmarked, use the wind at the coast instead of the first position inland. Frederic (1979) is a Category 3 in Alabama, Allen (1980) a Category 3 in Texas, and Belle (1976) and Bob (1979) are hurricanes again.
-- The map has 593 storms, 772 landfalls and 389 hurricane landfalls. Before, it had 587, 750 and 370.
+- The map has 596 storms, 780 landfalls and 394 hurricane landfalls. Before, it had 587, 750 and 370.
 - Seven storms joined. Heidi (1971), Alpha (1972) and two without names, AL071971 and AL041972, come from the new tracks. Debra (1978), Elena (1979) and Bret (1981) were left out because they had weakened to depressions by their first position inland.
 - David (1979) counts once in Florida instead of twice. The second landfall rested on a position a mile offshore, closer than the track is precise.
 - NHC removed AL021974, so its old page now sends you to the 1974 season.
@@ -27,8 +27,23 @@ All notable changes to HurricaneMap.
 - On a quiet day the map is clear. The Active storms, Tropical outlook and marine warning cards only appear when a feed fails, falls behind or loads in part. Settings still lists every feed with its last check.
 - Tropical outlook areas near Hawaii come from the National Hurricane Center's Pacific file, which covers both Pacific basins. NHC retires the separate Central Pacific file on February 1, 2027.
 - What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.
-- Landfalls in the Florida Keys count. Fifteen of NHC's own landfall records were dropped because the state outline the map used has no islands, among them Irma (2017) at Cudjoe Key, Georges (1998) at Key West and Ian (2022) over the Dry Tortugas. Measured against NOAA's landfall list, the map now finds 355 of its 359 hurricane landfalls, up from 344.
+- Landfalls in the Florida Keys count. Fifteen of NHC's own landfall records were dropped because the state outline the map used has no islands, among them Irma (2017) at Cudjoe Key, Georges (1998) at Key West and Ian (2022) over the Dry Tortugas.
+- The U.S. Virgin Islands are a territory on the map, with their own page. Hugo (1989) is a Category 4 on St. Croix, and Irene (2011), Dorian (2019) and Ernesto (2024) are there too. Three older landfalls there are worked out from the tracks, including the 1867 hurricane that crossed St. Thomas before Puerto Rico. Vieques and Culebra count as Puerto Rico.
+- Landfalls on Tortola and Virgin Gorda stay out. So does Lenny (1999): NHC withdrew its St. Croix landfall in May 2026. The methods page explains each one.
+- The map now matches every hurricane landfall in NOAA's detailed list, 358 of 358, up from 344 of 359. Three rows in that list are mistyped: Idalia (2023) carries Harold's number, Nicholas (2021) is dated fifteen days late and the 1947 Fort Lauderdale hurricane a day early. The methods page shows each one beside what the hurricane record has, and no longer names Harold for Idalia's landfall.
+- The population estimate for a storm in Puerto Rico, Hawaii or the Virgin Islands can no longer count more land than the islands have. Maria (2017) was counted over 1.8 times the area of Puerto Rico.
 - Category labels, the statistics bars, season labels, compass directions and the peak rainfall line are translated into Spanish and Haitian Creole. The Haitian Creole text says "touche tè" for landfall, and the Spanish tagline fits in the header.
+- City and county pages and the storm panel now show how sure their hurricane averages are. Each row gives the number of storms, the years on record, the average with its 90% range, and the chance of at least one in 30 years. Eight storms in 175 years is about one every 22 years, but the range is 12 to 44. One storm no longer reads as "once in 175 years". The methods page gives the formulas and says why the National Hurricane Center's figures differ.
+- About now lists every other site the app contacts, when it does and what it sends, in English, Spanish and Haitian Creole. The README has the same list. Nearby search now says that the coordinates you search go to NOAA for wind guidance. It used to say they stayed in the tab.
+- Storm, city, county and methods pages are easier to read in a light color scheme: links and gray text are darker. A wide table on those pages can be scrolled sideways from the keyboard on a phone-sized screen.
+- Copies of the site run from `serve.py` or Docker no longer ask for a storm file they don't have, so the console no longer shows a 404 on every load. Active storms still load from NOAA.
+- Storm summaries no longer say "formed in August in off the African coast".
+- A push from a clone with the new git hook turned on runs the release checks and the accessibility snapshots first, and stops if either fails.
+- The check for a new NOAA hurricane track file runs with the local release checks. It used to be a weekly GitHub job, which GitHub switches off when the project is quiet.
+- The example notebook's setup installs versions of its Jupyter server packages that have their known security flaws fixed.
+- The security notes explain why a flaw reported in a library inside the 3D globe doesn't affect this site, and the release checks ask for a fresh look whenever the globe's version changes.
+- Arthur now shows the position and wind from the National Hurricane Center's final report: 50 kt just off the upper Texas coast, where the map had 40 kt. Arthur's and Bertha's tracks come from their final reports too. The other 2026 storms still show advisory values until their reports are posted.
+- The browser tests run on Playwright 1.66 and axe-core 4.14.
 
 ### Added
 - This year's storms are on the map, marked provisional. Isaias near Destin, Edouard and both of Bertha's Louisiana landfalls are dashed diamonds, and a list gives Arthur and the three storms that passed Hawaii (Lala, Lowell and Nolo). Pick one to see its track, what it did and a link to the NHC bulletin or report. None of them count in a total, chart or download until NHC's track file includes 2026, and then the layer turns itself off. There's a switch for it in Settings.
@@ -38,8 +53,8 @@ All notable changes to HurricaneMap.
 - Florida's 35 coastal counties each have a page with their landfalls, the storms that passed close, and how often each category comes around.
 - Storm pages say what NHC's September 2026 revision changed about that storm, and a new page explains where the map's numbers come from and how far to trust them. About links to it.
 - The storm panel has a button for each landfall that jumps the playback to it.
-- When a landfall's wind is within rounding of the next category, the storm panel says so and explains why that matters.
-- The timeline shades the years before 1970, and the statistics chart marks them as likely undercounted. Storms out at sea were easy to miss before satellites.
+- The storm panel and storm pages say when a landfall's category could be one step higher or lower. Winds at landfall are only known to within about 8 to 10 knots (9 to 11 mph), going by a survey of the National Hurricane Center's own specialists. The note used to cover rounding alone, so many more landfalls have it now.
+- The timeline and the trend chart shade the years when U.S. hurricane landfalls were likely missed: before 1878, when nobody kept a systematic record, and 1878 to 1899, when parts of the coast had few people to report a storm. Counts are likely complete from 1900. Strengths are less certain before 1944 and before 1972. The methods page explains why and links the studies.
 
 ### Fixed
 - Nearby search opens at full width on phones. It was a sliver at the edge of the screen.
@@ -68,6 +83,8 @@ All notable changes to HurricaneMap.
 - Opening the map no longer deletes the offline copies of other sites hosted at the same address.
 - About scrolls all the way down. Most of it used to be cut off with no way to reach it.
 - A storm that passed right over a place no longer gets a compass direction next to its 0 mi distance.
+- In the dark high contrast theme, the timeline bars, their key, the season tiers and the legend dots are bright enough to see against the black. Category labels on colored chips are black, and easier to read.
+- A screen reader's list of page regions names the landfall table's scroll area for the table. It used to repeat the panel's name, so the list had two entries that sounded the same.
 
 ## v1.11.1: Three corrections to the coastline release (2026-09-10)
 
