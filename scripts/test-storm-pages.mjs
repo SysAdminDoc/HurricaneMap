@@ -20,6 +20,7 @@ import {
 } from './build-storm-pages.mjs';
 import { buildCityPages } from './build-city-pages.mjs';
 import { buildSocialImages } from './build-social-images.mjs';
+import { categoryUncertainty, LANDFALL_WIND_UNCERTAINTY } from '../src/data.js';
 import { COASTAL_CITIES } from '../src/metrics.js';
 import { RECORD_ERAS } from '../src/timeline.js';
 
@@ -183,6 +184,22 @@ for (const said of [
   'nature.com/articles/s41467-021-24268-5', 'landsea-franklin-mwr2013.pdf',
 ]) {
   assert.ok(eraSection.includes(said), `the methods page's section on incomplete years is missing "${said}"`);
+}
+// How far off a landfall's wind can be: the figures and their source on the
+// methods page, and a note on every storm page they reach, the same storms the
+// panel marks.
+const roundingSection = methods.split('<h2 id="rounding">')[1]?.split('<h2')[0] ?? '';
+for (const said of [...Object.values(LANDFALL_WIND_UNCERTAINTY).map(kt => `${kt} knots`), 'Table 2', 'landsea-franklin-mwr2013.pdf', 'In 2010', 'one step higher or lower']) {
+  assert.ok(roundingSection.includes(said), `the methods page's rounding section is missing "${said}"`);
+}
+assert.doesNotMatch(roundingSection, /within 5 knots of/, 'the note no longer goes by rounding alone');
+const pageOf = slug => first.files.find(file => file.path.replace(/\\/g, '/') === `storms/${slug}/index.html`).body;
+assert.ok(pageOf('andrew-1992').includes(
+  '<p>At 145 kt, give or take about 10 kt, the category in Florida could be one step lower (Category 4). At 100 kt, give or take about 10 kt, the category in Louisiana could be one step lower (Category 2). <a href="../../methods/#rounding">Why that matters</a>.</p>',
+), 'Andrew\'s page must say which way each landfall\'s category could go');
+for (const storm of storms) {
+  const uncertain = landfallRows.some(row => row.storm_id === storm.id && categoryUncertainty(row.wind));
+  assert.equal(pageOf(stormSlug(storm)).includes('methods/#rounding'), uncertain, `${storm.id}'s page and its landfall winds disagree on the note`);
 }
 
 assert.ok(

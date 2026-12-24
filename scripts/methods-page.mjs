@@ -1,6 +1,7 @@
 // The page on why this atlas and other sources give different numbers.
 
 import { AOML_STATE_CODES, PAGE_CSS, SITE, categoryLabel, displayName, escapeHtml, formatUtc, stormSlug } from './build-storm-pages.mjs';
+import { LANDFALL_WIND_UNCERTAINTY } from '../src/data.js';
 import { presentReturnPeriod } from '../src/metric-presenters.js';
 import { CITY_RADIUS_KM, computeReturnPeriod, kmToMi } from '../src/metrics.js';
 import { RECORD_ERAS } from '../src/timeline.js';
@@ -147,7 +148,10 @@ ${correctedRows}
 ${RECORD_ERAS_SECTION}
 ${RETURN_PERIOD_SECTION}
   <h2 id="rounding">Winds are rounded to 5 knots</h2>
-  <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong. When a landfall sits within 5 knots of a category limit, the atlas says so.</p>
+  <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong.</p>
+  <p>In 2010 the hurricane specialists at the National Hurricane Center were asked how far off the winds they record are. For storms coming ashore in the United States, their answers averaged ${LANDFALL_WIND_UNCERTAINTY.tropicalStorm} knots for tropical storms, ${LANDFALL_WIND_UNCERTAINTY.category1And2} knots for Category 1 and 2 hurricanes and ${LANDFALL_WIND_UNCERTAINTY.major} knots for major hurricanes. The figures are in Table 2 of <a href="https://www.nhc.noaa.gov/pdf/landsea-franklin-mwr2013.pdf">Landsea and Franklin (2013)</a>, who call them ballpark estimates. Eleven people answered.</p>
+  <p>When a landfall's wind is that close to a category limit, its storm page and the storm panel on the map say the category could be one step higher or lower. The survey didn't ask about tropical depressions, so they carry no note.</p>
+  <p>Those figures describe recent Atlantic storms, and the atlas uses them for every year and both oceans. Older winds are less certain. A similar survey in 1999 gave 8.2, 9.9 and 13.4 knots, and the paper says the uncertainty in the late 1800s and early 1900s was about twice today's. An old landfall with no note can still be in the wrong category.</p>
 
   <h2 id="aoml">Where this atlas and AOML disagree</h2>
 ${disagreements}${corrections}${twice}

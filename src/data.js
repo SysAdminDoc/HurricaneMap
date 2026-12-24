@@ -364,17 +364,44 @@ export function categoryClass(cat) {
 
 // Palette-aware. Reads the active palette from settings.js so a single user
 // toggle re-themes every dot, track segment, chart bar, and panel pill.
-import { getPaletteColor } from './settings.js';
+import { formatWind, getPaletteColor } from './settings.js';
 export function categoryColor(cat) {
   return getPaletteColor(cat);
 }
 
 const CATEGORY_LIMITS = [[34, -1], [64, 1], [83, 2], [96, 3], [113, 4], [137, 5]];
 
-/** The category limit within 5 kt of a wind, or null. Best-track winds are rounded to 5 kt. */
-export function nearCategoryLimit(kt) {
-  const near = Number.isFinite(kt) && CATEGORY_LIMITS.find(([limit]) => Math.abs(kt - limit) <= 5);
-  return near ? { limit: near[0], category: near[1] } : null;
+// How far off a U.S. landfall's best-track wind is on average, in knots, by the
+// storm's strength. Landsea and Franklin 2013, Table 2: NHC's hurricane
+// specialists, surveyed in 2010. The paper has no figure for depressions.
+export const LANDFALL_WIND_UNCERTAINTY = Object.freeze({ tropicalStorm: 8.1, category1And2: 8.6, major: 9.8 });
+
+/**
+ * The categories one step down and one step up that a landfall's wind could
+ * really have been, each null when that line is out of reach. Null when both
+ * are, and for depressions.
+ */
+export function categoryUncertainty(kt) {
+  const step = Number.isFinite(kt) ? CATEGORY_LIMITS.findLastIndex(([limit]) => kt >= limit) : -1;
+  if (step < 0) return null;
+  const [limit, category] = CATEGORY_LIMITS[step];
+  const { tropicalStorm, category1And2, major } = LANDFALL_WIND_UNCERTAINTY;
+  const uncertainty = category >= 3 ? major : category >= 1 ? category1And2 : tropicalStorm;
+  const [nextLimit, nextCategory] = CATEGORY_LIMITS[step + 1] ?? [Infinity, null];
+  const lower = kt - limit <= uncertainty ? CATEGORY_LIMITS[step - 1]?.[1] ?? 0 : null;
+  const higher = nextLimit - kt <= uncertainty ? nextCategory : null;
+  return lower === null && higher === null ? null : { uncertainty, lower, higher };
+}
+
+/** That in a sentence, in the reader's language and wind unit, or ''. */
+export function categoryUncertaintyNote(kt) {
+  const range = categoryUncertainty(kt);
+  if (!range) return '';
+  const { lower, higher } = range;
+  const wind = [formatWind(kt), formatWind(range.uncertainty)];
+  if (lower === null) return t('panel.categoryHigher', ...wind, categoryLabel(higher));
+  if (higher === null) return t('panel.categoryLower', ...wind, categoryLabel(lower));
+  return t('panel.categoryEither', ...wind, categoryLabel(lower), categoryLabel(higher));
 }
 
 export function windToCategory(kt) {

@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildCitation } from '../src/citation.js';
-import { nearCategoryLimit, windToCategory } from '../src/data.js';
+import { categoryUncertainty, windToCategory } from '../src/data.js';
 import { formatStormName } from '../src/html-utils.js';
 import { COASTAL_CITIES } from '../src/metrics.js';
 import { renderMethodsPage } from './methods-page.mjs';
@@ -209,12 +209,20 @@ export function aomlNote(storm, landfalls, reference) {
   return `  <p>${escapeHtml(sentences.join(' '))} <a href="${escapeHtml(reference.source.url)}">See AOML's list of U.S. hurricanes</a>.</p>\n`;
 }
 
-/** Landfalls whose category could tip either way on a 5 kt rounding. */
+/** Landfalls whose wind is not known well enough to settle the category. */
 function categoryLineNote(landfalls) {
-  const near = landfalls.map(row => ({ row, line: nearCategoryLimit(row.wind) })).filter(({ line }) => line);
-  if (!near.length) return '';
-  const parts = near.map(({ row, line }) => `${row.state} at ${row.wind} kt (${categoryLabel(line.category)} starts at ${line.limit} kt)`);
-  return `  <p>${escapeHtml(`Within 5 kt of a category limit: ${parts.join('; ')}.`)} <a href="../../methods/#rounding">Why that matters</a>.</p>\n`;
+  const sentences = landfalls.map(row => {
+    const range = categoryUncertainty(row.wind);
+    if (!range) return null;
+    const { uncertainty, lower, higher } = range;
+    const steps = [
+      lower === null ? null : `lower (${categoryLabel(lower)})`,
+      higher === null ? null : `higher (${categoryLabel(higher)})`,
+    ].filter(Boolean).join(' or ');
+    return `At ${row.wind} kt, give or take about ${Math.round(uncertainty)} kt, the category in ${row.state} could be one step ${steps}.`;
+  }).filter(Boolean);
+  if (!sentences.length) return '';
+  return `  <p>${escapeHtml([...new Set(sentences)].join(' '))} <a href="../../methods/#rounding">Why that matters</a>.</p>\n`;
 }
 
 const landfallText = landfalls => landfalls
