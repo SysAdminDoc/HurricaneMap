@@ -14,10 +14,10 @@ import {
 } from './metrics.js';
 import { formatDistance, formatWindWithKnots, getSetting } from './settings.js';
 import {
-  KM_PER_NAUTICAL_MILE, MISSING_METRIC, presentDistance, presentNumber,
+  KM_PER_NAUTICAL_MILE, MISSING_METRIC, presentDistance, presentReturnPeriod,
 } from './metric-presenters.js';
 import { escapeHtml, safeExternalUrl } from './html-utils.js';
-import { t } from './i18n.js';
+import { t, tHtml } from './i18n.js';
 import { replayConeEra } from './url-state.js';
 import {
   clearRetrospectiveCone,
@@ -43,12 +43,15 @@ export function formatClosest(approach) {
 }
 
 function formatReturnPeriods({ from, to, recordYears, cat1, cat3, cat5 }) {
-  const items = [['Cat 1+', cat1], ['Cat 3+', cat3], ['Cat 5', cat5]].map(([label, { count, years }]) => {
-    if (!count) return t('panel.returnPeriodNone', label);
-    if (count === 1) return t('panel.returnPeriodOnce', label, recordYears);
-    return t('panel.returnPeriodMany', label, count, presentNumber(years, years < 10 ? 1 : 0));
+  const items = [['Cat 1+', cat1], ['Cat 3+', cat3], ['Cat 5', cat5]].map(([label, period]) => {
+    const { average, low, high, chance } = presentReturnPeriod(period);
+    if (!period.count) return tHtml('panel.returnPeriodNone', label, recordYears);
+    if (period.count === 1) return tHtml('panel.returnPeriodOnce', label, recordYears, chance);
+    return tHtml('panel.returnPeriodMany', label, period.count, recordYears, average, low, high, chance);
   });
-  return `<span class="return-periods-label">${t('panel.returnPeriodLabel', formatDistance(CITY_RADIUS_KM), from, to)}</span> ${items.join(' • ')}`;
+  return `<span class="return-periods-label">${tHtml('panel.returnPeriodLabel', formatDistance(CITY_RADIUS_KM), from, to)}</span>
+    <ul class="return-periods-list">${items.map(item => `<li>${item}</li>`).join('')}</ul>
+    <a href="methods/#return-periods">${tHtml('panel.returnPeriodHow')}</a>`;
 }
 
 // Exported so the panel can use the same toast rather than growing a second

@@ -5342,6 +5342,14 @@ section.storm-panel.glass {
   color: var(--text);
 }
 
+.return-periods-list {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
 .action-btn,
 .export-btn,
 .ct-btn,

@@ -606,14 +606,24 @@ for (const [file, page] of cityPages) {
 }
 const corpusChristi = cityPages.get('cities/corpus-christi-tx/index.html');
 assert.match(corpusChristi, /within 31 miles \(50 km\) of Corpus Christi, TX, 1851 to 2025 \(175 years\)/);
-assert.match(corpusChristi, /Category 3 or stronger<\/td>\s*<td>3<\/td>\s*<td>About every 58 years</);
-assert.match(corpusChristi, /Category 5<\/td>\s*<td>0<\/td>\s*<td>None on record</);
+// Every row says how much record is behind it and how far off the average could be.
+const returnPeriodRow = (page, label) => [...page.split(`<td>${label}</td>`)[1].split('</tr>')[0]
+  .matchAll(/<td>([^<]*)<\/td>/g)].map(match => match[1]);
+assert.deepEqual(returnPeriodRow(corpusChristi, 'Category 3 or stronger'), ['3 storms in 175 years', 'About every 58 years', '23 to 214 years', '40%']);
+assert.deepEqual(returnPeriodRow(corpusChristi, 'Category 5'), ['None in 175 years', 'No estimate', 'No estimate', 'No estimate']);
 assert.match(cityPages.get('cities/honolulu-hi/index.html'), /1949 to 2025 \(77 years\)/);
 
 // A sampled city whose record is well known, so the page is checked against
 // facts rather than only against its own shape.
 const miami = cityPages.get('cities/miami-fl/index.html');
 assert.match(miami, /Category 1 or stronger/, 'the return-period table is missing');
+assert.deepEqual(returnPeriodRow(miami, 'Category 3 or stronger'), ['8 storms in 175 years', 'About every 22 years', '12 to 44 years', '75%']);
+// One storm is one storm. It gives no average to put a number on.
+assert.deepEqual(returnPeriodRow(miami, 'Category 5'), ['1 storm in 175 years', 'No average from one storm', '37 to 3,412 years', '16%']);
+for (const [file, page] of cityPages) {
+  assert.doesNotMatch(page, /Once in \d/, `${file} turns a single storm into a return period`);
+  if (/About every|No average from one storm/.test(page)) assert.match(page, /href="\.\.\/\.\.\/methods\/#return-periods"/, `${file} doesn't say how its ranges are worked out`);
+}
 assert.match(miami, /<a href="\.\.\/\.\.\/storms\/andrew-1992\/">/, 'Miami must list Andrew and link to its page');
 assert.match(
   miami,
@@ -654,5 +664,13 @@ for (const [id, t] of [
 }
 assert.deepEqual(landfallRows.filter(row => row.storm_id === 'AL112017').map(row => row.wind), [115, 100],
   'Irma should come ashore twice in Florida, first at 115 kt on Cudjoe Key');
+
+// The methods page says how the city ranges are worked out, and that they are a
+// count rather than the National Hurricane Center's own estimate.
+const returnPeriodMethod = (await readFile(path.join(root, 'methods', 'index.html'), 'utf8'))
+  .split('<h2 id="return-periods">')[1]?.split('<h2')[0] ?? '';
+for (const said of ['2T/χ²(0.95, 2k + 2)', '2T/χ²(0.05, 2k)', '1 − e<sup>−30k/T</sup>', 'HURISK', '12 to 44 years', '75%']) {
+  assert.ok(returnPeriodMethod.includes(said), `the methods page's return-period section is missing "${said}"`);
+}
 
 console.log(`storm pages ok (${first.entries.length} storms, ${cityFirst.entries.length} cities, reproducible, ${megabytes.toFixed(1)} MB, ${locations.length} sitemap URLs)`);

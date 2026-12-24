@@ -16,7 +16,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { presentWindWithKnots } from '../src/metric-presenters.js';
+import { presentReturnPeriod, presentWindWithKnots } from '../src/metric-presenters.js';
 import { CITY_RADIUS_KM, COASTAL_CITIES, computeCityReturnPeriods, kmToMi, passThroughCircle } from '../src/metrics.js';
 import { decodeNearbyPasses, getCoverageYearRange } from '../src/data.js';
 import {
@@ -73,10 +73,17 @@ function cityShortName(city) {
   return String(city.name || '').split(',')[0].trim();
 }
 
-function formatInterval({ count, years }, recordYears) {
-  if (!count) return 'None on record';
-  if (count === 1) return `Once in ${recordYears} years`;
-  return `About every ${years.toFixed(years < 10 ? 1 : 0)} years`;
+// Count, average, 90% range and 30-year chance. One storm is a count and not an
+// average, and no storms at all is no basis for either.
+function periodCells(period, recordYears) {
+  const { average, low, high, chance } = presentReturnPeriod(period);
+  if (!period.count) return [`None in ${recordYears} years`, 'No estimate', 'No estimate', 'No estimate'];
+  return [
+    `${period.count} ${period.count === 1 ? 'storm' : 'storms'} in ${recordYears} years`,
+    period.count === 1 ? 'No average from one storm' : `About every ${average} years`,
+    `${low} to ${high} years`,
+    `${chance}%`,
+  ];
 }
 
 export function formatWind(value) {
@@ -124,7 +131,7 @@ function summarySentence(city, passes, periods) {
   const hurricanes = passes.filter(pass => pass.category >= 1).length;
   const span = `the ${periods.recordYears} years from ${periods.from} to ${periods.to}`;
   const rate = periods.cat1.count > 1
-    ? ` That is one hurricane ${formatInterval(periods.cat1, periods.recordYears).toLowerCase()} over ${span}.`
+    ? ` That is one hurricane about every ${presentReturnPeriod(periods.cat1).average} years over ${span}.`
     : '';
   const storms = passes.length === 1
     ? `1 storm passed within ${RADIUS} of ${short}, in ${first}, and ${hurricanes ? 'it was a hurricane' : 'it was below hurricane strength'} there.`
@@ -139,19 +146,21 @@ export function returnPeriodTable(city, periods) {
     ['Category 5', periods.cat5],
   ].map(([label, tier]) => `      <tr>
         <td>${escapeHtml(label)}</td>
-        <td>${escapeHtml(tier.count)}</td>
-        <td>${escapeHtml(formatInterval(tier, periods.recordYears))}</td>
+${periodCells(tier, periods.recordYears).map(cell => `        <td>${escapeHtml(cell)}</td>`).join('\n')}
       </tr>`).join('\n');
   return `    <table>
       <caption>Hurricanes that passed within ${RADIUS} of ${escapeHtml(city.name)}, ${periods.from} to ${periods.to} (${periods.recordYears} years)</caption>
       <thead>
-        <tr><th scope="col">Strongest within the circle</th><th scope="col">Hurricanes</th><th scope="col">Average interval</th></tr>
+        <tr><th scope="col">Strongest within the circle</th><th scope="col">Hurricanes</th><th scope="col">Average interval</th><th scope="col">90% range</th><th scope="col">Chance of at least one in 30 years</th></tr>
       </thead>
       <tbody>
 ${rows}
       </tbody>
     </table>`;
 }
+
+/** What the range means, for the paragraph under the table. */
+export const RETURN_PERIOD_NOTE = 'A few storms can\'t pin down an average, so the 90% range shows how far off it could be. <a href="../../methods/#return-periods">How these are worked out</a>.';
 
 export function passTable(city, passes) {
   if (!passes.length) {
@@ -290,7 +299,7 @@ function renderCityPage(city, passes, periods, stateName, context) {
   <div class="table-scroll">
 ${returnPeriodTable(city, periods)}
   </div>
-${passes.length ? `  <p>${intervals}Each storm counts at the strongest it was inside the circle, whether or not it came ashore.</p>
+${passes.length ? `  <p>${intervals}${periods.cat1.count ? `${RETURN_PERIOD_NOTE} ` : ''}Each storm counts at the strongest it was inside the circle, whether or not it came ashore.</p>
 ` : ''}
   <h2>Every storm on record</h2>
   <div class="table-scroll">

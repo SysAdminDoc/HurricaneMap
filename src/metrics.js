@@ -302,6 +302,46 @@ export function passThroughCircle(storm, lat, lon, radiusKm) {
   return { ...approach, peak_wind: wind, category: wind === null ? null : windToCategory(wind), over_land: overLand };
 }
 
+// The rate at which seeing `count` storms or fewer has probability p. With an
+// even number of degrees of freedom the chi-square and Poisson distributions
+// are the same sum, so twice this is the chi-square value for 2 * count + 2.
+function poissonRateAt(p, count) {
+  const atMost = rate => {
+    let term = Math.exp(-rate);
+    let sum = term;
+    for (let n = 1; n <= count; n += 1) sum += term *= rate / n;
+    return sum;
+  };
+  let low = 0;
+  let high = count + 1;
+  while (atMost(high) > p) high *= 2;
+  for (let step = 0; step < 60; step += 1) {
+    const middle = (low + high) / 2;
+    if (atMost(middle) > p) low = middle;
+    else high = middle;
+  }
+  return (low + high) / 2;
+}
+
+/**
+ * What `count` storms in `recordYears` years say about how often to expect one.
+ *
+ * `years` is the average interval. `low` to `high` is its exact 90% Poisson
+ * range, 2T/chi2(0.95, 2k + 2) to 2T/chi2(0.05, 2k), and `chance30` is the
+ * chance of at least one in 30 years, 1 - e^(-30k/T). All are null when there
+ * were no storms: a record with none in it can't rule one out.
+ */
+export function computeReturnPeriod(count, recordYears) {
+  if (!count) return { count: 0, years: null, low: null, high: null, chance30: null };
+  return {
+    count,
+    years: recordYears / count,
+    low: recordYears / poissonRateAt(0.05, count),
+    high: recordYears / poissonRateAt(0.95, count - 1),
+    chance30: 1 - Math.exp((-30 * count) / recordYears),
+  };
+}
+
 /**
  * How often hurricanes have passed within CITY_RADIUS_KM of a city.
  *
@@ -310,7 +350,6 @@ export function passThroughCircle(storm, lat, lon, radiusKm) {
  * where the city's HURDAT2 file does. Each storm counts once, at the strongest
  * it was inside the circle. `storms` has to hold the nearby passes as well as
  * the landfalls, or a coast that storms brush past reads as a quiet one.
- * `years` is null when no storm qualifies.
  */
 export function computeCityReturnPeriods(city, storms, lastYear) {
   const from = city.recordStart ?? 1851;
@@ -319,10 +358,7 @@ export function computeCityReturnPeriods(city, storms, lastYear) {
     .filter(storm => storm.year >= from && storm.year <= lastYear)
     .map(storm => passThroughCircle(storm, city.lat, city.lon, CITY_RADIUS_KM))
     .filter(Boolean);
-  const atLeast = category => {
-    const count = passes.filter(pass => pass.category >= category).length;
-    return { count, years: count ? recordYears / count : null };
-  };
+  const atLeast = category => computeReturnPeriod(passes.filter(pass => pass.category >= category).length, recordYears);
   return { from, to: lastYear, recordYears, cat1: atLeast(1), cat3: atLeast(3), cat5: atLeast(5) };
 }
 

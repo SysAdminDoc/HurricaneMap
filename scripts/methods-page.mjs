@@ -1,6 +1,18 @@
 // The page on why this atlas and other sources give different numbers.
 
 import { AOML_STATE_CODES, PAGE_CSS, SITE, categoryLabel, displayName, escapeHtml, formatUtc, stormSlug } from './build-storm-pages.mjs';
+import { presentReturnPeriod } from '../src/metric-presenters.js';
+import { CITY_RADIUS_KM, computeReturnPeriod, kmToMi } from '../src/metrics.js';
+
+const EXAMPLE = presentReturnPeriod(computeReturnPeriod(8, 175));
+
+// How the city and county pages get their averages, ranges and chances.
+const RETURN_PERIOD_SECTION = `  <h2 id="return-periods">How often is a count, not a forecast</h2>
+  <p>City and county pages, and the storm panel on the map, count the hurricanes whose center passed within ${Math.round(kmToMi(CITY_RADIUS_KM))} miles (${CITY_RADIUS_KM} km), then divide the years on record by that count. Eight hurricanes in 175 years is one about every ${EXAMPLE.average} years.</p>
+  <p>That average is only as good as the number of storms behind it. The 90% range shows how far off it could be if hurricanes arrive at random at a steady rate. For k storms in T years it runs from 2T/χ²(0.95, 2k + 2) to 2T/χ²(0.05, 2k) years, where χ²(p, n) is the chi-square value with n degrees of freedom that a share p of outcomes fall below. For eight storms in 175 years that is ${EXAMPLE.low} to ${EXAMPLE.high} years. One storm can't give an average, so its row leaves that out.</p>
+  <p>The chance of at least one in 30 years, about the length of a mortgage, is 1 − e<sup>−30k/T</sup>. For the same eight storms it is ${EXAMPLE.chance}%. It doesn't account for a changing climate or for storms the early record missed.</p>
+  <p>The National Hurricane Center publishes its own return periods, and they won't match these. They come from a 1987 computer model called HURISK, use storms through 2010 and count passes within 50 nautical miles (58 miles). See <a href="https://www.nhc.noaa.gov/climo/">NHC's climatology page</a>.</p>
+`;
 
 // "BFL2" is Category 2 in southwest Florida. A leading I marks an inland county.
 function affectedStates(codes) {
@@ -125,6 +137,7 @@ ${correctedRows}
   <h2 id="early-years">Early years miss storms</h2>
   <p>Before satellites, a storm was known only if a ship, an island or a coastal town met it. Routine satellite coverage began in the 1960s. Some early storms were never recorded, and others were rated weaker than they were because nobody measured the worst of the wind. A quiet decade in the 1800s may not have been quiet, so be careful reading a trend into it.</p>
 
+${RETURN_PERIOD_SECTION}
   <h2 id="rounding">Winds are rounded to 5 knots</h2>
   <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong. When a landfall sits within 5 knots of a category limit, the atlas says so.</p>
 

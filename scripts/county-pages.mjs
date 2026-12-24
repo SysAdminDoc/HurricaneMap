@@ -5,7 +5,7 @@
 import path from 'node:path';
 
 import { CITY_RADIUS_KM, computeCityReturnPeriods, kmToMi } from '../src/metrics.js';
-import { cityPasses, formatWind, mapLink, passTable, returnPeriodTable } from './build-city-pages.mjs';
+import { RETURN_PERIOD_NOTE, cityPasses, formatWind, mapLink, passTable, returnPeriodTable } from './build-city-pages.mjs';
 import {
   PAGE_CSS,
   SITE,
@@ -184,6 +184,7 @@ ${landfallTable(county, landfalls, stormsById)}
   <div class="table-scroll">
 ${returnPeriodTable(county, periods)}
   </div>
+  <p>${RETURN_PERIOD_NOTE}</p>
 
   <h2>Every storm within ${RADIUS_MI} miles</h2>
   <div class="table-scroll">

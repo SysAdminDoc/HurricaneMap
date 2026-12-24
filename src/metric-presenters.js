@@ -37,6 +37,21 @@ export function presentNumber(value, decimals = 0, { missing = MISSING_METRIC } 
   });
 }
 
+/**
+ * A return period's numbers as a reader sees them, for the panel and the city
+ * and county pages. Whole years once they reach ten, and a chance that would
+ * round to 100% stays short of it.
+ */
+export function presentReturnPeriod({ years, low, high, chance30 }) {
+  const decimals = high < 10 ? 1 : 0;
+  return {
+    average: presentNumber(years, years < 10 ? 1 : 0),
+    low: presentNumber(low, decimals),
+    high: presentNumber(high, decimals),
+    chance: chance30 >= 0.995 ? '>99' : presentNumber(chance30 * 100),
+  };
+}
+
 export function roundMetric(value, decimals = 0) {
   if (!Number.isFinite(value)) return null;
   const scale = 10 ** decimals;

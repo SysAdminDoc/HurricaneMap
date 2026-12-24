@@ -13,8 +13,10 @@ import {
   COASTAL_CITIES,
   closestApproach,
   computeCityReturnPeriods,
+  computeReturnPeriod,
   passThroughCircle,
 } from '../src/metrics.js';
+import { presentReturnPeriod } from '../src/metric-presenters.js';
 import { decodeNearbyPasses } from '../src/data.js';
 
 const vectors = JSON.parse(await readFile(
@@ -97,6 +99,29 @@ const segmentOnlyStorms = [2000, 2005].map(year => ({
     { t: `${year}-08-01T06:00:00Z`, lat: 0, lon: 1, wind: 120 },
   ],
 }));
+// What a count can and cannot say. The ranges came from scipy.stats.chi2.ppf and,
+// separately, from bisecting the incomplete gamma series, which agree to six
+// places: 2T/chi2(0.95, 2k + 2) to 2T/chi2(0.05, 2k) for k storms in T years.
+for (const [count, low, high, chance30, shown] of [
+  [1, 36.889755, 3411.752006, 0.15754, ['175', '37', '3,412', '16']],
+  [3, 22.569996, 214.017158, 0.402072, ['58', '23', '214', '40']],
+  [8, 12.123606, 43.960761, 0.746256, ['22', '12', '44', '75']],
+  [21, 5.786952, 12.436021, 0.972676, ['8.3', '6', '12', '97']],
+]) {
+  const period = computeReturnPeriod(count, 175);
+  assert.equal(period.years, 175 / count, `${count} storms: average`);
+  assert(Math.abs(period.low - low) < 1e-5 && Math.abs(period.high - high) < 1e-4,
+    `${count} storms in 175 years: ${period.low} to ${period.high}, not ${low} to ${high}`);
+  assert(Math.abs(period.chance30 - chance30) < 1e-6, `${count} storms: chance in 30 years ${period.chance30}`);
+  const { average, low: from, high: to, chance } = presentReturnPeriod(period);
+  assert.deepEqual([average, from, to, chance], shown, `${count} storms as a reader sees them`);
+}
+// No storm gives no average, and 0% would be a claim the record can't make.
+assert.deepEqual(computeReturnPeriod(0, 175), { count: 0, years: null, low: null, high: null, chance30: null });
+// A chance that rounds to certain is not certain.
+assert.equal(presentReturnPeriod(computeReturnPeriod(40, 175)).chance, '>99');
+assert.equal(presentReturnPeriod(computeReturnPeriod(40, 175)).high, '5.8');
+
 const segmentOnlyReturnPeriods = computeCityReturnPeriods(
   { name: 'fixture', lat: 0.3, lon: 0.5 },
   segmentOnlyStorms,
@@ -108,14 +133,15 @@ assert.deepEqual(segmentOnlyReturnPeriods, {
   from: 1851,
   to: 2025,
   recordYears: 175,
-  cat1: { count: 2, years: 87.5 },
-  cat3: { count: 2, years: 87.5 },
-  cat5: { count: 0, years: null },
+  cat1: computeReturnPeriod(2, 175),
+  cat3: computeReturnPeriod(2, 175),
+  cat5: computeReturnPeriod(0, 175),
 }, 'a return period is the record length divided by the storm count');
+assert.equal(segmentOnlyReturnPeriods.cat1.years, 87.5);
 const pacificReturnPeriods = computeCityReturnPeriods({ lat: 0.3, lon: 0.5, recordStart: 1949 }, segmentOnlyStorms, 2002);
 assert.deepEqual(
   [pacificReturnPeriods.from, pacificReturnPeriods.recordYears, pacificReturnPeriods.cat3],
-  [1949, 54, { count: 1, years: 54 }],
+  [1949, 54, computeReturnPeriod(1, 54)],
   'a Pacific city starts in 1949, and a storm after the last season is not counted',
 );
 for (const city of COASTAL_CITIES) {
