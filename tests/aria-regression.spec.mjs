@@ -1608,3 +1608,56 @@ test('the radar card marks the timestamp, not the controls around it', async ({ 
     window.__hmRadarTarget?.close();
   });
 });
+
+// Dark high contrast darkens the category hues so white ink can sit on a pill,
+// but the timeline paints the same hues straight onto a black ribbon, where the
+// Category 1 bars measured about 2:1. A bar is the datum, so it needs 3:1 to
+// its ground; ink on a category chip keeps the 7:1 this mode promises.
+test('category colours stand out from the ground in dark high contrast', async ({ page }) => {
+  await prepareLocalizedPage(page, 'en', { highContrast: true });
+  await page.waitForFunction(() => document.documentElement.classList.contains('high-contrast') && document.querySelectorAll('.tl-bar').length > 100);
+  const found = await page.evaluate(() => {
+    const parse = value => {
+      const parts = String(value).match(/[\d.]+/g)?.map(Number) || [];
+      return { r: parts[0] ?? 0, g: parts[1] ?? 0, b: parts[2] ?? 0, a: parts.length > 3 ? parts[3] : 1 };
+    };
+    const over = (top, bottom) => ({
+      r: top.r * top.a + bottom.r * (1 - top.a),
+      g: top.g * top.a + bottom.g * (1 - top.a),
+      b: top.b * top.a + bottom.b * (1 - top.a),
+      a: 1,
+    });
+    const luminance = ({ r, g, b }) => [r, g, b]
+      .map(channel => channel / 255)
+      .map(channel => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+    const ratio = (one, two) => {
+      const [high, low] = [luminance(one), luminance(two)].sort((x, y) => y - x);
+      return (high + 0.05) / (low + 0.05);
+    };
+    const background = element => parse(getComputedStyle(element).backgroundColor);
+    const page = parse(getComputedStyle(document.documentElement).getPropertyValue('--base').trim().replace(/^#(..)(..)(..)$/, (_, r, g, b) => `rgb(${parseInt(r, 16)}, ${parseInt(g, 16)}, ${parseInt(b, 16)})`));
+    const ribbon = over(background(document.querySelector('.timeline-ribbon')), page);
+    const axis = over(background(document.querySelector('.timeline-axis')), ribbon);
+    const problems = [];
+    const bars = new Set([...document.querySelectorAll('.tl-bar:not(.tl-empty)')].map(bar => getComputedStyle(bar).backgroundColor));
+    if (bars.size < 4) problems.push(`only ${bars.size} bar colours measured`);
+    for (const color of bars) {
+      const value = ratio(over(parse(color), axis), axis);
+      if (value < 3) problems.push(`bar ${color} ${value.toFixed(2)}:1`);
+    }
+    // The era keys are hatching on a transparent ground; the eras test covers them.
+    const swatches = [...document.querySelectorAll('.timeline-legend-item i[style*="--legend-color"]')];
+    for (const swatch of swatches) {
+      const color = getComputedStyle(swatch).backgroundColor;
+      const value = ratio(over(parse(color), ribbon), ribbon);
+      if (value < 3) problems.push(`legend ${swatch.nextElementSibling?.textContent} ${value.toFixed(2)}:1`);
+    }
+    for (const button of document.querySelectorAll('.cat-btn.on')) {
+      const value = ratio(parse(getComputedStyle(button).color), background(button));
+      if (value < 7) problems.push(`${button.textContent.trim()} ink ${value.toFixed(2)}:1`);
+    }
+    return problems;
+  });
+  expect(found).toEqual([]);
+});

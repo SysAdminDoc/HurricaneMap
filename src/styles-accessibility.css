@@ -31,12 +31,20 @@ html.high-contrast {
   --brand-title-start: #ffffff;
   --brand-title-end: #7dd3fc;
 
-  --cat-ts:  #00539b;  /* darker sapphire */
-  --cat-1:   #004d00;  /* darker green */
-  --cat-2:   #994c00;  /* darker yellow */
-  --cat-3:   #993300;  /* darker peach */
-  --cat-4:   #800020;  /* darker pink */
-  --cat-5:   #330099;  /* darker mauve */
+  /* The category hues stay light on this black ground and the ink on a
+     category chip goes black (--on-category and --category-ink below). They
+     used to be darkened to carry white ink, which held for the chips and
+     failed everywhere else the hue is painted straight onto the ground: the
+     timeline bars and their key measured 1.5:1 to 2.8:1 where a datum needs
+     3:1, the season tiers and legend dots paint the same hues on the same
+     ground, and white ink on the Category 2 chip was 6.2:1. Black ink on these is 9:1 or better, and each is 8:1 or
+     better on #000. The light high-contrast block restates the dark set. */
+  --cat-ts:  #74c7ec;
+  --cat-1:   #a6e3a1;
+  --cat-2:   #f9e2af;
+  --cat-3:   #fab387;
+  --cat-4:   #f38ba8;
+  --cat-5:   #cba6f7;
 
   --success: #00b300;  /* bright green */
   --warning: #ccaa00;  /* bright yellow */
@@ -101,6 +109,10 @@ html.light-theme.high-contrast {
   --cat-3:   #993300;
   --cat-4:   #800020;
   --cat-5:   #330099;
+  /* On white the dark hues carry white ink, so this block undoes the black
+     ink the dark high-contrast blocks set. */
+  --on-category: #ffffff;
+  --category-ink: #ffffff;
 
   --success: #004d00;
   --warning: #994c00;
@@ -210,7 +222,7 @@ select:focus {
 html.high-contrast {
   --panel-bg: var(--glass-bg);
   --panel-border: var(--glass-edge);
-  --category-ink: #ffffff;
+  --category-ink: #000000;
 }
 
 .filter-row:focus-within,
@@ -293,7 +305,7 @@ a:focus-visible,
 }
 
 html.high-contrast {
-  --on-category: #ffffff;
+  --on-category: #000000;
 }
 
 .globe3d-toggle:focus-within {
@@ -404,6 +416,10 @@ html.high-contrast body.palette-colorblind .dai-seg.cat-3 {
 }
 
 html.high-contrast body.palette-colorblind {
+  /* White ink for the two red steps; the rule above gives the four light
+     steps dark ink. */
+  --on-category: #ffffff;
+  --category-ink: #ffffff;
   --cat-ts: #ffeda0;
   --cat-1:  #fed976;
   --cat-2:  #feb24c;
@@ -413,8 +429,8 @@ html.high-contrast body.palette-colorblind {
 }
 
 /* Category ink. The hardcoded #11111b on pills defeated the --on-category
-   token: high-contrast darkens the category hues (cat-5 #330099 → 1.4:1 with
-   dark ink), and light theme's cat-4/#d20f39 and cat-5/#8839ef sit below
+   token: light high contrast darkens the category hues (cat-5 #330099 → 1.4:1
+   with dark ink), and light theme's cat-4/#d20f39 and cat-5/#8839ef sit below
    4.5:1 with dark ink as well. */
 .cat-pill.cat-ts,
 .cat-pill.cat-1,
