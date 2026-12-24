@@ -133,7 +133,7 @@ ${formatCategoryDistribution(catCounts, filtered.length)}
 
 Historical hurricane landfall data sourced from **NOAA's National Hurricane Center HURDAT2 best-track database** (https://www.nhc.noaa.gov/data/).
 
-**Citation:** Landsea, C. W., and J. L. Franklin, 2013: The Atlantic Hurricane Database Re-analysis Project: Documentation for the 1851-2012 Alterations and Additions to the HURDAT2 Database. NOAA Technical Memorandum NWS NHC-7.
+**Citation:** Landsea, C. W., and J. L. Franklin, 2013: Atlantic Hurricane Database Uncertainty and Presentation of a New Database Format. Mon. Wea. Rev., 141, 3576-3592, https://doi.org/10.1175/MWR-D-12-00254.1
 
 ## Copy-Paste Release Citation
 

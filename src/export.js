@@ -109,9 +109,9 @@ export function buildPublicationCSV(filters, {
 # - Pressure data sparse before 1945; see HURDAT2 documentation
 #
 # Citation:
-# Landsea, C. W., and J. L. Franklin, 2013: The Atlantic Hurricane Database Re-analysis Project:
-# Documentation for the 1851-2012 Alterations and Additions to the Hurdat Version 2 Database.
-# NOAA Technical Memorandum NWS NHC-7.
+# Landsea, C. W., and J. L. Franklin, 2013: Atlantic Hurricane Database Uncertainty and
+# Presentation of a New Database Format. Mon. Wea. Rev., 141, 3576-3592,
+# https://doi.org/10.1175/MWR-D-12-00254.1
 #
 # License & Usage:
 # HURDAT2 data is Public Domain (released by NOAA/NHC).

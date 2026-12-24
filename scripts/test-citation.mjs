@@ -64,6 +64,15 @@ const report = generateStatisticalReport(fixtureFilters, {
 assert.match(report.markdown, /## Copy-Paste Release Citation/);
 assert.match(report.markdown, /@software\{hurricanemap_2026/);
 
+// HURDAT2's reference paper, cited the way NHC's data page asks. The CSV and
+// the report used to give it another title and call it "NOAA Technical
+// Memorandum NWS NHC-7", which is not where it was published.
+const HURDAT2_PAPER = /Landsea, C\. W\., and J\. L\. Franklin, 2013: Atlantic Hurricane Database Uncertainty and Presentation of a New Database Format\. Mon\. Wea\. Rev\., 141, 3576-3592, https:\/\/doi\.org\/10\.1175\/MWR-D-12-00254\.1/;
+for (const [label, text] of [['publication CSV', publication.csv.replace(/\n# /g, ' ')], ['report', report.markdown]]) {
+  assert.match(text, HURDAT2_PAPER, `the ${label} cites the HURDAT2 paper wrongly`);
+  assert.doesNotMatch(text, /NHC-7/, `the ${label} still names a technical memorandum`);
+}
+
 const qgis = buildQGISGeoJSON({ landfalls, storms, filters: fixtureFilters, exportedAt: `${accessDate}T12:34:56.000Z` });
 assert.match(qgis.metadata.citation.apa, /HURDAT2 revision 2026-09-23, 2026-09-29/);
 
