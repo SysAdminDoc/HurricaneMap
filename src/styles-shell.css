@@ -29,20 +29,8 @@ header.app-header.glass {
   position: absolute;
   top: max(16px, var(--safe-top));
   left: max(12px, var(--safe-left));
-  max-width: min(960px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
-}
-
-.app-header {
-  min-height: 72px;
   padding: 10px 12px 10px 10px;
-  border-radius: 18px;
-}
-
-.app-header {
   isolation: isolate;
-}
-
-.app-header {
   width: auto !important;
   max-width: var(--map-first-header-width) !important;
   min-height: 0 !important;

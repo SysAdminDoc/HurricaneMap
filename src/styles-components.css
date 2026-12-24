@@ -205,14 +205,20 @@
   background: var(--base);
 }
 
-/* Glass surface base */
 .glass {
+  /* Glass surface base */
   background: var(--glass-bg);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid var(--glass-edge);
   border-radius: 14px;
-  box-shadow: var(--shadow);
+  /* Phase 3: Elevation & Depth System */
+  position: relative;
+  overflow: hidden;
+  border-color: var(--panel-border);
+  box-shadow:
+  0 18px 60px rgba(0, 0, 0, 0.34),
+  inset 0 1px 0 rgba(255, 255, 255, 0.055);
 }
 
 .title-block h1 {
@@ -2865,7 +2871,6 @@ label > input[type="checkbox"] {
 /* Responsive */
 @media (max-width: 720px) {
   .filters { width: calc(100% - 32px); top: auto; bottom: 16px; }
-  .app-header { width: calc(100% - 32px); }
 }
 
 /* Custom scrollbars for better visual cohesion */
@@ -3028,12 +3033,6 @@ input:disabled,
 select:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-}
-
-/* Phase 3: Elevation & Depth System */
-.glass {
-  position: relative;
-  overflow: hidden;
 }
 
 /* The More actions menu hangs below the header, so the header must not clip.
@@ -3268,7 +3267,6 @@ a:hover, [role="button"]:hover {
     max-height: 180px;
   }
 
-
   .stat-grid {
     grid-template-columns: 1fr;
   }
@@ -3306,26 +3304,26 @@ a:hover, [role="button"]:hover {
   }
 }
 
-/* ============================================================================
-   TIMELINE — ribbon of seasons at bottom of viewport
-   ============================================================================ */
 .timeline-ribbon {
+  /* ============================================================================
+  TIMELINE — ribbon of seasons at bottom of viewport
+  ============================================================================ */
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
   /* The bar stays edge to edge, because a floating gap under a full-bleed dock
-     looks like a rendering fault. Its contents are padded clear of the home
-     indicator instead, and the box grows by the same amount so the histogram
-     keeps its height. Zero inset everywhere but a notched phone. */
+  looks like a rendering fault. Its contents are padded clear of the home
+  indicator instead, and the box grows by the same amount so the histogram
+  keeps its height. Zero inset everywhere but a notched phone. */
   height: calc(140px + var(--safe-bottom));
-  z-index: 800;
   display: flex;
   align-items: stretch;
   gap: 12px;
   padding: 8px 12px calc(8px + var(--safe-bottom));
   border-top: 1px solid var(--glass-edge);
   transition: height 200ms ease, padding 200ms ease;
+  z-index: 760;
+  left: 344px;
+  right: 16px;
 }
 
 .timeline-ribbon.collapsed {
@@ -3541,7 +3539,6 @@ a:hover, [role="button"]:hover {
     height: 44px; /* WCAG AAA touch target */
   }
 
-
   .text-btn {
     font-size: 12px;
     height: 36px;
@@ -3561,7 +3558,6 @@ a:hover, [role="button"]:hover {
   .filters {
     width: 340px;
   }
-
 
   .app-header {
     max-width: 720px;
@@ -3618,7 +3614,6 @@ a:hover, [role="button"]:hover {
     bottom: 8px;
   }
 
-
 }
 
 /* Phase 4: Touch Device Optimizations */
@@ -3646,8 +3641,6 @@ a:hover, [role="button"]:hover {
     transform: none;
     background: inherit;
   }
-
-
 
   .cat-btn:hover:not(:disabled) {
     background: inherit;
@@ -3698,7 +3691,6 @@ a:hover, [role="button"]:hover {
   gap: 5px;
   white-space: nowrap;
 }
-
 
 .header-actions {
   display: flex;
@@ -4995,12 +4987,6 @@ kbd {
 }
 
 @media (max-width: 720px) {
-  .app-header {
-    left: max(8px, var(--safe-left));
-    top: max(8px, var(--safe-top));
-    width: calc(100vw - 16px);
-    max-width: none;
-  }
 
   .header-actions {
     max-height: 44px;
@@ -5118,13 +5104,6 @@ kbd {
   .cat-toggles {
     grid-template-columns: repeat(3, 1fr);
   }
-}
-
-.glass {
-  border-color: var(--panel-border);
-  box-shadow:
-    0 18px 60px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.055);
 }
 
 .title-block h1 {
@@ -5746,9 +5725,6 @@ section.storm-panel.glass {
 }
 
 @media (max-width: 720px) {
-  .app-header {
-    min-height: 0;
-  }
 
   .filters {
     width: auto;
@@ -5804,12 +5780,6 @@ section.storm-panel.glass {
   z-index: 2;
   background: linear-gradient(180deg, rgba(17, 24, 39, 0.98), rgba(17, 24, 39, 0.9));
   backdrop-filter: blur(14px) saturate(125%);
-}
-
-.timeline-ribbon {
-  z-index: 760;
-  left: 344px;
-  right: 16px;
 }
 
 body.side-panel-open .timeline-ribbon {
@@ -6259,7 +6229,6 @@ select:disabled,
   border-color: var(--border-subtle);
 }
 
-
 /* Overlay cleanup v1.3.7 */
 .leaflet-top.leaflet-right {
   top: calc(var(--side-panel-top) + var(--panel-tab-drop, 0px));
@@ -6403,12 +6372,6 @@ body.side-panel-open .leaflet-top.leaflet-right {
 }
 
 @media (max-width: 720px) {
-  .app-header {
-    top: max(8px, var(--safe-top));
-    left: max(8px, var(--safe-left));
-    width: calc(100vw - 16px);
-    padding: 10px 12px;
-  }
 
   .header-actions {
     max-height: 50px;
@@ -6676,19 +6639,6 @@ body.side-panel-open .leaflet-top.leaflet-right {
     min-height: 44px;
   }
 
-  .app-header {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr);
-    grid-template-areas:
-      "brand title"
-      "actions actions";
-    align-items: center;
-    gap: 8px 10px;
-    padding: 10px;
-    border-radius: 18px;
-    max-width: none;
-  }
-
   .brand-mark {
     grid-area: brand;
     width: 48px;
@@ -6716,7 +6666,6 @@ body.side-panel-open .leaflet-top.leaflet-right {
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
 
   .header-actions {
     grid-area: actions;
@@ -6857,12 +6806,6 @@ body.side-panel-open .leaflet-top.leaflet-right {
   :root {
     --side-panel-top: calc(132px + var(--safe-top));
     --side-panel-bottom: calc(108px + var(--safe-bottom));
-  }
-
-  .app-header {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 7px 9px;
-    padding: 9px;
   }
 
   .brand-mark {
@@ -8480,6 +8423,19 @@ body.filters-open .timeline-toggle {
   }
 
   .app-header {
+    min-height: 0;
+    top: max(8px, var(--safe-top));
+    left: max(8px, var(--safe-left));
+    width: calc(100vw - 16px);
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-areas:
+    "brand title"
+    "actions actions";
+    align-items: center;
+    gap: 8px 10px;
+    padding: 10px;
+    max-width: none;
     border-radius: 12px;
   }
 
@@ -8999,6 +8955,9 @@ body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar
 
 @media (max-width: 430px) {
   .app-header {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 7px 9px;
+    padding: 9px;
     border-radius: var(--hm-radius-xl);
   }
 
