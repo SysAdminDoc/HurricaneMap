@@ -20,6 +20,7 @@ assert.match(dockerfile, /data\/metadata\.json/, 'healthcheck should verify a re
 for (const required of [
   'node_modules',
   '.git',
+  '.githooks',
   '.tmp-bundle',
   '.tmp-pw',
   'test-results',

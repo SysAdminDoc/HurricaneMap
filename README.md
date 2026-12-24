@@ -63,6 +63,8 @@ Fast non-browser verification:
 npm run build
 ```
 
+The `git config core.hooksPath .githooks` line under [Quick start](#quick-start) makes git run [`.githooks/pre-push`](.githooks/pre-push) before every push from that clone. It runs `npm run build` and then `npm run test:aria`, and nothing is pushed if either fails. Both test the files on disk, so commit or stash your changes first. Git keeps the setting per clone, and `npm ci` can't set it because `.npmrc` turns install scripts off.
+
 After changing anything under `data/`, re-stamp the derived artifacts:
 
 ```bash
@@ -163,6 +165,7 @@ git clone https://github.com/SysAdminDoc/HurricaneMap.git
 cd HurricaneMap
 npm ci
 npx playwright install
+git config core.hooksPath .githooks
 
 # Check NOAA for newer HURDAT2 source files.
 # Use --apply before preprocessing when a new revision is detected.
@@ -329,6 +332,7 @@ HurricaneMap/
 │       │   └── ...
 │       └── ...
 ├── schemas/                # published JSON Schema 2020-12 data contracts
+├── .githooks/pre-push      # runs the gates and the accessibility snapshots before a push
 ├── scripts/
 │   ├── refresh-hurdat2.mjs   # NOAA HURDAT2 detector/downloader for local refreshes
 │   ├── preprocess_hurdat2.py   # HURDAT2 parser + landfall attribution + stats roll-up

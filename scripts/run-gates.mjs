@@ -121,6 +121,7 @@ export const GATE_SCRIPTS = Object.freeze([
   'test:shared-probe',
   'test:panel-impacts',
   'test:release-gates',
+  'test:pre-push',
   'test:goes-realtime',
   'test:active-polling',
   'test:active-products',

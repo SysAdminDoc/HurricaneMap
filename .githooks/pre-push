@@ -1,0 +1,14 @@
+#!/bin/sh
+# Refuses a push while the release gates or the accessibility snapshots fail.
+# Turn it on once per clone: git config core.hooksPath .githooks
+
+# Git can hand a hook GIT_DIR and friends. Several gates run git themselves, one
+# of them in a scratch repository, and would be pointed back at this one.
+unset $(git rev-parse --local-env-vars)
+
+for script in build test:aria; do
+  if ! npm run "$script" </dev/null; then
+    echo "pre-push: npm run $script failed, so nothing was pushed." >&2
+    exit 1
+  fi
+done
