@@ -4,7 +4,7 @@
   "generator": {
     "name": "scripts/preprocess_hurdat2.py",
     "app_version": "1.11.1",
-    "source_commit": "fa89434466168ec2c6cb0811e81aedb9222e7915",
+    "source_commit": "6d63574633c7b248b55ad8ca6e5d21e09b5cb64d",
     "source_manifest": "data/hurdat2-sources.json",
     "runtime": "Python 3.12.10"
   },
@@ -261,9 +261,9 @@
       1851,
       2025
     ],
-    "storm_count": 593,
-    "landfall_event_count": 772,
-    "hurricane_landfall_count": 389,
+    "storm_count": 596,
+    "landfall_event_count": 780,
+    "hurricane_landfall_count": 394,
     "impact_row_count": 242,
     "basins": [
       "AL",
@@ -273,37 +273,37 @@
   "outputs": {
     "landfalls": {
       "path": "data/landfalls.json",
-      "size_bytes": 145131,
+      "size_bytes": 146717,
       "modified_utc": "2026-12-24T00:00:00Z",
-      "sha256": "e469873cc87de02d9fba607f1af63eae16154df1cf10cb41f1bf02ff0810f56c"
+      "sha256": "db25f0d66f1ccc5677708387c10eb0d860e483dcea08d571d5158ac4a9c16e7a"
     },
     "storms": {
       "path": "data/storms.json",
-      "size_bytes": 2286345,
+      "size_bytes": 2300196,
       "modified_utc": "2026-12-24T00:00:00Z",
-      "sha256": "434734c3b0ce252418917dc5fe0154a844eccfaffa7b1bbcb33d9d0da24833e3"
+      "sha256": "84f1d66270ade01e88d3c443f5cee1319573c09131c98f0fd10c3d42a757698e"
     },
     "storms_gzip": {
       "path": "data/storms.json.gz",
-      "size_bytes": 234039,
+      "size_bytes": 235677,
       "modified_utc": "2026-12-24T00:00:00Z",
-      "sha256": "cbd4def50caeecedc94f41f3f7a933ba3f4b872b20ce9c952ee011f93229fc36"
+      "sha256": "a9eb3748112fcf82e6ab7b5ec7016afddab33d81e4ba3136df9876c57eca4dc6"
     },
     "nearby_passes": {
       "path": "data/nearby-passes.json",
-      "size_bytes": 358028,
+      "size_bytes": 361891,
       "modified_utc": "2026-12-24T00:00:00Z",
-      "sha256": "5be2147b59e19212f7fb6d53ef0e97a89deee1f9e40ed5085ac7ed7dface9af6"
+      "sha256": "d4497045d0a4b3f0532848ea788809ff7bb7201a644c3f3b2815600db1c5b442"
     },
     "stats": {
       "path": "data/stats.json",
-      "size_bytes": 8367,
+      "size_bytes": 8523,
       "modified_utc": "2026-12-24T00:00:00Z",
-      "sha256": "2b022002a65eaf7f43586eb999c807cabffa6d28470f73083f76e0b73f2e350a"
+      "sha256": "a6833736f27d338798602181cbf76afa857ef4f478c4ef3babc57759ba4a43e2"
     }
   },
   "methodology": {
-    "explicit_landfall_marker": "HURDAT2 records with rec_id L inside or near U.S. state polygons.",
+    "explicit_landfall_marker": "HURDAT2 records with rec_id L inside a U.S. state or territory outline or within half a degree of one. In the U.S. Virgin Islands the record has to be within the rounding of its own position, and a record nearer one of the British Virgin Islands than any U.S. outline is left out.",
     "inferred_landfall_rule": "Storms without explicit U.S. L records are checked for TS+ water-to-land transitions against U.S. state polygons; HURDAT2 C (closest approach without a landfall) records and adjacent segments are excluded, as is any transition whose preceding fix is a landfall record outside the United States, because a centre already ashore cannot come ashore again. A storm that was ashore and is next placed within 0.05 degrees of land, the rounding of a track position, has not left. Wind and pressure are those of the last fix over water when the storm is weaker at the next one, and are interpolated when it is stronger. For 1976-1982 a landfall is never rated above the category AOML gives that state. Texas landfalls are dropped for the storms AOML marks as having made landfall over Mexico first.",
     "category_rule": "Saffir-Simpson category is computed from sustained wind in knots at U.S. landfall."
   }

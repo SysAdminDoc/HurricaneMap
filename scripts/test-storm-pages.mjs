@@ -171,6 +171,8 @@ for (const [storm, printed, held] of [
 }
 assert.match(methods, /storms\/erin-1995\/[^<]*">[^<]*<\/a> two rows for one landfall/, 'Erin 1995\'s second AOML row must be explained');
 assert.doesNotMatch(methods, /AOML landfalls with no match in the atlas/, 'the disagreement table must go when nothing disagrees');
+assert.match(methods, /<h2 id="islands">/, 'the methods page must say how islands and territories are counted');
+assert.match(methods, /Lenny in 1999 is left out/, 'Lenny\'s withdrawn St. Croix landfall must be explained');
 
 assert.ok(
   locations.includes('https://sysadmindoc.github.io/HurricaneMap/docs/VPAT.html'),

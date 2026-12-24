@@ -126,6 +126,7 @@
     "test:hurdat2-refresh": "node scripts/test-refresh-hurdat2.mjs",
     "test:preprocess-provenance": "node scripts/python.mjs scripts/test-preprocess-provenance.py",
     "test:aoml": "node scripts/python.mjs scripts/test_aoml_landfalls.py",
+    "test:landfall-attribution": "node scripts/python.mjs scripts/test_landfall_attribution.py",
     "test:notebook": "node scripts/python.mjs scripts/test-starter-notebook.py",
     "test:dependency-security": "node scripts/test-dependency-security.mjs",
     "test:layer-registry": "node scripts/test-layer-registry.mjs",

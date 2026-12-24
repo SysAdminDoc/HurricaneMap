@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at_utc": "2026-12-24T00:00:00Z",
-  "source_commit": "fa89434466168ec2c6cb0811e81aedb9222e7915",
+  "source_commit": "6d63574633c7b248b55ad8ca6e5d21e09b5cb64d",
   "catalog": {
     "basins": [
       "AL",
@@ -11,9 +11,9 @@
       1851,
       2025
     ],
-    "storm_count": 593,
-    "landfall_event_count": 772,
-    "hurricane_landfall_count": 389
+    "storm_count": 596,
+    "landfall_event_count": 780,
+    "hurricane_landfall_count": 394
   },
   "datasets": [
     {
@@ -56,12 +56,12 @@
       "value_status": "final",
       "availability": {
         "runnable": true,
-        "records": 772,
-        "storms": 593,
+        "records": 780,
+        "storms": 596,
         "frames": null,
         "advisories": null,
         "marks": null,
-        "detail": "593 final best-track storms; 772 landfall events, including 39 inferred events."
+        "detail": "596 final best-track storms; 780 landfall events, including 42 inferred events."
       },
       "distribution": [
         "core",
@@ -633,12 +633,12 @@
       "value_status": "final",
       "availability": {
         "runnable": true,
-        "records": 52,
+        "records": 53,
         "storms": null,
         "frames": null,
         "advisories": null,
         "marks": null,
-        "detail": "52 state and territory boundary features are bundled for spatial classification."
+        "detail": "53 state and territory boundary features are bundled for spatial classification."
       },
       "distribution": [
         "core",

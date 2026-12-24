@@ -134,7 +134,10 @@ export function estimatePopulationExposure(storm, options = {}) {
           ? area64
           : inferredInnerCoreAreaSqMi(area64, Number(record.wind || landfall.wind || 0), threshold.kt);
         if (footprintArea <= 0) continue;
-        const effectiveLandArea = footprintArea * landFactor;
+        const effectiveLandArea = Math.min(
+          footprintArea * landFactor,
+          ISLAND_LAND_AREA_SQMI[landfall.state] ?? Infinity,
+        );
         const exposed = effectiveLandArea * density;
         mergeStateExposure(byState, landfall.state, threshold.key, {
           people: exposed,
@@ -260,6 +263,17 @@ function recordsNearLandfall(records, landfall, windowHours) {
   if (withinWindow.length) return withinWindow;
   return enriched.slice(0, 2).filter(item => item.diff <= windowHours * 2).map(item => item.record);
 }
+
+// Land area of the states that are islands, in square miles (U.S. Census
+// Bureau, 2025 cartographic boundary file). A share of a wind field is a fair
+// stand-in for the land under it on a continent and not on an island: hurricane
+// winds 50 nautical miles wide cover three times the area of Puerto Rico, and
+// seventy times that of the U.S. Virgin Islands.
+const ISLAND_LAND_AREA_SQMI = {
+  'Hawaii': 6422.6,
+  'Puerto Rico': 3424.6,
+  'U.S. Virgin Islands': 134.4,
+};
 
 function landInteractionFactor(landfall) {
   const base = REGION_LAND_FACTORS[landfall.state] || 0.30;

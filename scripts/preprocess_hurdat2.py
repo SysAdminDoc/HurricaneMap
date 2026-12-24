@@ -548,7 +548,7 @@ def build_metadata(source_summaries, stats, outputs, generated_at, source_commit
         },
         "outputs": output_files,
         "methodology": {
-            "explicit_landfall_marker": "HURDAT2 records with rec_id L inside or near U.S. state polygons.",
+            "explicit_landfall_marker": "HURDAT2 records with rec_id L inside a U.S. state or territory outline or within half a degree of one. In the U.S. Virgin Islands the record has to be within the rounding of its own position, and a record nearer one of the British Virgin Islands than any U.S. outline is left out.",
             "inferred_landfall_rule": "Storms without explicit U.S. L records are checked for TS+ water-to-land transitions against U.S. state polygons; HURDAT2 C (closest approach without a landfall) records and adjacent segments are excluded, as is any transition whose preceding fix is a landfall record outside the United States, because a centre already ashore cannot come ashore again. A storm that was ashore and is next placed within 0.05 degrees of land, the rounding of a track position, has not left. Wind and pressure are those of the last fix over water when the storm is weaker at the next one, and are interpolated when it is stronger. For 1976-1982 a landfall is never rated above the category AOML gives that state. Texas landfalls are dropped for the storms AOML marks as having made landfall over Mexico first.",
             "category_rule": "Saffir-Simpson category is computed from sustained wind in knots at U.S. landfall.",
         },
@@ -681,12 +681,34 @@ def point_segment_distance_km(lat, lon, start, end) -> float:
     return abs(cross_track) * EARTH_R_KM
 
 
+def rounding_reach_km(lat: float) -> float:
+    """How far a position stated to a tenth of a degree can be from the true one.
+
+    Half a tenth in each direction, so the far corner of that box.
+    """
+    half = 0.05 * KM_PER_DEGREE
+    return math.hypot(half, half * math.cos(math.radians(lat)))
+
+
+# States drawn island by island, where "near the outline" has to mean "on the
+# island". The half degree below was chosen for mainland outlines generalised
+# to a few dozen points, where it bridges a bay the polygon cuts across. Around
+# St. Croix it reaches 55 km of open water: Lenny 1999 has a landfall record at
+# 17.4N 64.8W, 32 km south of the island, and NHC revised its report on 13 May
+# 2026 "to remove erroneous St. Croix landfall" (the centre was "about 18 n mi
+# south of St. Croix" and its strongest winds "did not occur over land"). The
+# February 2026 HURDAT2 file still carries that L. So here a record belongs to
+# the territory only if rounding alone could have moved it off the island.
+ISLAND_TERRITORIES = frozenset({"U.S. Virgin Islands"})
+
+
 def nearest_state(lon: float, lat: float, states, max_deg: float = 0.5):
     """Return (state_name, distance_km) for the closest US state polygon edge.
     If no state is within the equivalent max_deg radius, return (None, None).
     Tries PIP first (returns 0 distance), else samples polygon edges."""
     best = None
     best_d = max_deg * KM_PER_DEGREE
+    island_reach = rounding_reach_km(lat)
     # `best_d` is a distance in kilometres, so the box that rejects candidates
     # early has to be one too. A degree of longitude is shorter than a degree of
     # latitude everywhere but the equator, so a plain `max_deg` in longitude
@@ -702,6 +724,7 @@ def nearest_state(lon: float, lat: float, states, max_deg: float = 0.5):
             continue
         if lat < mlat - max_deg or lat > Mlat + max_deg:
             continue
+        reach = island_reach if st["name"] in ISLAND_TERRITORIES else math.inf
         for poly in st["polys"]:
             if point_in_polygon(lon, lat, poly):
                 return st["name"], 0.0
@@ -711,10 +734,62 @@ def nearest_state(lon: float, lat: float, states, max_deg: float = 0.5):
                     ax, ay = ring[i]
                     bx, by = ring[i + 1]
                     d = point_segment_distance_km(lat, lon, [ax, ay], [bx, by])
-                    if d < best_d:
+                    if d < best_d and d <= reach:
                         best_d = d
                         best = st["name"]
     return (best, best_d) if best else (None, None)
+
+
+# Foreign islands that sit within reach of a state outline, each named by a
+# point on it. A marked landfall goes to the nearest land, and beside the U.S.
+# Virgin Islands the nearest land is not always American: Tortola is 3 km from
+# St. John, and Jost Van Dyke is 51 km from Culebra, inside the half degree a
+# Puerto Rico landfall is allowed.
+#
+# This is a list and not a rule on purpose. "Every island of the land mask that
+# no state outline touches" was tried first and is wrong 150 times over: the
+# state outlines are generalised and leave out Padre Island, the Outer Banks,
+# Nantucket and the Chandeleurs, so that rule called all of them foreign and
+# would have refused the landfalls on them.
+FOREIGN_NEIGHBOURS = (
+    ("Tortola", -64.62, 18.43),
+    ("Virgin Gorda", -64.40, 18.48),
+    ("Anegada", -64.33, 18.73),
+    ("Jost Van Dyke", -64.75, 18.445),
+    ("Peter Island", -64.585, 18.35),
+)
+
+
+def load_foreign_islands(land_and_islands):
+    """The outline of each island in FOREIGN_NEIGHBOURS, from the land mask."""
+    foreign = []
+    for name, lon, lat in FOREIGN_NEIGHBOURS:
+        ring = next((ring for ring in land_and_islands["islands"] if point_in_ring(lon, lat, ring)), None)
+        if ring is None:
+            raise SystemExit(f"the land mask has no island at {lat}N {-lon}W, where {name} is")
+        lons = [x for x, _ in ring]
+        lats = [y for _, y in ring]
+        foreign.append({"name": name, "ring": ring, "bbox": (min(lons), min(lats), max(lons), max(lats))})
+    return foreign
+
+
+def foreign_island_nearer_than(lon: float, lat: float, foreign_islands, distance_km: float) -> bool:
+    """Whether some foreign island is nearer this position than `distance_km`."""
+    lat_margin = distance_km / KM_PER_DEGREE
+    lon_margin = lat_margin / max(math.cos(math.radians(lat)), 0.1)
+    for island in foreign_islands:
+        mlon, mlat, Mlon, Mlat = island["bbox"]
+        if lon < mlon - lon_margin or lon > Mlon + lon_margin:
+            continue
+        if lat < mlat - lat_margin or lat > Mlat + lat_margin:
+            continue
+        ring = island["ring"]
+        if point_in_ring(lon, lat, ring):
+            return True
+        for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]]):
+            if point_segment_distance_km(lat, lon, [ax, ay], [bx, by]) < distance_km:
+                return True
+    return False
 
 
 # How far outside the United States a water-to-land crossing may be and still
@@ -844,6 +919,44 @@ def first_crossing(wet, dry, is_land):
     return high, lon, lat
 
 
+def outline_landfalls(wet, dry, state_of):
+    """Each state a segment comes ashore in, in order, where outlines are the coast.
+
+    Returns (fraction, lon, lat, state) for every step from water into a state
+    the segment has not already come ashore in. Walking from one state straight
+    into the next is crossing a state line and not a landfall, and coming
+    ashore twice in one state is one landfall, as it is for `first_crossing`.
+
+    `state_of(lon, lat)` names the state at a position, or None over water.
+    """
+    span = math.hypot(dry["lon"] - wet["lon"], dry["lat"] - wet["lat"])
+    steps = min(4000, max(64, int(span / (LAND_MASK_TOLERANCE_DEGREES / 2)) + 1))
+
+    def at_fraction(fraction):
+        return (
+            wet["lon"] + (dry["lon"] - wet["lon"]) * fraction,
+            wet["lat"] + (dry["lat"] - wet["lat"]) * fraction,
+        )
+
+    landfalls = []
+    ashore_in = set()
+    previous = state_of(*at_fraction(0.0))
+    for step in range(1, steps + 1):
+        state = state_of(*at_fraction(step / steps))
+        if state and previous is None and state not in ashore_in:
+            low, high = (step - 1) / steps, step / steps
+            for _ in range(24):
+                mid = (low + high) / 2
+                if state_of(*at_fraction(mid)) == state:
+                    high = mid
+                else:
+                    low = mid
+            ashore_in.add(state)
+            landfalls.append((high, *at_fraction(high), state))
+        previous = state
+    return landfalls
+
+
 def landfall_crossing(track, index, mask):
     """Where the storm came ashore, for a fix it is still ashore from.
 
@@ -964,20 +1077,33 @@ def hold_to_rating(landfall, rating):
         landfall["category"] = rating
 
 
-def is_us_landfall_record(rec, states) -> bool:
-    """Whether a HURDAT2 landfall record is a landfall on the United States.
+def us_landfall_state(rec, states, foreign_islands):
+    """The state a HURDAT2 landfall record came ashore in, or None.
 
-    The same three tests the explicit-landfall path makes, in one place, so the
-    inference can ask the question the other half of this file already answers.
+    None is every other answer: not a landfall record, not near the United
+    States, on the Tamaulipas coast, or nearer one of the British Virgin
+    Islands than any state.
     """
     if rec.get("rec") != "L":
-        return False
+        return None
     if not in_us_bbox(rec["lon"], rec["lat"]):
-        return False
+        return None
     if on_known_foreign_coast(rec["lon"], rec["lat"]):
-        return False
-    state, _ = nearest_state(rec["lon"], rec["lat"], states)
-    return bool(state)
+        return None
+    state, distance = nearest_state(rec["lon"], rec["lat"], states)
+    if not state:
+        return None
+    if distance > 0 and foreign_island_nearer_than(rec["lon"], rec["lat"], foreign_islands, distance):
+        return None
+    return state
+
+
+def is_us_landfall_record(rec, states, foreign_islands=()) -> bool:
+    """Whether a HURDAT2 landfall record is a landfall on the United States.
+
+    The question the explicit-landfall path answers, asked by the inference.
+    """
+    return us_landfall_state(rec, states, foreign_islands) is not None
 
 
 def on_known_foreign_coast(lon: float, lat: float) -> bool:
@@ -1306,7 +1432,7 @@ def nearby_runs(track, cells, mask):
     return encoded
 
 
-def infer_landfall_candidates(track, states, basin, mask):
+def infer_landfall_candidates(track, states, basin, mask, foreign_islands=()):
     """Find TS+ water-to-land candidates without promoting HURDAT2 C records.
 
     HURDAT2's ``C`` identifier means closest approach to a coast without a
@@ -1385,7 +1511,7 @@ def infer_landfall_candidates(track, states, basin, mask):
         # Only the fix immediately before counts.  Reaching further back would
         # catch Allen 1980, which came ashore on the Yucatan days earlier, went
         # back over the Gulf and then made a real Texas landfall.
-        came_ashore_abroad = a.get("rec") == "L" and not is_us_landfall_record(a, states)
+        came_ashore_abroad = a.get("rec") == "L" and not is_us_landfall_record(a, states, foreign_islands)
 
         # Direct entry on a synoptic point.
         if here_state and not prev_state and not came_ashore_abroad:
@@ -1394,10 +1520,22 @@ def infer_landfall_candidates(track, states, basin, mask):
                 # The mask does not call this fix land, or the track began
                 # ashore. The state's own outline is then the only coast there
                 # is, which is always the case for an island.
-                fraction, lon, lat = first_crossing(
-                    a, b, lambda lon, lat: state_at_point(lon, lat, states) is not None,
-                )
-                append_crossing(a, b, fraction, lon, lat, here_state)
+                #
+                # The first outline on the way is not always the one this fix
+                # is in. The 1867 hurricane crossed St. Thomas two and a half
+                # hours before it reached Puerto Rico, inside one six-hour
+                # step: two landfalls, and the first is not Puerto Rico's.
+                ashore = outline_landfalls(a, b, lambda lon, lat: state_at_point(lon, lat, states))
+                if ashore:
+                    for fraction, lon, lat, state in ashore:
+                        append_crossing(a, b, fraction, lon, lat, state)
+                else:
+                    # Every sample read as water although this fix is in a
+                    # state, so the crossing sits inside the final step.
+                    fraction, lon, lat = first_crossing(
+                        a, b, lambda lon, lat: state_at_point(lon, lat, states) is not None,
+                    )
+                    append_crossing(a, b, fraction, lon, lat, here_state)
             elif not crossing_is_outside_the_us(crossing["lon"], crossing["lat"], states):
                 # The state is the one whose coast it crossed, not the one the
                 # next fix is over: Frederic 1979 came ashore in Alabama and was
@@ -1464,6 +1602,7 @@ def main():
     print(f"Loaded {len(states)} state/territory polygons.", file=sys.stderr)
     land_mask, land_and_islands = load_land_mask()
     print(f"Land mask: {len(land_mask['ring'])} coastline vertices, {len(land_and_islands['islands'])} islands.", file=sys.stderr)
+    foreign_islands = load_foreign_islands(land_and_islands)
     mexico_first_storms = load_mexico_first_storms()
     print(f"AOML records {len(mexico_first_storms)} storms as coming ashore in Mexico before Texas.", file=sys.stderr)
 
@@ -1495,13 +1634,7 @@ def main():
             update_source_summary(source_summary, storm)
             us_landfalls = []
             for rec in storm["track"]:
-                if rec["rec"] != "L":
-                    continue
-                if not in_us_bbox(rec["lon"], rec["lat"]):
-                    continue
-                if on_known_foreign_coast(rec["lon"], rec["lat"]):
-                    continue
-                state, d = nearest_state(rec["lon"], rec["lat"], record_states)
+                state = us_landfall_state(rec, record_states, foreign_islands)
                 if not state:
                     continue
                 us_landfalls.append({
@@ -1520,7 +1653,7 @@ def main():
                 us_landfalls = [lf for lf in us_landfalls if lf["state"] != "Texas"]
 
             if not us_landfalls:
-                us_landfalls = infer_landfall_candidates(storm["track"], states, storm["basin"], land_mask)
+                us_landfalls = infer_landfall_candidates(storm["track"], states, storm["basin"], land_mask, foreign_islands)
                 for lf in us_landfalls:
                     hold_to_rating(lf, state_ratings.get((storm["year"], storm["name"], lf["state"])))
                 if storm["id"] in mexico_first_storms:
@@ -1631,7 +1764,7 @@ def main():
         "Louisiana", "Maine", "Maryland", "Massachusetts", "Mississippi",
         "New Hampshire", "New Jersey", "New York", "North Carolina",
         "Pennsylvania", "Puerto Rico", "Rhode Island", "South Carolina",
-        "Texas", "Virginia", "District of Columbia",
+        "Texas", "U.S. Virgin Islands", "Virginia", "District of Columbia",
     ]
     states_with_hurricane_landfall = {
         lf["state"] for lf in landfall_events if lf["category"] >= 1

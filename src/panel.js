@@ -538,6 +538,7 @@ const STATE_TO_CITY = {
   'Maine': 'Boston, MA',
   'Hawaii': 'Honolulu, HI',
   'Puerto Rico': 'San Juan, PR',
+  'U.S. Virgin Islands': 'San Juan, PR',
 };
 
 function pickDefaultCity(storm) {

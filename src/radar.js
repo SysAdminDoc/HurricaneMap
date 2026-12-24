@@ -155,7 +155,7 @@ export async function getStormRadarFrames(stormId) {
 
 function regionFor(landfall) {
   if (landfall.state === 'Hawaii') return 'hicomp';
-  if (landfall.state === 'Puerto Rico') return 'prcomp';
+  if (landfall.state === 'Puerto Rico' || landfall.state === 'U.S. Virgin Islands') return 'prcomp';
   return 'uscomp';
 }
 

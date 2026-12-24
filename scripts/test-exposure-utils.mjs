@@ -41,6 +41,32 @@ assert.ok(donna, 'Donna 1960 should exist');
 const donnaExposure = estimatePopulationExposure(donna, { stateDensities });
 assert.equal(donnaExposure.available, false, 'pre-radii storms should report exposure unavailable');
 
+// An island has only so much land for the wind to be over. Before the cap,
+// Maria's hurricane winds were counted over 1.8 times the area of Puerto Rico.
+const maria = storms.find(storm => storm.id === 'AL152017');
+assert.ok(maria, 'Maria 2017 should exist');
+const mariaExposure = estimatePopulationExposure(maria, { stateDensities });
+assert.equal(mariaExposure.available, true, 'Maria should have a population exposure estimate');
+assert.ok(
+  mariaExposure.exposed.cat1 <= 3424.6 * stateDensities['Puerto Rico'] + 1,
+  `Maria's exposure of ${Math.round(mariaExposure.exposed.cat1)} is more people than Puerto Rico's land can hold`,
+);
+
+assert.ok(stateDensities['U.S. Virgin Islands'] > 600, 'state density index should read the U.S. Virgin Islands');
+const ernesto = storms.find(storm => storm.id === 'AL052024');
+assert.ok(ernesto, 'Ernesto 2024 should exist, for its landfall on St. John');
+assert.deepEqual(ernesto.us_landfalls.map(landfall => landfall.state), ['U.S. Virgin Islands']);
+const ernestoExposure = estimatePopulationExposure(
+  { ...ernesto, us_landfalls: [{ ...ernesto.us_landfalls[0], wind: 70, category: 1 }] },
+  { stateDensities },
+);
+if (ernestoExposure.available) {
+  assert.ok(
+    ernestoExposure.exposed.cat1 <= 134.4 * stateDensities['U.S. Virgin Islands'] + 1,
+    `${Math.round(ernestoExposure.exposed.cat1)} people is more than live in the U.S. Virgin Islands`,
+  );
+}
+
 const fullCircle64 = windRadiiAreaSqMi([10, 10, 10, 10]);
 assert.ok(Math.abs(fullCircle64 - Math.PI * 100 * 1.324293337) < 0.001, 'wind-radii area should sum four quadrant arcs');
 assert.equal(inferredInnerCoreAreaSqMi(fullCircle64, 82, 83), 0, 'Cat-2 area should be zero below Cat-2 threshold');

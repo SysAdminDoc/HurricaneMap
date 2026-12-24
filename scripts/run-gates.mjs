@@ -114,6 +114,7 @@ export const GATE_SCRIPTS = Object.freeze([
   'test:hurdat2-refresh',
   'test:preprocess-provenance',
   'test:aoml',
+  'test:landfall-attribution',
   'test:notebook',
   'test:dependency-security',
   'test:layer-registry',

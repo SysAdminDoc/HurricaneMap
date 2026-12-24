@@ -9861,7 +9861,7 @@
       }
     ],
     "inferred": {
-      "candidate_count": 39,
+      "candidate_count": 42,
       "hurricane_strength_candidate_count": 7,
       "scoreable_candidate_count": 7,
       "unscoreable_candidate_count": 0,

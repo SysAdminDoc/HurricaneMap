@@ -1279,6 +1279,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://sysadmindoc.github.io/HurricaneMap/states/u-s-virgin-islands/</loc>
+    <lastmod>2026-09-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://sysadmindoc.github.io/HurricaneMap/states/virginia/</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>yearly</changefreq>
@@ -1682,6 +1688,12 @@
   </url>
   <url>
     <loc>https://sysadmindoc.github.io/HurricaneMap/storms/milton-2024/</loc>
+    <lastmod>2026-09-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://sysadmindoc.github.io/HurricaneMap/storms/ernesto-2024/</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
@@ -3751,6 +3763,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://sysadmindoc.github.io/HurricaneMap/storms/al041931/</loc>
+    <lastmod>2026-09-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://sysadmindoc.github.io/HurricaneMap/storms/al021930/</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>yearly</changefreq>
@@ -4430,6 +4448,12 @@
   </url>
   <url>
     <loc>https://sysadmindoc.github.io/HurricaneMap/storms/al051894/</loc>
+    <lastmod>2026-09-29</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://sysadmindoc.github.io/HurricaneMap/storms/al061894/</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>

@@ -42,7 +42,11 @@ const STORM_EVENT_STATES = Object.freeze(new Set([
   'Florida', 'Georgia', 'Hawaii', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts',
   'Mississippi', 'New Hampshire', 'New Jersey', 'New York', 'North Carolina',
   'Pennsylvania', 'Rhode Island', 'South Carolina', 'Texas', 'Virginia', 'Puerto Rico',
+  'U.S. Virgin Islands',
 ]));
+
+// What the Storm Events form calls a state, where that is not the atlas's name.
+const STORM_EVENT_STATE_LABELS = Object.freeze({ 'U.S. Virgin Islands': 'Virgin Islands' });
 
 // NCEI replaced the Storm Events jsp with a client-rendered app. Verified on
 // 2026-09-05: the legacy `listevents.jsp` query, the current `?eventType=...`
@@ -78,7 +82,8 @@ export function tornadoSearchHint(storm) {
   const window = stormEventsWindow(storm);
   if (!window) return null;
   const day = date => date.toISOString().slice(0, 10);
-  return { states: window.states.join(', '), from: day(window.start), to: day(window.end) };
+  const states = window.states.map(state => STORM_EVENT_STATE_LABELS[state] || state);
+  return { states: states.join(', '), from: day(window.start), to: day(window.end) };
 }
 
 function parseLegacyDeaths(value) {
