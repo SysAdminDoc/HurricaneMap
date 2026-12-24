@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
+from preprocess_hurdat2 import ATL_FILE, parse_hurdat2
 from preprocess_hurdat2 import haversine_km as shared_haversine_km
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -296,6 +297,99 @@ def parse_records(text: str) -> list[dict]:
     return records
 
 
+def hurdat2_landfalls() -> dict[str, dict]:
+    """Every landfall record in the Atlantic HURDAT2 file, by storm."""
+    storms = {}
+    for storm in parse_hurdat2(ATL_FILE, "AL"):
+        marked = [rec for rec in storm["track"] if rec["rec"] == "L"]
+        if marked:
+            storms[storm["id"]] = {"name": storm["name"], "year": storm["year"], "landfalls": marked}
+    return storms
+
+
+def within_matching_window(a: dict, b: dict) -> bool:
+    """Whether two positioned records are the same event by the scoring rule."""
+    first = datetime.fromisoformat(a["t"].replace("Z", "+00:00"))
+    second = datetime.fromisoformat(b["t"].replace("Z", "+00:00"))
+    hours = abs((first - second).total_seconds()) / 3600
+    return hours <= MATCH_TIME_HOURS and haversine_km(a, b) <= MATCH_DISTANCE_KM
+
+
+def same_place(row: dict, rec: dict) -> bool:
+    """The same position to the tenth of a degree both sources state."""
+    return abs(row["lat"] - rec["lat"]) < 0.05 and abs(row["lon"] - rec["lon"]) < 0.05
+
+
+def reconcile_with_hurdat2(records: list[dict], storms: dict[str, dict]) -> None:
+    """Pair a row whose number or date finds no HURDAT2 landfall with the one it describes.
+
+    Three rows of AOML's table carry a slip. Idalia
+    2023 is numbered 9, which is Harold. Nicholas 2021 is dated September 29,
+    fifteen days after it came ashore, and the 1947 Fort Lauderdale hurricane a
+    day early. Each was scored as a landfall the atlas missed, and the methods
+    page named Harold for Idalia's landfall.
+
+    A row is touched only when HURDAT2 marks no landfall for its storm inside
+    the matching window, and only when exactly one HURDAT2 landfall has the
+    row's position and its hour and minute: on another storm of that name and
+    year, or on another date of the same storm. A real disagreement about
+    where or when a storm came ashore has neither, and is left to be counted.
+
+    The row then takes HURDAT2's number or date, and `correction` keeps what
+    AOML printed.
+    """
+    for row in records:
+        if not row["direct_landfall"] or row.get("lat") is None or row.get("lon") is None:
+            continue
+        storm = storms.get(row["storm_id"])
+        if storm and any(within_matching_window(row, rec) for rec in storm["landfalls"]):
+            continue
+        name = (row["name"] or "").upper()
+        renumbered = [
+            storm_id for storm_id, other in storms.items()
+            if name and other["year"] == row["year"] and other["name"].upper() == name and storm_id != row["storm_id"]
+            and any(rec["t"] == row["t"] and same_place(row, rec) for rec in other["landfalls"])
+        ]
+        redated = [
+            rec["t"] for rec in (storm["landfalls"] if storm and name in ("", storm["name"].upper()) else [])
+            if rec["t"][11:] == row["t"][11:] and rec["t"][:4] == row["t"][:4] and same_place(row, rec)
+        ]
+        if len(renumbered) == 1:
+            number = int(renumbered[0][2:4])
+            row["correction"] = {"field": "storm_number", "aoml": row["storm_number"], "hurdat2": number}
+            row["storm_number"], row["storm_id"] = number, renumbered[0]
+        elif len(redated) == 1:
+            row["correction"] = {"field": "date", "aoml": row["t"][:10], "hurdat2": redated[0][:10]}
+            row["t"] = redated[0]
+        else:
+            continue
+        stamp = row["t"][:16].replace("-", "").replace("T", "").replace(":", "")
+        row["id"] = f"{row['storm_id']}-{stamp}-{row['lat']:.1f}-{row['lon']:.1f}"
+
+
+def before_landfall_rows(records: list[dict]) -> list[tuple[dict, dict]]:
+    """Rows marked % whose landfall the table lists too, each with that landfall.
+
+    The % marker means the strongest winds reached the coast well before the
+    centre did. Four of the five rows that carry it are the storm's only row.
+    Erin 1995 has two: 85 kt at 1330Z and the landfall itself at 1600Z, 46 km
+    on. Those are one landfall described twice, and scoring both asked the
+    atlas for a landfall that did not happen.
+    """
+    positioned = [row for row in records if row["direct_landfall"] and row.get("lat") is not None and row.get("lon") is not None]
+    pairs = []
+    for row in positioned:
+        if "%" not in row["markers"]:
+            continue
+        landfall = next((
+            other for other in positioned
+            if other["storm_id"] == row["storm_id"] and "%" not in other["markers"] and within_matching_window(row, other)
+        ), None)
+        if landfall:
+            pairs.append((row, landfall))
+    return pairs
+
+
 def parse_state_ratings(value: str) -> list[dict]:
     """``FL, SE2, NE2; I-GA, 2`` as one rating per state, the highest in it."""
     ratings = []
@@ -421,10 +515,13 @@ def build_validation(records: list[dict], state_reference: dict) -> dict:
 
     start_year, end_year = scored_year_span(records)
     in_scope = lambda row: start_year <= row.get("year", 0) <= end_year
+    before_landfall = before_landfall_rows(records)
+    described_twice = {id(row) for row, _ in before_landfall}
     truth = [
         row for row in records
         if in_scope(row)
         and row["direct_landfall"]
+        and id(row) not in described_twice
         and (row["category"] or 0) >= GROUND_TRUTH_MIN_CATEGORY
         and row.get("lat") is not None
         and row.get("lon") is not None
@@ -518,6 +615,30 @@ def build_validation(records: list[dict], state_reference: dict) -> dict:
         },
         "per_decade": per_decade,
         "missed_reference_rows": missed,
+        "corrected_reference_rows": [
+            {
+                "storm_id": row["storm_id"],
+                "name": row["name"],
+                "year": row["year"],
+                "t": row["t"],
+                "category": row["category"],
+                "states_affected": row["states_affected"],
+                **row["correction"],
+            }
+            for row in records if row.get("correction")
+        ],
+        "before_landfall_rows": [
+            {
+                "storm_id": row["storm_id"],
+                "name": row["name"],
+                "year": row["year"],
+                "t": row["t"],
+                "category": row["category"],
+                "states_affected": row["states_affected"],
+                "landfall_t": landfall["t"],
+            }
+            for row, landfall in before_landfall
+        ],
         "inferred": {
             "candidate_count": len(inferred),
             "hurricane_strength_candidate_count": len(inferred_hurricane),
@@ -544,6 +665,7 @@ def build_payload(raw: bytes, state_raw: bytes, generated_at: str) -> dict:
     text = raw.decode(ENCODING)
     source = source_metadata(text, raw)
     records = parse_records(text)
+    reconcile_with_hurdat2(records, hurdat2_landfalls())
     state_reference = build_state_reference(state_raw, source["coverage_year_ranges"])
     return {
         "schema_version": 1,
@@ -560,6 +682,8 @@ def build_payload(raw: bytes, state_raw: bytes, generated_at: str) -> dict:
             },
             "direct_landfall_rule": "Rows marked * or # are retained but excluded from direct-landfall ground-truth scoring.",
             "storm_id_rule": "AL plus the two-digit storm number and four-digit calendar year, matching HURDAT2 identifiers.",
+            "correction_rule": "A row whose storm number or date finds no HURDAT2 landfall inside the matching window is paired with the one HURDAT2 landfall at the same position, hour and minute, on another storm of that name and year or another date of the same storm. The row takes HURDAT2's value and `correction` keeps AOML's.",
+            "before_landfall_rule": "A row marked % is left out of the ground truth when the table lists the same storm's landfall inside the matching window: the two rows describe one landfall.",
         },
         "records": records,
         "state_reference": state_reference,

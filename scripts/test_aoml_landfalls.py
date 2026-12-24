@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 
-from build_aoml_landfalls import OUTPUT_PATH, SOURCE_PATH, check_payload, parse_records
+from build_aoml_landfalls import (
+    OUTPUT_PATH, SOURCE_PATH, before_landfall_rows, check_payload, parse_records, reconcile_with_hurdat2,
+)
 from preprocess_hurdat2 import hold_to_rating, infer_landfall_candidates
 
 
@@ -32,8 +34,8 @@ assert scope["minimum_category"] == 1
 detected = validation["detected"]
 # 1976-1982 is scored by state below, so its landfalls are not counted here.
 assert detected["record_count"] == 369, detected
-assert validation["ground_truth"]["record_count"] == 359, validation["ground_truth"]
-assert detected["matched_count"] == 355, detected
+assert validation["ground_truth"]["record_count"] == 358, validation["ground_truth"]
+assert detected["matched_count"] == 358, detected
 
 # Floors, not equalities: a HURDAT2 refresh moves the counts, and this has to
 # fail when the atlas gets worse rather than whenever it changes at all.
@@ -48,8 +50,72 @@ assert all(row["recall"] is None or row["recall"] >= 0.8 for row in per_decade),
 
 # Every unmatched reference row is named, so a person can go and look at it.
 missed = validation["missed_reference_rows"]
-assert len(missed) == validation["ground_truth"]["record_count"] - detected["matched_count"] == 4, len(missed)
+assert len(missed) == validation["ground_truth"]["record_count"] - detected["matched_count"] == 0, len(missed)
 assert all(row["storm_id"] and row["year"] and row["t"] for row in missed), missed[:3]
+
+# Three rows carry a slip of the pen, and each is paired with the HURDAT2
+# landfall at the same position, hour and minute. Before this they were three of
+# the atlas's misses, and the methods page named Harold for Idalia's landfall.
+corrected = {(row["storm_id"], row["field"]): (row["aoml"], row["hurdat2"]) for row in validation["corrected_reference_rows"]}
+assert corrected == {
+    ("AL102023", "storm_number"): (9, 10),
+    ("AL142021", "date"): ("2021-09-29", "2021-09-14"),
+    ("AL041947", "date"): ("1947-09-16", "1947-09-17"),
+}, corrected
+assert not any(row["storm_id"] == "AL092023" for row in payload["records"]), "Idalia's row is still filed under Harold"
+idalia = next(row for row in payload["records"] if row["name"] == "Idalia")
+assert idalia["storm_id"] == "AL102023" and idalia["id"].startswith("AL102023-202308301145"), idalia
+assert sum(1 for row in payload["records"] if row.get("correction")) == 3
+
+# Erin 1995 has a row for its strongest winds and a row for its landfall two and
+# a half hours later. One landfall, so one row of ground truth.
+assert [(row["name"], row["t"], row["landfall_t"]) for row in validation["before_landfall_rows"]] == [
+    ("Erin", "1995-08-03T13:30:00Z", "1995-08-03T16:00:00Z"),
+], validation["before_landfall_rows"]
+
+
+def aoml_row(storm_id, name, t, lat, lon, markers=()):
+    return {
+        "id": "as-printed", "storm_id": storm_id, "storm_number": int(storm_id[2:4]), "name": name,
+        "year": int(t[:4]), "t": t, "lat": lat, "lon": lon, "markers": list(markers), "direct_landfall": True,
+    }
+
+
+def marked(t, lat, lon):
+    return {"rec": "L", "t": t, "lat": lat, "lon": lon}
+
+
+best_track = {
+    "AL012030": {"name": "ALEX", "year": 2030, "landfalls": [marked("2030-07-01T06:00:00Z", 28.0, -96.5)]},
+    "AL022030": {"name": "BONNIE", "year": 2030, "landfalls": [marked("2030-08-10T11:45:00Z", 29.9, -83.6)]},
+    "AL032030": {"name": "COLIN", "year": 2030, "landfalls": [marked("2030-09-14T05:30:00Z", 28.7, -95.7)]},
+    "AL042030": {"name": "DANIELLE", "year": 2030, "landfalls": [
+        marked("2030-09-20T05:30:00Z", 30.0, -88.0), marked("2030-09-22T05:30:00Z", 30.0, -88.0),
+    ]},
+}
+wrong_number = aoml_row("AL012030", "Bonnie", "2030-08-10T11:45:00Z", 29.9, -83.6)
+wrong_date = aoml_row("AL032030", "Colin", "2030-09-29T05:30:00Z", 28.7, -95.7)
+# A real disagreement: HURDAT2 has the landfall somewhere else, and nothing at
+# this position. It has to stay a miss.
+elsewhere = aoml_row("AL032030", "Colin", "2030-09-29T05:30:00Z", 30.9, -95.7)
+# Inside the window already, so there is nothing to pair.
+close_enough = aoml_row("AL012030", "Alex", "2030-07-01T09:00:00Z", 28.2, -96.4)
+# Two landfalls at that place and hour: no way to say which the row meant.
+ambiguous = aoml_row("AL042030", "Danielle", "2030-09-29T05:30:00Z", 30.0, -88.0)
+rows = [wrong_number, wrong_date, elsewhere, close_enough, ambiguous]
+reconcile_with_hurdat2(rows, best_track)
+assert wrong_number["storm_id"] == "AL022030" and wrong_number["storm_number"] == 2, wrong_number
+assert wrong_number["correction"] == {"field": "storm_number", "aoml": 1, "hurdat2": 2}, wrong_number
+assert wrong_number["id"] == "AL022030-203008101145-29.9--83.6", wrong_number["id"]
+assert wrong_date["t"] == "2030-09-14T05:30:00Z", wrong_date
+assert wrong_date["correction"] == {"field": "date", "aoml": "2030-09-29", "hurdat2": "2030-09-14"}, wrong_date
+for untouched in (elsewhere, close_enough, ambiguous):
+    assert "correction" not in untouched and untouched["id"] == "as-printed", untouched
+
+before = aoml_row("AL012030", "Alex", "2030-07-01T03:30:00Z", 27.8, -96.2, markers="%")
+landfall = aoml_row("AL012030", "Alex", "2030-07-01T06:00:00Z", 28.0, -96.5)
+alone = aoml_row("AL032030", "Colin", "2030-09-14T05:30:00Z", 28.7, -95.7, markers="%")
+assert before_landfall_rows([before, landfall, alone]) == [(before, landfall)]
 
 # HURDAT2 marks no landfalls for 1976-1982 and the detailed table skips those
 # years, so the inferred ones are scored against AOML's category per state.

@@ -215,6 +215,35 @@
         },
         "direct_landfall": {
           "type": "boolean"
+        },
+        "correction": {
+          "type": "object",
+          "required": [
+            "field",
+            "aoml",
+            "hurdat2"
+          ],
+          "properties": {
+            "field": {
+              "enum": [
+                "storm_number",
+                "date"
+              ]
+            },
+            "aoml": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            },
+            "hurdat2": {
+              "type": [
+                "integer",
+                "string"
+              ]
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -292,6 +321,14 @@
           "minLength": 1
         },
         "storm_id_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "correction_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before_landfall_rule": {
           "type": "string",
           "minLength": 1
         }
@@ -714,6 +751,124 @@
                 "items": {
                   "type": "string"
                 }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "corrected_reference_rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "storm_id",
+              "name",
+              "year",
+              "t",
+              "category",
+              "states_affected",
+              "field",
+              "aoml",
+              "hurdat2"
+            ],
+            "properties": {
+              "storm_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "year": {
+                "type": "integer"
+              },
+              "t": {
+                "type": "string",
+                "minLength": 1
+              },
+              "category": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "states_affected": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "field": {
+                "enum": [
+                  "storm_number",
+                  "date"
+                ]
+              },
+              "aoml": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "hurdat2": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "before_landfall_rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "storm_id",
+              "name",
+              "year",
+              "t",
+              "category",
+              "states_affected",
+              "landfall_t"
+            ],
+            "properties": {
+              "storm_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "year": {
+                "type": "integer"
+              },
+              "t": {
+                "type": "string",
+                "minLength": 1
+              },
+              "category": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "states_affected": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "landfall_t": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "additionalProperties": false

@@ -155,6 +155,23 @@ assert.equal(
   storms.length + COASTAL_CITIES.length + countyCount + seasonCount + decadeCount + stateCount + 10,
   'sitemap must list the site, the five listings, the catalog, the conformance report, the methods page, every storm, city, county, season, decade and state',
 );
+// The methods page pairs AOML's mistyped rows with the storm HURDAT2 has there.
+// It used to list Idalia's 2023 landfall as a disagreement and call it Harold,
+// because AOML numbers that row 9.
+const methods = first.files.find(file => file.path.replace(/\\/g, '/') === 'methods/index.html').body;
+assert.doesNotMatch(methods, /Harold/, 'the methods page names Harold for a landfall that was Idalia\'s');
+assert.match(methods, /<h2 id="aoml-corrections">/, 'the methods page must list the AOML rows it reads with HURDAT2\'s values');
+for (const [storm, printed, held] of [
+  ['idalia-2023', 'Storm 9 of 2023', 'Storm 10 of 2023'],
+  ['nicholas-2021', 'September 29, 2021', 'September 14, 2021'],
+  ['al041947', 'September 16, 1947', 'September 17, 1947'],
+]) {
+  const row = new RegExp(`storms/${storm}/[^]*?<td>${printed}</td>\\s*<td>${held}</td>`);
+  assert.match(methods, row, `the methods page must show ${printed} against ${held}`);
+}
+assert.match(methods, /storms\/erin-1995\/[^<]*">[^<]*<\/a> two rows for one landfall/, 'Erin 1995\'s second AOML row must be explained');
+assert.doesNotMatch(methods, /AOML landfalls with no match in the atlas/, 'the disagreement table must go when nothing disagrees');
+
 assert.ok(
   locations.includes('https://sysadmindoc.github.io/HurricaneMap/docs/VPAT.html'),
   'the accessibility conformance report must be findable from the sitemap',

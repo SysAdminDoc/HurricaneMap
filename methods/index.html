@@ -56,41 +56,43 @@ nav.index-links{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.5rem 0 0;pa
   <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong. When a landfall sits within 5 knots of a category limit, the atlas says so.</p>
 
   <h2 id="aoml">Where this atlas and AOML disagree</h2>
-  <p>AOML's detailed table has 359 hurricane landfalls with a position. The atlas matches 355 of them by storm, time and place. These 4 have no match here.</p>
+  <p>AOML's detailed table has 358 hurricane landfalls with a position. The atlas matches all 358 by storm, time and place.</p>
+  <h2 id="aoml-corrections">Rows in AOML's table read with HURDAT2's number or date</h2>
+  <p>3 rows of AOML's table carry a storm number or a date that HURDAT2 does not. Each sits at the exact position, hour and minute of a landfall HURDAT2 marks, so the atlas reads the row as that landfall. They are not counted as disagreements.</p>
   <div class="table-scroll">
     <table>
-      <caption>AOML landfalls with no match in the atlas</caption>
+      <caption>AOML rows paired with a HURDAT2 landfall at the same position and hour</caption>
       <thead>
-        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">AOML time (UTC)</th><th scope="col">AOML rating</th></tr>
+        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">What differs</th><th scope="col">AOML has</th><th scope="col">HURDAT2 has</th></tr>
       </thead>
       <tbody>
       <tr>
         <td>1947</td>
         <td><a href="../storms/al041947/">Unnamed storm AL041947</a></td>
-        <td>1947-09-16 16:30 UTC</td>
-        <td>Florida (Category 4), Florida (Category 2)</td>
-      </tr>
-      <tr>
-        <td>1995</td>
-        <td><a href="../storms/erin-1995/">Erin</a></td>
-        <td>1995-08-03 13:30 UTC</td>
-        <td>Florida (Category 2)</td>
+        <td>Date</td>
+        <td>September 16, 1947</td>
+        <td>September 17, 1947</td>
       </tr>
       <tr>
         <td>2021</td>
         <td><a href="../storms/nicholas-2021/">Nicholas</a></td>
-        <td>2021-09-29 05:30 UTC</td>
-        <td>Texas (Category 1)</td>
+        <td>Date</td>
+        <td>September 29, 2021</td>
+        <td>September 14, 2021</td>
       </tr>
       <tr>
         <td>2023</td>
-        <td><a href="../storms/harold-2023/">Harold</a></td>
-        <td>2023-08-30 11:45 UTC</td>
-        <td>Florida (Category 3), Georgia (Category 1)</td>
+        <td><a href="../storms/idalia-2023/">Idalia</a></td>
+        <td>Storm number</td>
+        <td>Storm 9 of 2023</td>
+        <td>Storm 10 of 2023</td>
       </tr>
       </tbody>
     </table>
   </div>
+  <p>AOML gives <a href="../storms/erin-1995/">Erin</a> two rows for one landfall: the landfall itself, and the hour its strongest winds reached the coast shortly before. The atlas counts one landfall.</p>
+
+  <h2 id="aoml-states">States AOML rates for 1976 to 1982</h2>
   <p>For 1976 to 1982, AOML rates these states too. The atlas has no landfall there because each storm reached them over land or without its center crossing the coast at that strength.</p>
   <div class="table-scroll">
     <table>

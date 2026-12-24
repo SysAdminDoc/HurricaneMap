@@ -673,6 +673,28 @@ if (!Array.isArray(aoml.records) || aoml.records.length === 0) {
     }
     const expectedDirect = !record.markers?.some(marker => marker === '*' || marker === '#');
     if (record.direct_landfall !== expectedDirect) fail(`${label}.direct_landfall does not match its marker set.`);
+    // A row the build paired with HURDAT2 says what AOML printed, and the
+    // pairing is checked here against the landfall list rather than taken on
+    // trust: the row has to sit exactly on a landfall HURDAT2 marks.
+    if (record.correction !== undefined) {
+      const { field, aoml: printed, hurdat2: adopted } = record.correction || {};
+      if (field === 'storm_number') {
+        if (!Number.isInteger(printed) || adopted !== record.storm_number || printed === adopted) {
+          fail(`${label}.correction does not describe the storm number the row now carries.`);
+        }
+      } else if (field === 'date') {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(printed || '') || adopted !== record.t?.slice(0, 10) || printed === adopted) {
+          fail(`${label}.correction does not describe the date the row now carries.`);
+        }
+      } else {
+        fail(`${label}.correction.field must be storm_number or date.`);
+      }
+      const marked = (landfalls || []).some(landfall => (
+        landfall.storm_id === record.storm_id && landfall.t === record.t && landfall.inferred === false
+        && Math.abs(landfall.lat - record.lat) < 0.05 && Math.abs(landfall.lon - record.lon) < 0.05
+      ));
+      if (!marked) fail(`${label} was paired with a HURDAT2 landfall that data/landfalls.json does not hold.`);
+    }
   }
 }
 
@@ -683,9 +705,21 @@ if (!isObject(aoml.validation)) {
   const startYear = Math.min(...positioned.map(record => record.year));
   const endYear = Math.max(...positioned.map(record => record.year));
   const inSpan = year => year >= startYear && year <= endYear;
+  // A row marked % is the strongest wind before a landfall. Where the table
+  // lists that landfall as well, the two rows are one event and only the
+  // landfall is ground truth. Mirrors before_landfall_rows().
+  const directPositioned = (aoml.records || []).filter(record => record.direct_landfall && aomlPositioned(record));
+  const describedTwice = new Set(directPositioned.filter(record => (
+    record.markers.includes('%') && directPositioned.some(other => (
+      other.storm_id === record.storm_id && !other.markers.includes('%')
+      && Math.abs(Date.parse(other.t) - Date.parse(record.t)) / (3600 * 1000) <= AOML_MATCH_TIME_HOURS
+      && sharedHaversineKm(record.lat, record.lon, other.lat, other.lon) <= AOML_MATCH_DISTANCE_KM
+    ))
+  )));
   const truth = (aoml.records || []).filter(record => (
     inSpan(record.year)
     && record.direct_landfall
+    && !describedTwice.has(record)
     && (record.category || 0) >= AOML_MIN_CATEGORY
     && aomlPositioned(record)
   ));
@@ -754,6 +788,16 @@ if (!isObject(aoml.validation)) {
     fail(`aoml validation missed_reference_rows must list all ${unmatchedCount} unmatched rows.`);
   } else if (missedRows.some(row => !row?.storm_id || !row?.t || !Number.isFinite(row?.year))) {
     fail('aoml validation missed_reference_rows entries must identify the storm, date and year.');
+  }
+  const correctedIds = (aoml.records || []).filter(record => record.correction).map(record => `${record.storm_id}|${record.t}`).sort();
+  const listedCorrections = (aoml.validation.corrected_reference_rows || []).map(row => `${row.storm_id}|${row.t}`).sort();
+  if (JSON.stringify(correctedIds) !== JSON.stringify(listedCorrections)) {
+    fail('aoml validation corrected_reference_rows must list every row the build paired with HURDAT2.');
+  }
+  const twiceIds = [...describedTwice].map(record => `${record.storm_id}|${record.t}`).sort();
+  const listedTwice = (aoml.validation.before_landfall_rows || []).map(row => `${row.storm_id}|${row.t}`).sort();
+  if (JSON.stringify(twiceIds) !== JSON.stringify(listedTwice)) {
+    fail('aoml validation before_landfall_rows must list every % row whose landfall the table also lists.');
   }
   const perDecade = aoml.validation.per_decade;
   if (!Array.isArray(perDecade) || !perDecade.length) {

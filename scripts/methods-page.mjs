@@ -14,7 +14,10 @@ export function renderMethodsPage({ aoml, storms, revisionDate, appVersion }) {
   const url = `${SITE}methods/`;
   const title = 'Why numbers differ from other sources';
   const description = 'How HurricaneMap counts U.S. landfalls, and every hurricane where it disagrees with NOAA\'s own landfall list.';
-  const { ground_truth: truth, detected, missed_reference_rows: missed, inferred } = aoml.validation;
+  const {
+    ground_truth: truth, detected, missed_reference_rows: missed, inferred,
+    corrected_reference_rows: corrected = [], before_landfall_rows: beforeLandfall = [],
+  } = aoml.validation;
   const byId = new Map(storms.map(storm => [storm.id, storm]));
   const name = row => {
     const storm = byId.get(row.storm_id);
@@ -27,6 +30,56 @@ export function renderMethodsPage({ aoml, storms, revisionDate, appVersion }) {
         <td>${escapeHtml(formatUtc(row.t))}</td>
         <td>${escapeHtml(affectedStates(row.states_affected))}</td>
       </tr>`).join('\n');
+  const longDate = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric',
+  });
+  // What AOML printed beside what HURDAT2 has, for a row the build paired by
+  // position and hour. The storm link is HURDAT2's storm, so a wrong number
+  // never names the wrong storm here.
+  const correctedRows = corrected.map(row => {
+    const numbered = row.field === 'storm_number';
+    return `      <tr>
+        <td>${escapeHtml(row.year)}</td>
+        <td>${name(row)}</td>
+        <td>${numbered ? 'Storm number' : 'Date'}</td>
+        <td>${escapeHtml(numbered ? `Storm ${row.aoml} of ${row.year}` : longDate(row.aoml))}</td>
+        <td>${escapeHtml(numbered ? `Storm ${row.hurdat2} of ${row.year}` : longDate(row.hurdat2))}</td>
+      </tr>`;
+  }).join('\n');
+  const disagreements = missed.length
+    ? `  <p>AOML's detailed table has ${truth.record_count} hurricane landfalls with a position. The atlas matches ${detected.matched_count} of them by storm, time and place. These ${missed.length} have no match here.</p>
+  <div class="table-scroll">
+    <table>
+      <caption>AOML landfalls with no match in the atlas</caption>
+      <thead>
+        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">AOML time (UTC)</th><th scope="col">AOML rating</th></tr>
+      </thead>
+      <tbody>
+${missedRows}
+      </tbody>
+    </table>
+  </div>`
+    : `  <p>AOML's detailed table has ${truth.record_count} hurricane landfalls with a position. The atlas matches all ${detected.matched_count} by storm, time and place.</p>`;
+  const corrections = corrected.length
+    ? `
+  <h2 id="aoml-corrections">Rows in AOML's table read with HURDAT2's number or date</h2>
+  <p>${corrected.length} rows of AOML's table carry a storm number or a date that HURDAT2 does not. Each sits at the exact position, hour and minute of a landfall HURDAT2 marks, so the atlas reads the row as that landfall. They are not counted as disagreements.</p>
+  <div class="table-scroll">
+    <table>
+      <caption>AOML rows paired with a HURDAT2 landfall at the same position and hour</caption>
+      <thead>
+        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">What differs</th><th scope="col">AOML has</th><th scope="col">HURDAT2 has</th></tr>
+      </thead>
+      <tbody>
+${correctedRows}
+      </tbody>
+    </table>
+  </div>`
+    : '';
+  const twice = beforeLandfall.length
+    ? `
+  <p>AOML gives ${beforeLandfall.map(name).join(', ')} two rows for one landfall: the landfall itself, and the hour its strongest winds reached the coast shortly before. The atlas counts one landfall.</p>`
+    : '';
   const stateRows = inferred.unmatched_state_ratings.map(row => {
     const storm = storms.find(item => item.year === row.year && item.name === row.name);
     return `      <tr>
@@ -71,18 +124,9 @@ export function renderMethodsPage({ aoml, storms, revisionDate, appVersion }) {
   <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong. When a landfall sits within 5 knots of a category limit, the atlas says so.</p>
 
   <h2 id="aoml">Where this atlas and AOML disagree</h2>
-  <p>AOML's detailed table has ${truth.record_count} hurricane landfalls with a position. The atlas matches ${detected.matched_count} of them by storm, time and place. These ${missed.length} have no match here.</p>
-  <div class="table-scroll">
-    <table>
-      <caption>AOML landfalls with no match in the atlas</caption>
-      <thead>
-        <tr><th scope="col">Year</th><th scope="col">Storm</th><th scope="col">AOML time (UTC)</th><th scope="col">AOML rating</th></tr>
-      </thead>
-      <tbody>
-${missedRows}
-      </tbody>
-    </table>
-  </div>
+${disagreements}${corrections}${twice}
+
+  <h2 id="aoml-states">States AOML rates for 1976 to 1982</h2>
   <p>For 1976 to 1982, AOML rates these states too. The atlas has no landfall there because each storm reached them over land or without its center crossing the coast at that strength.</p>
   <div class="table-scroll">
     <table>

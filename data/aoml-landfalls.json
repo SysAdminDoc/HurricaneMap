@@ -31,7 +31,9 @@
       "*": "Closest approach to the United States without a center landfall."
     },
     "direct_landfall_rule": "Rows marked * or # are retained but excluded from direct-landfall ground-truth scoring.",
-    "storm_id_rule": "AL plus the two-digit storm number and four-digit calendar year, matching HURDAT2 identifiers."
+    "storm_id_rule": "AL plus the two-digit storm number and four-digit calendar year, matching HURDAT2 identifiers.",
+    "correction_rule": "A row whose storm number or date finds no HURDAT2 landfall inside the matching window is paired with the one HURDAT2 landfall at the same position, hour and minute, on another storm of that name and year or another date of the same storm. The row takes HURDAT2's value and `correction` keeps AOML's.",
+    "before_landfall_rule": "A row marked % is left out of the ground truth when the table lists the same storm's landfall inside the matching window: the two rows describe one landfall."
   },
   "records": [
     {
@@ -5445,12 +5447,12 @@
       "direct_landfall": true
     },
     {
-      "id": "AL041947-194709161630-26.1--80.1",
+      "id": "AL041947-194709171630-26.1--80.1",
       "storm_id": "AL041947",
       "storm_number": 4,
       "name": null,
       "year": 1947,
-      "t": "1947-09-16T16:30:00Z",
+      "t": "1947-09-17T16:30:00Z",
       "lat": 26.1,
       "lon": -80.1,
       "max_wind_kt": 115,
@@ -5466,7 +5468,12 @@
         "BFL2"
       ],
       "markers": [],
-      "direct_landfall": true
+      "direct_landfall": true,
+      "correction": {
+        "field": "date",
+        "aoml": "1947-09-16",
+        "hurdat2": "1947-09-17"
+      }
     },
     {
       "id": "AL041947-194709191400-29.6--89.5",
@@ -9241,12 +9248,12 @@
       "direct_landfall": true
     },
     {
-      "id": "AL142021-202109290530-28.7--95.7",
+      "id": "AL142021-202109140530-28.7--95.7",
       "storm_id": "AL142021",
       "storm_number": 14,
       "name": "Nicholas",
       "year": 2021,
-      "t": "2021-09-29T05:30:00Z",
+      "t": "2021-09-14T05:30:00Z",
       "lat": 28.7,
       "lon": -95.7,
       "max_wind_kt": 65,
@@ -9261,7 +9268,12 @@
         "CTX1"
       ],
       "markers": [],
-      "direct_landfall": true
+      "direct_landfall": true,
+      "correction": {
+        "field": "date",
+        "aoml": "2021-09-29",
+        "hurdat2": "2021-09-14"
+      }
     },
     {
       "id": "AL092022-202209280200-24.6--82.9",
@@ -9383,9 +9395,9 @@
       "direct_landfall": true
     },
     {
-      "id": "AL092023-202308301145-29.9--83.6",
-      "storm_id": "AL092023",
-      "storm_number": 9,
+      "id": "AL102023-202308301145-29.9--83.6",
+      "storm_id": "AL102023",
+      "storm_number": 10,
       "name": "Idalia",
       "year": 2023,
       "t": "2023-08-30T11:45:00Z",
@@ -9404,7 +9416,12 @@
         "IGA1"
       ],
       "markers": [],
-      "direct_landfall": true
+      "direct_landfall": true,
+      "correction": {
+        "field": "storm_number",
+        "aoml": 9,
+        "hurdat2": 10
+      }
     },
     {
       "id": "AL022024-202407080840-28.6--96.0",
@@ -9631,14 +9648,14 @@
       }
     },
     "ground_truth": {
-      "record_count": 359,
-      "direct_landfall_count": 359
+      "record_count": 358,
+      "direct_landfall_count": 358
     },
     "detected": {
       "record_count": 369,
-      "matched_count": 355,
-      "precision": 0.96206,
-      "recall": 0.988858
+      "matched_count": 358,
+      "precision": 0.97019,
+      "recall": 1.0
     },
     "per_decade": [
       {
@@ -9717,9 +9734,9 @@
         "decade": 1940,
         "ground_truth_count": 30,
         "detected_count": 32,
-        "matched_count": 29,
-        "precision": 0.90625,
-        "recall": 0.966667
+        "matched_count": 30,
+        "precision": 0.9375,
+        "recall": 1.0
       },
       {
         "decade": 1950,
@@ -9755,11 +9772,11 @@
       },
       {
         "decade": 1990,
-        "ground_truth_count": 20,
+        "ground_truth_count": 19,
         "detected_count": 21,
         "matched_count": 19,
         "precision": 0.904762,
-        "recall": 0.95
+        "recall": 1.0
       },
       {
         "decade": 2000,
@@ -9781,23 +9798,56 @@
         "decade": 2020,
         "ground_truth_count": 18,
         "detected_count": 20,
-        "matched_count": 16,
-        "precision": 0.8,
-        "recall": 0.888889
+        "matched_count": 18,
+        "precision": 0.9,
+        "recall": 1.0
       }
     ],
-    "missed_reference_rows": [
+    "missed_reference_rows": [],
+    "corrected_reference_rows": [
       {
         "storm_id": "AL041947",
         "name": null,
         "year": 1947,
-        "t": "1947-09-16T16:30:00Z",
+        "t": "1947-09-17T16:30:00Z",
         "category": 4,
         "states_affected": [
           "CFL4",
           "BFL2"
-        ]
+        ],
+        "field": "date",
+        "aoml": "1947-09-16",
+        "hurdat2": "1947-09-17"
       },
+      {
+        "storm_id": "AL142021",
+        "name": "Nicholas",
+        "year": 2021,
+        "t": "2021-09-14T05:30:00Z",
+        "category": 1,
+        "states_affected": [
+          "CTX1"
+        ],
+        "field": "date",
+        "aoml": "2021-09-29",
+        "hurdat2": "2021-09-14"
+      },
+      {
+        "storm_id": "AL102023",
+        "name": "Idalia",
+        "year": 2023,
+        "t": "2023-08-30T11:45:00Z",
+        "category": 3,
+        "states_affected": [
+          "AFL3",
+          "IGA1"
+        ],
+        "field": "storm_number",
+        "aoml": 9,
+        "hurdat2": 10
+      }
+    ],
+    "before_landfall_rows": [
       {
         "storm_id": "AL051995",
         "name": "Erin",
@@ -9806,28 +9856,8 @@
         "category": 2,
         "states_affected": [
           "AFL2"
-        ]
-      },
-      {
-        "storm_id": "AL142021",
-        "name": "Nicholas",
-        "year": 2021,
-        "t": "2021-09-29T05:30:00Z",
-        "category": 1,
-        "states_affected": [
-          "CTX1"
-        ]
-      },
-      {
-        "storm_id": "AL092023",
-        "name": "Idalia",
-        "year": 2023,
-        "t": "2023-08-30T11:45:00Z",
-        "category": 3,
-        "states_affected": [
-          "AFL3",
-          "IGA1"
-        ]
+        ],
+        "landfall_t": "1995-08-03T16:00:00Z"
       }
     ],
     "inferred": {
