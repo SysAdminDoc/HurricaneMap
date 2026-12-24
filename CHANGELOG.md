@@ -14,9 +14,10 @@ All notable changes to HurricaneMap.
 - Building from source needs Node.js 24 or newer.
 - The wind unit you pick now applies across the app. With mph selected, the storm panel, comparison, nearby search, intensity chart, color legend and forecast replay lead with mph and miles, and the panels keep knots in parentheses. Pick km/h and distances switch to kilometers. City pages list mph first too.
 - Tooltips on the storm panel's badges and speeds are translated into Spanish and Haitian Creole.
-- Storm tracks now come from the National Hurricane Center's September 2026 revision, which reworked 1971 to 1975. Eloise (1975) is a Category 3 in Florida instead of a tropical storm in Alabama, and Carmen (1974) is a Category 3 in Louisiana. Agnes (1972) in Florida, Edith (1971) in Louisiana and Fern (1971) in Texas are all Category 1. Iniki (1992) is a Category 4 in Hawaii.
+- Storm tracks now come from the National Hurricane Center's September 2026 revision, which reworked 1971 to 1975. Carmen (1974) is a Category 3 in Louisiana, and Agnes (1972) in Florida, Edith (1971) in Louisiana and Fern (1971) in Texas are all Category 1. Agnes no longer has a New York landfall.
+- Eloise (1975) is a Category 3 in Florida instead of a tropical storm in Alabama, and Iniki (1992) is a Category 4 in Hawaii. NHC didn't change either storm. The map reads their landfalls better now.
 - Landfalls for 1976 to 1982, the years NHC leaves unmarked, use the wind at the coast instead of the first position inland. Frederic (1979) is a Category 3 in Alabama, Allen (1980) a Category 3 in Texas, and Belle (1976) and Bob (1979) are hurricanes again.
-- The map has 593 storms, 757 landfalls and 378 hurricane landfalls. Before, it had 587, 750 and 370.
+- The map has 593 storms, 772 landfalls and 389 hurricane landfalls. Before, it had 587, 750 and 370.
 - Seven storms joined. Heidi (1971), Alpha (1972) and two without names, AL071971 and AL041972, come from the new tracks. Debra (1978), Elena (1979) and Bret (1981) were left out because they had weakened to depressions by their first position inland.
 - David (1979) counts once in Florida instead of twice. The second landfall rested on a position a mile offshore, closer than the track is precise.
 - NHC removed AL021974, so its old page now sends you to the 1974 season.
@@ -26,11 +27,19 @@ All notable changes to HurricaneMap.
 - On a quiet day the map is clear. The Active storms, Tropical outlook and marine warning cards only appear when a feed fails, falls behind or loads in part. Settings still lists every feed with its last check.
 - Tropical outlook areas near Hawaii come from the National Hurricane Center's Pacific file, which covers both Pacific basins. NHC retires the separate Central Pacific file on February 1, 2027.
 - What above, near and below normal mean now comes from NOAA's own definitions, with a link. The old accuracy percentages are gone because they had no source.
+- Landfalls in the Florida Keys count. Fifteen of NHC's own landfall records were dropped because the state outline the map used has no islands, among them Irma (2017) at Cudjoe Key, Georges (1998) at Key West and Ian (2022) over the Dry Tortugas. Measured against NOAA's landfall list, the map now finds 355 of its 359 hurricane landfalls, up from 344.
+- Category labels, the statistics bars, season labels, compass directions and the peak rainfall line are translated into Spanish and Haitian Creole. The Haitian Creole text says "touche tè" for landfall, and the Spanish tagline fits in the header.
 
 ### Added
 - This year's storms are on the map, marked provisional. Isaias near Destin, Edouard and both of Bertha's Louisiana landfalls are dashed diamonds, and a list gives Arthur and the three storms that passed Hawaii (Lala, Lowell and Nolo). Pick one to see its track, what it did and a link to the NHC bulletin or report. None of them count in a total, chart or download until NHC's track file includes 2026, and then the layer turns itself off. There's a switch for it in Settings.
-- Storms that brushed the coast now count. Nearby search, the city averages and the city pages include 1,070 storms that came within 400 miles of the United States without a landfall there. Cape Hatteras goes from 16 hurricanes to 23, and Emily (1993) and Beulah (1967) finally show up. Each result says whether the storm came ashore, stayed at sea or crossed land somewhere else, like Cuba.
+- Storms that brushed the coast now count. Nearby search, the city averages and the city pages include 1,074 storms that came within 400 miles of the United States without a landfall there. Cape Hatteras goes from 16 hurricanes to 23, and Emily (1993) and Beulah (1967) finally show up. Each result says whether the storm came ashore, stayed at sea or crossed land somewhere else, like Cuba.
 - Pages for the 1976 to 1982 hurricanes say how NOAA's own landfall list rates each state, and what differs from the map.
+- Nearby search takes a ZIP code or a town name. The lookup works offline, and its file loads only when you open the search.
+- Florida's 35 coastal counties each have a page with their landfalls, the storms that passed close, and how often each category comes around.
+- Storm pages say what NHC's September 2026 revision changed about that storm, and a new page explains where the map's numbers come from and how far to trust them. About links to it.
+- The storm panel has a button for each landfall that jumps the playback to it.
+- When a landfall's wind is within rounding of the next category, the storm panel says so and explains why that matters.
+- The timeline shades the years before 1970, and the statistics chart marks them as likely undercounted. Storms out at sea were easy to miss before satellites.
 
 ### Fixed
 - Nearby search opens at full width on phones. It was a sliver at the edge of the screen.
@@ -57,6 +66,8 @@ All notable changes to HurricaneMap.
 - Closing a tool you opened from More actions puts the keyboard focus back on that button. If the tool was slow to load, focus used to be lost.
 - In Windows high contrast themes, the selected button and the one under the pointer show their labels. They used to be blank blocks, or dark text on a dark highlight.
 - Opening the map no longer deletes the offline copies of other sites hosted at the same address.
+- About scrolls all the way down. Most of it used to be cut off with no way to reach it.
+- A storm that passed right over a place no longer gets a compass direction next to its 0 mi distance.
 
 ## v1.11.1: Three corrections to the coastline release (2026-09-10)
 

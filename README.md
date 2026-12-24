@@ -77,7 +77,7 @@ That runs every release gate through `scripts/run-gates.mjs` and reports every o
 
 ## Highlights
 
-- **593 storms · 757 landfall events · 378 hurricane-strength landfalls** spanning 1851-2025.
+- **593 storms · 772 landfall events · 389 hurricane-strength landfalls** spanning 1851-2025.
 - **Layer depth is not the same as best-track depth.** The best track reaches back to 1851. The archived radar loop covers 1995-2025 (138 storms), advisory replay 2008-2024 (51 storms), and surveyed high-water marks 2003-2024 (25 storms). The About dialog states both tiers from `data/coverage.json`, and `npm run test:coverage-claims` fails if this paragraph and that file disagree.
 - HURDAT2 was last revised 2026-09-29. NHC can correct older years at any time, and a weekly check watches for a new file. The 2026 season is due early in 2027.
 - **This year's storms, marked provisional**: until then, the 2026 landfalls and the storms that brushed Hawaii are drawn from NHC's preliminary tracks, each with a link to the NHC bulletin or report behind it. They sit in their own layer and never count in a total, chart, citation or export.
@@ -114,7 +114,8 @@ That runs every release gate through `scripts/run-gates.mjs` and reports every o
 - **Progressive anchored controls**: header hints use `popover="hint"` and CSS anchor positioning in current browsers without closing the settings flyout, with equivalent fixed-position behavior retained for older engines.
 - **⚠️ 2026 cone standard: coastal + inland watches/warnings**: matching the NHC's 2026 operational cone graphic, active storms overlay tropical-storm/hurricane watch and warning zones (including inland zones, CONUS/HI/PR/USVI) from `api.weather.gov`, with the official pink/blue diagonal hatch where a Hurricane Watch overlaps a Tropical Storm Warning, and an on-map legend.
 - **👥 Population density**: toggle the SEDAC GPWv4 1km gridded-population overlay to see how many people live in each storm's path / surge zone.
-- Search by name OR year. Filter by year range, Saffir-Simpson category, or state.
+- **Pages you can link to**: every storm, season, decade and state has a static page, and so do 24 coastal cities and Florida's 35 coastal counties, each listing its landfalls, the storms that passed close and how often each category comes around. A [methods page](https://sysadmindoc.github.io/HurricaneMap/methods/) explains where the numbers come from and where they differ from NOAA's list.
+- Search by name OR year. Filter by year range, Saffir-Simpson category, or state. Nearby search takes a ZIP code or town name and works offline.
 
 ## What's new in v1.11.1 - Three corrections to the coastline release (2026-09-10)
 
@@ -348,7 +349,7 @@ HurricaneMap/
 
 ## How landfalls are detected
 
-HURDAT2 marks a `L` record-identifier on track points where the cyclone center crosses a coastline. We use this **as the primary signal** for every landfall.
+HURDAT2 marks a `L` record-identifier on track points where the cyclone center crosses a coastline. We use this **as the primary signal** for every landfall. The Census state outlines leave out the Florida Keys and the Dry Tortugas, so `L` records there are placed with Monroe County's outline from `data/coastal-counties.json`.
 
 For storms without an `L` marker, most commonly EPac/CPac storms hitting Hawaii (the marker convention is "continental U.S. only") and the storms of 1976-1982 (which HURDAT2 leaves unmarked), we fall back to **inferred landfall detection**:
 

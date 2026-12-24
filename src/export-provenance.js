@@ -7,9 +7,9 @@ export const EXPORT_PROVENANCE_SCHEMA_VERSION = 1;
 const APP_VERSION = '1.11.1';
 
 const RELEASE = Object.freeze({
-  generated_at_utc: '2026-12-23T00:00:00Z',
-  source_commit: 'bde4dbc00cecbc7b0003690627609a8c417c0265',
-  manifest_sha256: '93418cac24bd9cee467d6e78bfd4468fb68c19e8715e175c10fae65e3af79a15',
+  generated_at_utc: '2026-12-24T00:00:00Z',
+  source_commit: 'fa89434466168ec2c6cb0811e81aedb9222e7915',
+  manifest_sha256: '8e679018a8828884488fc2fb0809905fc3aba865eeeba9ba344d19ca9226ca02',
   algorithm: 'SHA-256',
 });
 
@@ -25,9 +25,9 @@ const ARTIFACTS = Object.freeze({
   'data/coverage.json': Object.freeze({
     path: 'data/coverage.json',
     bytes: 19202,
-    sha256: '0b27b36d90aab23c88fa8283de1b4eff4f132218f2d82f635f6de0fd1cf43c0b',
+    sha256: 'c0ee7fb521abdc52959d007dfd56c1afac0592ff5cc4a4e1f8ddf4e055624f30',
     source_url: 'https://github.com/SysAdminDoc/HurricaneMap',
-    source_date: '2026-12-23',
+    source_date: '2026-12-24',
     schema_version: 1,
   }),
   'data/hurdat2-atlantic.txt': Object.freeze({
@@ -64,51 +64,51 @@ const ARTIFACTS = Object.freeze({
   }),
   'data/landfalls.json': Object.freeze({
     path: 'data/landfalls.json',
-    bytes: 142344,
-    sha256: 'e6efec19fe8e01a0705909ed89646be0df0952d6b6e6b7dc95fe06c81ff8e7ad',
+    bytes: 145131,
+    sha256: 'e469873cc87de02d9fba607f1af63eae16154df1cf10cb41f1bf02ff0810f56c',
     source_url: 'https://www.nhc.noaa.gov/data/hurdat/',
-    source_date: '2026-12-23',
+    source_date: '2026-12-24',
     schema_version: 1,
   }),
   'data/metadata.json': Object.freeze({
     path: 'data/metadata.json',
-    bytes: 8978,
-    sha256: 'dd0f274cdbcae2aa51a931bad87a70049866cb2377a73fa0d80a04091bb05351',
+    bytes: 9520,
+    sha256: '71049776c178e8ae0221d17f5206c0438857c67eaf325eafc3152e99884642f5',
     source_url: 'https://www.nhc.noaa.gov/data/hurdat/',
-    source_date: '2026-12-23',
+    source_date: '2026-12-24',
     schema_version: 1,
   }),
   'data/storms.json': Object.freeze({
     path: 'data/storms.json',
-    bytes: 2284305,
-    sha256: '37f9e4c854c93ea99843f7192b19e8cfade48ccdfa4ea3744c81bba33b2e8243',
+    bytes: 2286345,
+    sha256: '434734c3b0ce252418917dc5fe0154a844eccfaffa7b1bbcb33d9d0da24833e3',
     source_url: 'https://www.nhc.noaa.gov/data/hurdat/',
-    source_date: '2026-12-23',
+    source_date: '2026-12-24',
     schema_version: 1,
   }),
   'data/storms.json.gz': Object.freeze({
     path: 'data/storms.json.gz',
-    bytes: 233806,
-    sha256: '53d23caf243d7863a8c4c1cfb9b7ad4314a6e1a86694389bfb059e1d2867a491',
+    bytes: 234039,
+    sha256: 'cbd4def50caeecedc94f41f3f7a933ba3f4b872b20ce9c952ee011f93229fc36',
     source_url: 'https://www.nhc.noaa.gov/data/hurdat/',
-    source_date: '2026-12-23',
+    source_date: '2026-12-24',
     schema_version: 1,
   }),
 });
 
 const COVERAGE = Object.freeze({
   schema_version: 1,
-  generated_at_utc: '2026-12-23T00:00:00Z',
-  source_commit: 'bde4dbc00cecbc7b0003690627609a8c417c0265',
+  generated_at_utc: '2026-12-24T00:00:00Z',
+  source_commit: 'fa89434466168ec2c6cb0811e81aedb9222e7915',
   catalog: Object.freeze({
     basins: ['AL', 'EP'],
     year_range: [1851, 2025],
     storm_count: 593,
-    landfall_event_count: 757,
-    hurricane_landfall_count: 378,
+    landfall_event_count: 772,
+    hurricane_landfall_count: 389,
   }),
   datasets: Object.freeze([
-    Object.freeze({ id: 'hurdat2', value_status: 'final', lifecycle_status: 'active', basins: ['AL', 'EP'], year_range: [1851, 2025], end_date: '2025-12-31', availability: Object.freeze({ runnable: true, records: 757, storms: 593, frames: null, advisories: null, marks: null }) }),
+    Object.freeze({ id: 'hurdat2', value_status: 'final', lifecycle_status: 'active', basins: ['AL', 'EP'], year_range: [1851, 2025], end_date: '2025-12-31', availability: Object.freeze({ runnable: true, records: 772, storms: 593, frames: null, advisories: null, marks: null }) }),
     Object.freeze({ id: 'aoml-landfalls', value_status: 'final', lifecycle_status: 'active', basins: ['AL'], year_range: [1851, 2025], end_date: '2025-12-31', availability: Object.freeze({ runnable: true, records: 394, storms: null, frames: null, advisories: null, marks: null }) }),
     Object.freeze({ id: 'storm-impacts', value_status: 'inferred', lifecycle_status: 'active', basins: ['AL', 'EP'], year_range: [1950, 2025], end_date: '2025-12-31', availability: Object.freeze({ runnable: true, records: 242, storms: 242, frames: null, advisories: null, marks: null }) }),
     Object.freeze({ id: 'ncei-billions', value_status: 'closed', lifecycle_status: 'closed', basins: ['AL', 'EP'], year_range: [1980, 2024], end_date: '2024-12-31', availability: Object.freeze({ runnable: false, records: 65, storms: 65, frames: null, advisories: null, marks: null }) }),

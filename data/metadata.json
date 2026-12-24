@@ -4,7 +4,7 @@
   "generator": {
     "name": "scripts/preprocess_hurdat2.py",
     "app_version": "1.11.1",
-    "source_commit": "0bc703e656bf97adc065fe849c1abf81b2eff2e7",
+    "source_commit": "fa89434466168ec2c6cb0811e81aedb9222e7915",
     "source_manifest": "data/hurdat2-sources.json",
     "runtime": "Python 3.12.10"
   },

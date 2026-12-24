@@ -44,7 +44,7 @@
     "start_datetime": "1851-06-25T00:00:00Z",
     "end_datetime": "2025-07-07T18:00:00Z",
     "hurricanemap:storm_count": 593,
-    "hurricanemap:landfall_event_count": 757,
+    "hurricanemap:landfall_event_count": 772,
     "hurricanemap:year_range": [
       1851,
       2025
@@ -92,10 +92,10 @@
       "roles": [
         "data"
       ],
-      "file:size": 233806,
-      "file:checksum": "sha256:53d23caf243d7863a8c4c1cfb9b7ad4314a6e1a86694389bfb059e1d2867a491",
+      "file:size": 234039,
+      "file:checksum": "sha256:cbd4def50caeecedc94f41f3f7a933ba3f4b872b20ce9c952ee011f93229fc36",
       "hurricanemap:source_url": "https://www.nhc.noaa.gov/data/hurdat/",
-      "hurricanemap:source_date": "2026-12-23",
+      "hurricanemap:source_date": "2026-12-24",
       "hurricanemap:license": "public-domain",
       "hurricanemap:distribution": [
         "core",
@@ -109,10 +109,10 @@
       "roles": [
         "data"
       ],
-      "file:size": 142344,
-      "file:checksum": "sha256:e6efec19fe8e01a0705909ed89646be0df0952d6b6e6b7dc95fe06c81ff8e7ad",
+      "file:size": 145131,
+      "file:checksum": "sha256:e469873cc87de02d9fba607f1af63eae16154df1cf10cb41f1bf02ff0810f56c",
       "hurricanemap:source_url": "https://www.nhc.noaa.gov/data/hurdat/",
-      "hurricanemap:source_date": "2026-12-23",
+      "hurricanemap:source_date": "2026-12-24",
       "hurricanemap:license": "public-domain",
       "hurricanemap:distribution": [
         "core",
@@ -161,9 +161,9 @@
         "data"
       ],
       "file:size": 19202,
-      "file:checksum": "sha256:0b27b36d90aab23c88fa8283de1b4eff4f132218f2d82f635f6de0fd1cf43c0b",
+      "file:checksum": "sha256:c0ee7fb521abdc52959d007dfd56c1afac0592ff5cc4a4e1f8ddf4e055624f30",
       "hurricanemap:source_url": "https://github.com/SysAdminDoc/HurricaneMap",
-      "hurricanemap:source_date": "2026-12-23",
+      "hurricanemap:source_date": "2026-12-24",
       "hurricanemap:license": "public-domain",
       "hurricanemap:distribution": [
         "core",

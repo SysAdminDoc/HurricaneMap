@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_at_utc": "2026-12-24T00:00:00Z",
-  "source_commit": "0bc703e656bf97adc065fe849c1abf81b2eff2e7",
+  "source_commit": "fa89434466168ec2c6cb0811e81aedb9222e7915",
   "catalog": {
     "basins": [
       "AL",
