@@ -1084,7 +1084,7 @@ export default {
   'filters.searchResults': 'Storm search results',
   'filters.retiredOnly': 'Retired names only',
   'filters.retiredHelp': 'Show only storms whose names were retired by the WMO due to exceptional damage or loss of life',
-  'filters.sstHelp': 'NOAA satellite sea-surface temperature snapshot from September 1, 2024, the peak of the most recent complete season, not live data',
+  'filters.sstHelp': 'NOAA satellite sea-surface temperature for the newest day available, usually one or two days old',
   'filters.surgeOff': 'Off',
   'filters.legendTitle': 'Saffir-Simpson at landfall',
   'filters.legendTsBorder': 'Solid border = tropical storm',

@@ -1059,7 +1059,7 @@ export default {
   'filters.searchResults': 'Rezilta rechèch siklòn',
   'filters.retiredOnly': 'Non yo retire sèlman',
   'filters.retiredHelp': 'Montre sèlman siklòn OMM retire non yo poutèt gwo domaj oswa anpil moun mouri',
-  'filters.sstHelp': 'Imaj satelit NOAA tanperati sifas lanmè 1 septanm 2024; se pa done an dirèk',
+  'filters.sstHelp': 'Imaj satelit NOAA tanperati sifas lanmè pou dènye jou ki disponib, anjeneral youn oswa de jou an reta',
   'filters.surgeOff': 'Etenn',
   'filters.legendTitle': 'Saffir-Simpson lè li touche tè',
   'filters.legendTsBorder': 'Bòdi plen = tanpèt twopikal',

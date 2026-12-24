@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 import {
   beginOptionalFeed,
@@ -230,6 +231,16 @@ assert.equal(
   'unsupported',
   'reportOptionalFeedResult must not turn an unsupported result into an error',
 );
+
+// The sea surface temperature layer draws the newest CoralTemp day: a
+// time[last] probe, then two days back if the probe fails. Its help text used
+// to call it a September 1, 2024 snapshot that was not live data.
+const sstSource = await readFile(new URL('../src/sst.js', import.meta.url), 'utf8');
+assert.match(sstSource, /time%5Blast%5D/, 'src/sst.js no longer asks for the newest day; update the help text with it');
+for (const code of ['en', 'es', 'ht']) {
+  const { default: catalog } = await import(`../src/locales/${code}.js`);
+  assert.doesNotMatch(catalog['filters.sstHelp'], /\b(19|20)\d\d\b/, `${code} sea surface temperature help names a fixed date`);
+}
 
 console.log(
   `optional feed state contract ok (${definitions.length} feeds; success, 404, 429, timeout, malformed, offline, `

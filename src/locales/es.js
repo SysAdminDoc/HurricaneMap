@@ -1081,7 +1081,7 @@ export default {
   'filters.searchResults': 'Resultados de búsqueda de tormentas',
   'filters.retiredOnly': 'Solo nombres retirados',
   'filters.retiredHelp': 'Mostrar solo tormentas cuyos nombres retiró la OMM por daños o pérdidas de vidas excepcionales',
-  'filters.sstHelp': 'Instantánea satelital NOAA de temperatura superficial del mar del 1 de septiembre de 2024; no son datos en vivo',
+  'filters.sstHelp': 'Temperatura superficial del mar por satélite de NOAA del día más reciente disponible, normalmente de hace uno o dos días',
   'filters.surgeOff': 'Desactivado',
   'filters.legendTitle': 'Saffir-Simpson al tocar tierra',
   'filters.legendTsBorder': 'Borde sólido = tormenta tropical',
