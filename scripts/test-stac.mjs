@@ -21,7 +21,7 @@ const coverage = JSON.parse(await readFile(path.join(root, 'data/coverage.json')
 const hurdatCoverage = coverage.datasets.find(dataset => dataset.id === 'hurdat2');
 const radarCoverage = coverage.datasets.find(dataset => dataset.id === 'radar-archive');
 assert.deepEqual(hurdat2Collection.summaries['hurricanemap:year_range'], hurdatCoverage.year_range);
-assert.equal(hurdat2Collection.summaries['hurricanemap:inferred_landfall_count'][0], 39);
+assert.equal(hurdat2Collection.summaries['hurricanemap:inferred_landfall_count'][0], 42);
 assert.deepEqual(radarCollection.summaries['hurricanemap:year_range'], radarCoverage.year_range);
 assert.equal(radarCollection.summaries['hurricanemap:storm_count'][0], 138);
 

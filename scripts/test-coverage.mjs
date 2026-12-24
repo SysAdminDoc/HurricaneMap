@@ -27,7 +27,7 @@ for (const dataset of coverage.datasets) {
 
 assert.equal(byId.get('hurdat2').availability.storms, 596);
 assert.equal(byId.get('hurdat2').availability.records, 780);
-assert.match(byId.get('hurdat2').availability.detail, /39 inferred/);
+assert.match(byId.get('hurdat2').availability.detail, /42 inferred/);
 assert.equal(byId.get('aoml-landfalls').availability.records, 394);
 assert.equal(byId.get('storm-impacts').value_status, 'inferred');
 assert.equal(byId.get('storm-impacts').availability.records, 242);
