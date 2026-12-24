@@ -555,6 +555,28 @@ def build_metadata(source_summaries, stats, outputs, generated_at, source_commit
     }
 
 
+# The state outline has no Florida Keys or Dry Tortugas, so HURDAT2's landfall
+# records there (Irma at Cudjoe Key in 2017, Georges at Key West in 1998, Ian
+# over the Dry Tortugas in 2022) sat 60 to 190 km from Florida and were
+# dropped as not American. Monroe County's Census outline in the county pages'
+# file covers them, so its islands join Florida for state attribution.
+COASTAL_COUNTIES = DATA / "coastal-counties.json"
+ISLAND_COUNTIES = {"12087"}  # Monroe County, Florida
+
+
+def island_polygons():
+    """Monroe County's rings as (state, polygon) pairs in [lon, lat] order."""
+    with COASTAL_COUNTIES.open("r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    scale = data["coordinate_scale"]
+    for county in data["counties"]:
+        if county["geoid"] not in ISLAND_COUNTIES:
+            continue
+        for ring in county["rings"]:
+            points = [[ring[i + 1] / scale, ring[i] / scale] for i in range(0, len(ring), 2)]
+            yield county["state"], [points + [points[0]]]
+
+
 def load_states():
     """Load US states geojson and pre-compute bounding boxes for fast reject."""
     with STATES_GEOJSON.open("r", encoding="utf-8") as fh:
@@ -568,6 +590,7 @@ def load_states():
             polys.append(geom["coordinates"])
         elif geom["type"] == "MultiPolygon":
             polys.extend(geom["coordinates"])
+        polys.extend(poly for state, poly in island_polygons() if state == name)
         flat = []
         min_lon = min_lat = math.inf
         max_lon = max_lat = -math.inf
