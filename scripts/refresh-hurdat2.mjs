@@ -3,9 +3,12 @@ import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { GATE_SKIPPED_EXIT_CODE } from './run-gates.mjs';
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_SOURCE_URL = 'https://www.nhc.noaa.gov/data/hurdat/';
 const SOURCE_LOCK = 'data/hurdat2-sources.json';
+const REQUEST_TIMEOUT_MS = 60_000;
 
 const TARGETS = {
   atlantic: {
@@ -211,16 +214,27 @@ function revisionSortKey(token) {
   return `${dateKey}${suffix}`;
 }
 
+/** NHC gave no usable answer, which says nothing about whether a file is new. */
+class SourceUnreachableError extends Error {}
+
 async function fetchText(url) {
-  const res = await fetch(url, {
-    headers: {
-      'user-agent': 'Mozilla/5.0 (hurdat2 refresh)',
-    },
-  });
-  if (!res.ok) {
-    throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
+  let res;
+  let text;
+  try {
+    res = await fetch(url, {
+      headers: {
+        'user-agent': 'Mozilla/5.0 (hurdat2 refresh)',
+      },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+    text = await res.text();
+  } catch (error) {
+    throw new SourceUnreachableError(`Failed to fetch ${url}: ${error.cause?.code || error.message}`);
   }
-  return res.text();
+  if (res.ok) return text;
+  // Any other refusal, a 404 above all, means the page moved and needs a person.
+  const busy = res.status >= 500 || res.status === 429;
+  throw new (busy ? SourceUnreachableError : Error)(`Failed to fetch ${url}: HTTP ${res.status}`);
 }
 
 function validateHurdatText(text, target, minBytes, file) {
@@ -267,13 +281,22 @@ function printHelp() {
 Detects the latest NOAA HURDAT2 Atlantic and NE/NC Pacific text files,
 downloads them, compares them with data/hurdat2-*.txt, and writes canonical
 local files when --apply is supplied. --check exits 1 and names the file when
-NOAA has a newer one than data/hurdat2-sources.json records.`);
+NOAA has a newer one than data/hurdat2-sources.json records, and exits
+${GATE_SKIPPED_EXIT_CODE}, which the release gates count as skipped, when NOAA does not answer.`);
 }
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.check && args.apply) throw new Error('--check only looks; run --apply on its own.');
-  const result = await refreshHurdat2Files(args);
+  let result;
+  try {
+    result = await refreshHurdat2Files(args);
+  } catch (error) {
+    if (!args.check || !(error instanceof SourceUnreachableError)) throw error;
+    console.log(`HURDAT2 reissue check skipped: NHC did not answer. ${error.message}`);
+    process.exitCode = GATE_SKIPPED_EXIT_CODE;
+    return;
+  }
   console.log(`HURDAT2 refresh ${result.apply ? 'apply' : 'dry-run'} complete (${result.changed ? 'changes detected' : 'no changes'}).`);
   for (const item of result.results) {
     const status = item.changed ? 'changed' : 'unchanged';
@@ -282,6 +305,7 @@ async function main() {
   if (args.check) {
     const reissues = describeReissues(result.results, JSON.parse(await readFile(path.join(root, SOURCE_LOCK), 'utf8')));
     if (reissues.length) throw new Error(`HURDAT2 has been reissued.\n${reissues.join('\n')}`);
+    console.log(`HURDAT2 reissue check ok (NHC still lists ${result.results.map(item => item.file).join(' and ')})`);
   }
 }
 

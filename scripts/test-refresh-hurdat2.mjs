@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
+import { classifyGateResult, GATE_SCRIPTS } from './run-gates.mjs';
 import {
   extractHurdatLinks,
   buildSourceManifest,
@@ -141,7 +144,7 @@ try {
   const lock = JSON.parse(await readFile(path.join(sandbox, 'data/hurdat2-sources.json'), 'utf8'));
   assert.deepEqual(lock.sources.map(source => source.source_date), ['2026-09-23', '2026-09-29']);
 
-  // The weekly check: quiet on the files it holds, and it names one that is newer.
+  // The reissue check: quiet on the files it holds, and it names one that is newer.
   assert.deepEqual(describeReissues(applied.results, lock), []);
   const [atlantic, nepac] = applied.results;
   assert.deepEqual(
@@ -157,4 +160,56 @@ try {
   await rm(sandbox, { recursive: true, force: true });
 }
 
-console.log('hurdat2 refresh ok');
+// The gate itself, run as the release runner runs it, against a stand-in for
+// NHC's data page that serves the files this repository holds.
+assert.ok(GATE_SCRIPTS.includes('check:hurdat2'), 'a reissue check nothing runs is how the last one went quiet');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const held = JSON.parse(await readFile(path.join(root, 'data/hurdat2-sources.json'), 'utf8')).sources;
+const served = new Map(await Promise.all(held.map(async source => [
+  source.source_file,
+  await readFile(path.join(root, source.local_path)),
+])));
+let status = 200;
+const nhc = createServer((request, response) => {
+  const name = path.basename(request.url);
+  response.statusCode = status;
+  response.end(served.get(name) || [...served.keys()].map(file => `<a href="${file}">${file}</a>`).join('\n'));
+});
+await new Promise(resolve => nhc.listen(0, '127.0.0.1', resolve));
+const url = `http://127.0.0.1:${nhc.address().port}/`;
+const runCheck = () => new Promise(resolve => {
+  execFile(process.execPath, [path.join(root, 'scripts/refresh-hurdat2.mjs'), '--check', '--url', url], (error, stdout, stderr) => {
+    const result = { status: error ? error.code : 0, stdout, stderr };
+    resolve({ ...result, outcome: classifyGateResult(result) });
+  });
+});
+try {
+  const current = await runCheck();
+  assert.equal(current.outcome, 'passed', current.stderr);
+  for (const { source_file: file } of held) assert.ok(current.stdout.includes(file), `the pass must name ${file}`);
+
+  // The page answers but is not where it was. That needs a person, not a skip.
+  status = 404;
+  const moved = await runCheck();
+  assert.equal(moved.outcome, 'failed');
+  assert.match(moved.stderr, /HTTP 404/);
+
+  status = 503;
+  const down = await runCheck();
+  assert.equal(down.outcome, 'skipped', `NHC being down must not fail the gates: ${down.stderr}`);
+  assert.match(down.stdout, /skipped: NHC did not answer.*HTTP 503/);
+  status = 200;
+
+  const newer = 'hurdat2-1851-2099-03012100.txt';
+  served.set(newer, served.get(held.find(source => source.id === 'atlantic').source_file));
+  const reissued = await runCheck();
+  assert.equal(reissued.outcome, 'failed', 'a newer file on the data page must fail the gates');
+  assert.ok(reissued.stderr.includes(newer), `the failure must name the file: ${reissued.stderr}`);
+} finally {
+  await new Promise(resolve => nhc.close(resolve));
+}
+const offline = await runCheck();
+assert.equal(offline.outcome, 'skipped', `a machine with no network must not fail the gates: ${offline.stderr}`);
+assert.match(offline.stdout, /skipped: NHC did not answer/);
+
+console.log('hurdat2 refresh ok (reissue check passes, fails by file name, and skips when NHC does not answer)');
