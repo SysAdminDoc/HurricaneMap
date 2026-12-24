@@ -559,12 +559,14 @@ def build_metadata(source_summaries, stats, outputs, generated_at, source_commit
 # records there (Irma at Cudjoe Key in 2017, Georges at Key West in 1998, Ian
 # over the Dry Tortugas in 2022) sat 60 to 190 km from Florida and were
 # dropped as not American. Monroe County's Census outline in the county pages'
-# file covers them, so its islands join Florida for state attribution.
+# file covers them, so its islands join Florida for state attribution. The
+# Dry Tortugas come as the national park boundary, mostly open water, so they
+# only place NHC's own landfall records and never feed the inference.
 COASTAL_COUNTIES = DATA / "coastal-counties.json"
 ISLAND_COUNTIES = {"12087"}  # Monroe County, Florida
 
 
-def island_polygons():
+def island_polygons(landfall_records=False):
     """Monroe County's rings as (state, polygon) pairs in [lon, lat] order."""
     with COASTAL_COUNTIES.open("r", encoding="utf-8") as fh:
         data = json.load(fh)
@@ -572,12 +574,12 @@ def island_polygons():
     for county in data["counties"]:
         if county["geoid"] not in ISLAND_COUNTIES:
             continue
-        for ring in county["rings"]:
+        for ring in county["rings"] + (county.get("landfall_rings", []) if landfall_records else []):
             points = [[ring[i + 1] / scale, ring[i] / scale] for i in range(0, len(ring), 2)]
             yield county["state"], [points + [points[0]]]
 
 
-def load_states():
+def load_states(landfall_records=False):
     """Load US states geojson and pre-compute bounding boxes for fast reject."""
     with STATES_GEOJSON.open("r", encoding="utf-8") as fh:
         gj = json.load(fh)
@@ -590,7 +592,7 @@ def load_states():
             polys.append(geom["coordinates"])
         elif geom["type"] == "MultiPolygon":
             polys.extend(geom["coordinates"])
-        polys.extend(poly for state, poly in island_polygons() if state == name)
+        polys.extend(poly for state, poly in island_polygons(landfall_records) if state == name)
         flat = []
         min_lon = min_lat = math.inf
         max_lon = max_lat = -math.inf
@@ -1458,6 +1460,7 @@ def main():
     source_manifest = load_source_manifest()
     print("Loading state polygons...", file=sys.stderr)
     states = load_states()
+    record_states = load_states(landfall_records=True)
     print(f"Loaded {len(states)} state/territory polygons.", file=sys.stderr)
     land_mask, land_and_islands = load_land_mask()
     print(f"Land mask: {len(land_mask['ring'])} coastline vertices, {len(land_and_islands['islands'])} islands.", file=sys.stderr)
@@ -1498,7 +1501,7 @@ def main():
                     continue
                 if on_known_foreign_coast(rec["lon"], rec["lat"]):
                     continue
-                state, d = nearest_state(rec["lon"], rec["lat"], states)
+                state, d = nearest_state(rec["lon"], rec["lat"], record_states)
                 if not state:
                     continue
                 us_landfalls.append({

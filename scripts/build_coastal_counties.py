@@ -37,8 +37,8 @@ CENTER_PAGE = "https://www.census.gov/geographies/reference-files/time-series/ge
 LANDMARKS = "https://www2.census.gov/geo/tiger/TIGER2024/AREALM/tl_2024_{fips}_arealm.zip"
 LANDMARK_PAGE = "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html"
 # Islands a county owns that the 1:500,000 file drops, by county GEOID. The park
-# boundary is mostly water around the island group; only HURDAT2 landfall
-# records are tested against it.
+# boundary is mostly water around the island group, so it is kept apart as
+# landfall_rings: it places NHC's own landfall records and nothing else.
 EXTRA_ISLANDS = {"12087": "Dry Tortugas Natl Pk"}
 TOLERANCE = 0.003  # degrees, about 1,000 feet
 SCALE = 1000
@@ -136,6 +136,7 @@ def main():
                 simple = simplify(ring, TOLERANCE)
                 if len(simple) >= 4:
                     rings.append([round(value * SCALE) for point in simple for value in point])
+            landfall_rings = []
             extra = EXTRA_ISLANDS.get(records[index]["GEOID"])
             if extra:
                 with zipfile.ZipFile(fetch(folder, LANDMARKS.format(fips=fips))) as bundle:
@@ -148,7 +149,7 @@ def main():
                 for ring in found[0]:
                     simple = simplify(ring, TOLERANCE)
                     if len(simple) >= 4:
-                        rings.append([round(value * SCALE) for point in simple for value in point])
+                        landfall_rings.append([round(value * SCALE) for point in simple for value in point])
             center = centers[name]
             counties.append({
                 "geoid": records[index]["GEOID"],
@@ -158,6 +159,7 @@ def main():
                 "lon": round(float(center["LONGITUDE"]), 4),
                 "population_2020": int(center["POPULATION"]),
                 "rings": rings,
+                "landfall_rings": landfall_rings,
             })
 
     payload = {

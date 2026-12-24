@@ -28,7 +28,7 @@ export function countySlug(county) {
 }
 
 function rings(county, scale) {
-  return county.rings.map(ring => {
+  return [...county.rings, ...(county.landfall_rings || [])].map(ring => {
     const points = [];
     for (let i = 0; i < ring.length; i += 2) points.push([ring[i] / scale, ring[i + 1] / scale]);
     return points;
