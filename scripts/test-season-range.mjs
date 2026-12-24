@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { CATALOG_TEXT_FILES, catalogFacts, stampCatalogText } from './stamp-catalog-text.mjs';
+import { BASE_YEAR } from '../src/inflation.js';
 import { CATALOG_YEAR_RANGE } from '../src/export-provenance.js';
 import { YEAR_FALLBACK_MAX, YEAR_FALLBACK_MIN } from '../src/url-state.js';
 import { getCoverageYearRange, getSeasonCount } from '../src/data.js';
@@ -36,8 +37,13 @@ for (const file of CATALOG_TEXT_FILES) {
 }
 
 const page = stampCatalogText('index.html', await read('index.html'), next);
+// Adjusted damage is in the dollars of the CPI base year. That is a price
+// level and not a season, so it stays put when the archive gains a year.
+const dollarYear = `${BASE_YEAR} USD`;
+assert.match(page, new RegExp(`>${dollarYear}<`), 'the adjusted-damage setting names the CPI base year');
+const seasonText = page.replaceAll(dollarYear, '');
 for (const old of [last, last - first + 1, metadata.coverage.storm_count]) {
-  assert.doesNotMatch(page, new RegExp(`\\b${old}\\b`), `index.html still says ${old}`);
+  assert.doesNotMatch(seasonText, new RegExp(`\\b${old}\\b`), `index.html still says ${old}`);
 }
 assert.match(page, new RegExp(`<title>HurricaneMap: ${seasons} Years of`));
 assert.match(page, new RegExp(`id="year-min" min="${first}" max="${last + 1}" value="${first}"`));
