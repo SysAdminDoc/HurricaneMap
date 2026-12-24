@@ -39,7 +39,12 @@ function isVisibleFocusTarget(element) {
     && rect.width > 0 && rect.height > 0;
 }
 
-function focusPanelEntry(el) {
+// Frames to wait for a panel's named heading. The storm panel renders its
+// title after the data arrives, and falling back at once put focus on the
+// minimize button, where the guard below then kept it.
+const HEADING_WAIT_FRAMES = 30;
+
+function focusPanelEntry(el, framesLeft = HEADING_WAIT_FRAMES) {
   requestAnimationFrame(() => {
     if (!el || el.hidden || el.classList.contains('minimized')) return;
     // A reader who has already moved on to something in the panel stays there.
@@ -47,6 +52,10 @@ function focusPanelEntry(el) {
     if (el.contains(active) && active.checkVisibility?.({ visibilityProperty: true })) return;
     const labelledBy = el.getAttribute('aria-labelledby');
     const heading = labelledBy ? document.getElementById(labelledBy) : el.querySelector('h1, h2, h3');
+    if (labelledBy && !heading && framesLeft > 0) {
+      focusPanelEntry(el, framesLeft - 1);
+      return;
+    }
     const target = heading || el.querySelector('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])');
     if (!(target instanceof HTMLElement)) return;
     if (heading === target && !target.hasAttribute('tabindex')) target.tabIndex = -1;
