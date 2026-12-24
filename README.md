@@ -267,13 +267,13 @@ Every research export (publication CSV, statistical Markdown report, QGIS GeoJSO
 
 ### Notebook analysis
 
-The starter notebook uses Python 3.12 or newer with a pinned pandas, NumPy, Matplotlib, Pillow, and Jupyter Notebook environment. NumPy 2.5.1 refuses to install below 3.12, so 3.11 cannot satisfy the pins. From the repository root, install everything with one command:
+The starter notebook uses Python 3.12 or newer with a pinned pandas, NumPy, Matplotlib, Pillow, and Jupyter Notebook environment. NumPy 2.5.1 refuses to install below 3.12, so 3.11 cannot satisfy the pins. The server packages under Jupyter Notebook (`jupyter-server`, `jupyterlab`, `nbconvert` and `tornado`) have minimum versions instead, each set at the release that fixed its known security flaws. From the repository root, install everything with one command:
 
 ```bash
 python -m pip install -r requirements-notebooks.txt
 ```
 
-Then run `python -m notebook notebooks/analysis-starter.ipynb`. The setup cell emits the same APA and BibTeX release citation as the browser and exports. The release gate can execute the same notebook twice without network access, using disposable output directories, and verify the 593-storm, 757-landfall, 378-hurricane-strength, and release-provenance contract:
+Then run `python -m notebook notebooks/analysis-starter.ipynb`. The setup cell emits the same APA and BibTeX release citation as the browser and exports. The release gate can execute the same notebook twice without network access, using disposable output directories, and verify the storm, landfall and hurricane-strength counts against `data/metadata.json`, along with the release provenance:
 
 ```bash
 npm run test:notebook

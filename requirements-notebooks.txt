@@ -6,3 +6,7 @@ notebook==7.6.3
 nbclient==0.10.2
 nbformat==5.10.4
 ipykernel==7.3.0
+jupyter-server>=2.21.0
+jupyterlab>=4.6.4
+nbconvert>=7.17.2
+tornado>=6.6.1

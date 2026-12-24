@@ -69,6 +69,11 @@ if (lockfile.packages?.['']?.engines?.node !== '>=24') errors.push('package-lock
 for (const requirement of ['numpy==2.5.1', 'pandas==3.0.5', 'matplotlib==3.11.1', 'pillow==13.0.0', 'notebook==7.6.3', 'nbclient==0.10.2', 'nbformat==5.10.4', 'ipykernel==7.3.0']) {
   if (!requirements.split(/\r?\n/).includes(requirement)) errors.push(`missing pinned notebook dependency ${requirement}`);
 }
+// The server packages under notebook, whose own ranges still allow unsafe ones.
+// Each floor is the release that fixed that package's 2026 advisories.
+for (const floor of ['jupyter-server>=2.21.0', 'jupyterlab>=4.6.4', 'nbconvert>=7.17.2', 'tornado>=6.6.1']) {
+  if (!requirements.split(/\r?\n/).includes(floor)) errors.push(`missing notebook security floor ${floor}`);
+}
 if (!readme.includes('python -m pip install -r requirements-notebooks.txt')) {
   errors.push('README does not provide the one-command notebook environment install');
 }
