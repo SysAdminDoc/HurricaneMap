@@ -19,30 +19,39 @@ export function nhcProxyUrl(route) {
   return new URL(path.replace(/^\/+/, ''), base).href;
 }
 
+// Every response the worker serves, relayed or not, carries this tag.
+const PROXY_RESPONSE_TAG = 'X-HurricaneMap-CDN';
+
+function isWorkerResponse(response) {
+  return typeof response?.headers?.get === 'function' && Boolean(response.headers.get(PROXY_RESPONSE_TAG));
+}
+
+// So the data a page load already asks for says whether the relay is there, and
+// nobody has to ask a /nhc/ route to find out. GitHub Pages, serve.py and the
+// Docker image serve files and never send the tag. The service worker keeps
+// headers with the copies it stores, so a repeat visit reads the same answer.
+let relayDeclared = false;
+
+export function noteRelayDeclaration(response) {
+  relayDeclared ||= isWorkerResponse(response);
+}
+
+export function relayIsDeclared() {
+  return relayDeclared;
+}
+
 // The relay passes NHC's status through verbatim, so a 404 can mean either
 // "no worker here" or "the worker asked NHC and NHC said no". Treating both as
 // a missing route would kill active-storm tracking for the rest of the page
 // load on a real worker deployment the first time an upstream file moved.
-// Every response the worker serves is tagged, so the tag tells them apart.
-const PROXY_RESPONSE_TAG = 'X-HurricaneMap-CDN';
-
+// The tag tells them apart.
 export function isMissingProxyRoute(response) {
-  if (!response || response.status !== 404) return false;
-  const tag = typeof response.headers?.get === 'function' ? response.headers.get(PROXY_RESPONSE_TAG) : null;
-  return !tag;
-}
-
-// GitHub Pages serves files and nothing else, so asking it for the relay can
-// only ever log a 404.
-export function hostCannotRelay(hostname = globalThis.location?.hostname) {
-  return /\.github\.io$/i.test(hostname || '');
+  return response?.status === 404 && !isWorkerResponse(response);
 }
 
 // Whether this deployment has the relay, answered once per page load. The
-// active-storm poll is the first thing to touch a /nhc/ route, so it reports
-// what it found and every other feed reads that instead of 404ing again on its
-// own. Without this, a worker-less load spent four requests discovering the
-// same fact and logged four console errors doing it.
+// active-storm poll is the first thing that would touch a /nhc/ route, so it
+// reports what it found and every other feed waits for that.
 let settle = null;
 let availability = new Promise(resolve => { settle = resolve; });
 
@@ -60,5 +69,6 @@ export function resetNhcProxyAvailability() {
   // Settle the outgoing promise first: anything already awaiting it would
   // otherwise wait on a promise nobody can resolve any more.
   settle(true);
+  relayDeclared = false;
   availability = new Promise(resolve => { settle = resolve; });
 }

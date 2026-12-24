@@ -43,7 +43,7 @@ import {
   reportOptionalFeedResult,
 } from './optional-feeds.js';
 import { feedStatusColumn, mountFloatingFeedStatus } from './optional-feed-ui.js';
-import { hostCannotRelay, isMissingProxyRoute, nhcProxyUrl, reportNhcProxyAvailability } from './nhc-proxy.js';
+import { isMissingProxyRoute, nhcProxyUrl, relayIsDeclared, reportNhcProxyAvailability } from './nhc-proxy.js';
 import { fetchSummaryActiveStorms } from './nhc-summary.js';
 
 const L = window.L;
@@ -68,8 +68,9 @@ let nextPollAt = null;
 let pollTimer = null;
 let pollingStarted = false;
 let consecutiveFailures = 0;
-// Settled once per page load by the first probe that gets an untagged 404.
-let relayAbsent = hostCannotRelay();
+// A deployment that says it has the relay can still be wrong, when a stored copy
+// of the data outlives the worker. The first untagged 404 settles that.
+let relayAbsent = false;
 
 /** The element the feed fills, created before anything names it. */
 function ensureBadgeElement() {
@@ -290,10 +291,9 @@ async function fetchSummaryStorms() {
 }
 
 async function fetchCurrentStorms() {
-  // The relay's absence is a property of the deployment, not of this poll. The
-  // first probe settles it; asking again every hour would reproduce the same
-  // console 404 for the life of the tab.
-  if (relayAbsent) {
+  // The relay's absence is a property of the deployment, not of this poll, and
+  // the deployment has already answered with the first data it served.
+  if (relayAbsent || !relayIsDeclared()) {
     reportNhcProxyAvailability(false);
     return fetchSummaryStorms();
   }

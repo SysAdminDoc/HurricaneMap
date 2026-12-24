@@ -68,10 +68,8 @@ function collectPageErrors(target, sink) {
 
 // Failing requests the app makes for itself. A 404 is logged by the browser
 // whatever the code does with the rejection, so the only way to keep the
-// console clean is not to ask. One probe per page load is the floor: a
-// deployment cannot be identified without a single request, and every feed
-// reads that one answer.
-const EXPECTED_FAILED_REQUESTS = 1;
+// console clean is not to ask. A deployment with the NHC relay says so in the
+// headers of the data it serves, so a fresh load has nothing to probe for.
 
 function collectFailedRequests(target, sink) {
   target.on('response', response => {
@@ -1365,7 +1363,12 @@ async function assertRelayStillWinsForActiveStorms(browser, baseUrl) {
       });
     },
   );
-  // What the Cloudflare worker serves, tag and all.
+  // What the Cloudflare worker serves, tag and all. The tag on the app's own
+  // data is how the page learns the relay is there.
+  await context.route('**/data/*.json', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), 'X-HurricaneMap-CDN': 'MISS' } });
+  });
   await context.route('**/nhc/CurrentStorms.json', route => route.fulfill({
     status: 200,
     contentType: 'application/json',
@@ -1555,12 +1558,11 @@ async function assertSummaryServiceServesActiveStorms(browser, baseUrl) {
       `no relay: the diagnostics panel credits the wrong source: ${JSON.stringify(feedStates)}`,
     );
 
-    // Positive control. The relay probe has to have been made and to have
-    // failed, or these feeds were served by something other than the fallback
-    // this asserts.
+    // This server never says it has a relay, so nothing may ask it for one. The
+    // summary reads below prove the fallback ran.
     assert(
-      relayRoutesTried.some(path => path.endsWith('/nhc/CurrentStorms.json')),
-      `no relay: the app never probed the relay, so nothing proves the fallback ran: ${relayRoutesTried.join(', ')}`,
+      relayRoutesTried.length === 0,
+      `no relay: the app asked a server with no relay for one: ${relayRoutesTried.join(', ')}`,
     );
     assert(
       summaryLayersRead.includes('5') && summaryLayersRead.includes('2'),
@@ -8095,12 +8097,8 @@ try {
     return feeds.getOptionalFeedState('active').state !== 'idle';
   }, null, { timeout: 20000 });
   assert(
-    mobileFailedRequests.length <= EXPECTED_FAILED_REQUESTS,
-    `a fresh load made ${mobileFailedRequests.length} failing same-origin requests, expected at most ${EXPECTED_FAILED_REQUESTS}: ${mobileFailedRequests.join(', ')}`,
-  );
-  assert(
-    mobileFailedRequests.every(entry => entry.includes('/nhc/')),
-    `a fresh load failed on something other than the NHC relay probe: ${mobileFailedRequests.join(', ')}`,
+    mobileFailedRequests.length === 0,
+    `a fresh load made ${mobileFailedRequests.length} failing same-origin requests: ${mobileFailedRequests.join(', ')}`,
   );
 
   const mobileState = await mobilePage.evaluate(() => ({

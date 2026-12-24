@@ -37,6 +37,9 @@ try:
     assert "form-action 'none'" in csp
     assert "frame-ancestors 'self'" in csp
     assert 'https://www.fema.gov' in csp
+    # The tag says a /nhc/ relay is there, and this server has none. Claiming it
+    # would send the active-storm feed after a file that 404s.
+    assert primary.getheader('X-HurricaneMap-CDN') is None
     assert primary.getheader('Cache-Control') == 'no-cache'
     assert primary.getheader('X-Content-Type-Options') == 'nosniff'
     assert primary.getheader('Referrer-Policy') == 'strict-origin-when-cross-origin'

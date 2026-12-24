@@ -10,7 +10,9 @@ import {
   MARINE_HORIZONS,
   parseMarineWarningKml,
 } from '../src/marine-warnings.js';
-import { hostCannotRelay, isMissingProxyRoute, nhcProxyUrl } from '../src/nhc-proxy.js';
+import worker from '../cloudflare/worker.js';
+import { loadInitial } from '../src/data.js';
+import { isMissingProxyRoute, nhcProxyUrl, relayIsDeclared, resetNhcProxyAvailability } from '../src/nhc-proxy.js';
 import {
   SUMMARY_LAYERS,
   buildSummaryQueryUrl,
@@ -199,9 +201,52 @@ assert.equal(isMissingProxyRoute({ status: 404 }), true, 'a 404 with no readable
 // Outside a browser there is no base to resolve against, so the canonical
 // worker route is returned unchanged and the worker tests still read it.
 assert.equal(nhcProxyUrl('/nhc/CurrentStorms.json'), '/nhc/CurrentStorms.json');
-assert.equal(hostCannotRelay('sysadmindoc.github.io'), true);
-assert.equal(hostCannotRelay('hurricanes.example.workers.dev'), false);
-assert.equal(hostCannotRelay(undefined), false);
+
+// Whether there is a relay is something the deployment says, in the data every
+// load already asks for. Asking /nhc/CurrentStorms.json instead cost a 404 in
+// the console on every host without one.
+{
+  const realFetch = globalThis.fetch;
+  const realCaches = globalThis.caches;
+  globalThis.caches = { default: { match: async () => undefined, put: async () => {} } };
+  const withHeaders = headers => async url =>
+    new Response(await readFile(new URL(`../${url}`, import.meta.url)), { status: 200, headers });
+  const throughWorker = url => worker.fetch(new Request(`https://hurricanes.example/${url}`), {}, { waitUntil() {} });
+  const deployments = [
+    ['GitHub Pages', withHeaders({ server: 'GitHub.com', 'x-served-by': 'cache-iad-1' }), false],
+    ['serve.py on localhost', withHeaders({ 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }), false],
+    // The image runs serve.py, and a proxy in front of it adds its own headers.
+    ['the Docker image', withHeaders({ 'Cache-Control': 'no-cache', via: '1.1 proxy' }), false],
+    ['the Cloudflare Worker', throughWorker, true],
+  ];
+  try {
+    for (const [name, serve, expected] of deployments) {
+      resetNhcProxyAvailability();
+      assert.equal(relayIsDeclared(), false, 'nothing is assumed before the first response');
+      const asked = [];
+      globalThis.fetch = async request => {
+        // The page asks by path. The Worker asks its origin with a Request.
+        if (typeof request !== 'string') return withHeaders({})(new URL(request.url).pathname.replace('/HurricaneMap/', ''));
+        asked.push(request);
+        return serve(request);
+      };
+      await loadInitial();
+      assert.equal(relayIsDeclared(), expected, `${name}: relay ${expected ? 'missed' : 'assumed'}`);
+      assert(asked.every(url => url.startsWith('data/')), `${name}: finding out took a request of its own: ${asked.join(', ')}`);
+    }
+  } finally {
+    globalThis.fetch = realFetch;
+    globalThis.caches = realCaches;
+    resetNhcProxyAvailability();
+  }
+}
+// The poll has to read that answer before it asks for anything.
+const activeSource = await readFile(new URL('../src/active.js', import.meta.url), 'utf8');
+const pollBody = /async function fetchCurrentStorms\(\) \{([\s\S]*?)\n\}/.exec(activeSource)?.[1] ?? '';
+assert(
+  pollBody.indexOf('relayIsDeclared()') > -1 && pollBody.indexOf('relayIsDeclared()') < pollBody.indexOf('tryFetch('),
+  'the active-storm poll asks for the relay without checking that the deployment has one',
+);
 
 // ---------------------------------------------------------------------------
 // The CORS-open summary MapServer, which is what a deployment with no relay

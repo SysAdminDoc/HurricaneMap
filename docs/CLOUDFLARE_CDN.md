@@ -39,6 +39,6 @@ curl -I https://<worker-host>/data/storms.json
 Expected signals:
 
 - `Cloudflare-CDN-Cache-Control` is present.
-- `X-HurricaneMap-CDN` reports `MISS` on first request and `HIT` on repeat requests in the same edge location.
+- `X-HurricaneMap-CDN` reports `MISS` on first request and `HIT` on repeat requests in the same edge location. The app reads this header on its data files to learn that the `/nhc/` relay is there, so any other server that relays those routes has to send it too.
 - `Server-Timing` includes the `hm-cdn` marker.
 - `Vary` includes `Accept-Encoding`.

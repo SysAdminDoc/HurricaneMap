@@ -34,6 +34,7 @@ import { assertSupportedDataSchema } from './schema-contract.js';
 import { getDateLocale, t } from './i18n.js';
 import { convertWindKnots, presentCategory, roundMetric } from './metric-presenters.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
+import { noteRelayDeclaration } from './nhc-proxy.js';
 
 const DATA = {
   landfalls: [],
@@ -58,6 +59,7 @@ async function fetchJson(url, { optional = false, fallback = null, priority } = 
   try {
     const init = priority ? { priority } : {};
     const response = await fetchWithTimeout(url, init, REQUEST_TIMEOUT_MS.data);
+    noteRelayDeclaration(response);
     if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
     return await response.json();
   } catch (error) {
