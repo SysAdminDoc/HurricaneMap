@@ -1059,13 +1059,13 @@ export function generateStormBiography(storm, impacts, { windUnit = 'kt' } = {})
   const firstLat = storm.track[0]?.lat || 0;
   const firstLon = storm.track[0]?.lon || 0;
   const stormBasin = String(storm.id || '').slice(0, 2).toUpperCase() || String(storm.basin || '').toUpperCase();
-  let region = 'the Atlantic basin';
-  if (stormBasin === 'CP') region = 'the central Pacific';
-  else if (stormBasin === 'EP') region = 'the eastern Pacific';
-  else if (firstLon < -80 && firstLat < 31) region = 'the Gulf of Mexico';
-  else if (firstLon < -70 && firstLat < 25) region = 'the Caribbean';
-  else if (firstLon < -70) region = 'the western Atlantic';
-  else if (firstLon < -30) region = 'the central Atlantic';
+  let region = 'in the Atlantic basin';
+  if (stormBasin === 'CP') region = 'in the central Pacific';
+  else if (stormBasin === 'EP') region = 'in the eastern Pacific';
+  else if (firstLon < -80 && firstLat < 31) region = 'in the Gulf of Mexico';
+  else if (firstLon < -70 && firstLat < 25) region = 'in the Caribbean';
+  else if (firstLon < -70) region = 'in the western Atlantic';
+  else if (firstLon < -30) region = 'in the central Atlantic';
   else region = 'off the African coast';
   
   // Landfall info
@@ -1090,7 +1090,7 @@ export function generateStormBiography(storm, impacts, { windUnit = 'kt' } = {})
   const featureStr = features.length > 0 ? ` The storm ${features.join(', ')}.` : '';
   
   // Assemble biography
-  return `${nameStr.toUpperCase()} (${yearStr}) was a ${catDescriptor} that formed in ${genesisMonth} in ${region} and ${landfallStr}, with peak intensity of ${presentWindWithKnots(storm.peak_wind_kt, { unit: windUnit })}${impactStr}.${featureStr}`;
+  return `${nameStr.toUpperCase()} (${yearStr}) was a ${catDescriptor} that formed in ${genesisMonth} ${region} and ${landfallStr}, with peak intensity of ${presentWindWithKnots(storm.peak_wind_kt, { unit: windUnit })}${impactStr}.${featureStr}`;
 }
 
 /** Format the optional impact clause shared by biography display and exports. */

@@ -47,6 +47,15 @@ assert.ok(iniki, 'Iniki 1992 fixture is expected in storms.json');
 assert.match(generateStormBiography(iniki, null), /in the eastern Pacific/);
 assert.doesNotMatch(generateStormBiography(iniki, null), /Gulf of Mexico/);
 
+// Each region brings its own preposition: "off the African coast" can't follow "in".
+const irma = storms.find(storm => storm.id === 'AL112017');
+assert.ok(irma, 'Irma 2017 fixture is expected in storms.json');
+assert.match(generateStormBiography(irma, null), /that formed in August off the African coast and made/);
+const FORMED_WHERE = /that formed in [A-Z][a-z]+ (?:off the African coast|in the (?:Gulf of Mexico|Caribbean|(?:western|central) Atlantic|(?:central|eastern) Pacific)) and /;
+for (const storm of storms) {
+  assert.match(generateStormBiography(storm, null), FORMED_WHERE, `${storm.id} must say where it formed with one preposition`);
+}
+
 const cloneWithoutVectors = storms.map(storm => {
   const { similarity_vector, ...rest } = storm;
   return rest;
