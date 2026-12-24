@@ -41,11 +41,20 @@ function addBasemap(targetMap) {
   }).addTo(targetMap);
 }
 
+// Zoom 3 is as far out as a desktop map goes before the world gets narrower
+// than the map and starts repeating. A phone's map is far narrower, and a floor
+// of 3 there kept a long track like Ivan's wider than the screen at every zoom,
+// so playback could never show both ends of it. The floor is the farthest zoom
+// whose world still spans the map, kept between 2 and 3.
+function zoomFloorFor(width) {
+  return Math.min(3, Math.max(2, Math.ceil(Math.log2(Math.max(1, width) / 256))));
+}
+
 export function initMap() {
   map = L.map('map', {
     center: [29.5, -84.0],
     zoom: 5,
-    minZoom: 3,
+    minZoom: zoomFloorFor(document.getElementById('map')?.clientWidth || window.innerWidth),
     maxZoom: 11,
     worldCopyJump: true,
     zoomControl: false,
@@ -53,6 +62,7 @@ export function initMap() {
   });
 
   L.control.zoom({ position: 'topright' }).addTo(map);
+  map.on('resize', () => map.setMinZoom(zoomFloorFor(map.getSize().x)));
 
   const FullscreenControl = L.Control.extend({
     options: { position: 'topright' },

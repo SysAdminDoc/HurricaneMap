@@ -14,7 +14,7 @@ import { categoryColor, formatTime, windToCategory, categoryLabel } from './data
 import { getStormRadarFrames } from './radar.js';
 import { escapeHtml, formatStormName } from './html-utils.js';
 import { t } from './i18n.js';
-import { formatWind, getSetting } from './settings.js';
+import { formatWind, getSetting, prefersReducedMotion } from './settings.js';
 import { createRadarImageOverlay } from './radar-palette.js';
 
 const L = window.L;
@@ -180,9 +180,55 @@ export class TrackAnimator {
     }
 
     this.buildControls();
+    this.frameTrack();
     this.lastTickAt = performance.now();
     this.tick();
     this.emitState();
+  }
+
+  /**
+   * Fits the whole track, first fix to last, into the part of the map nothing
+   * covers. Play left the view wherever it was, so a storm that formed off
+   * screen played its first days out of sight until someone zoomed out.
+   */
+  frameTrack() {
+    const points = this.densifiedTrack;
+    if (!points?.length) return;
+    // Leaflet drops a zoom asked for while a zoom animation is still running,
+    // so a wheel turn or a +/- tap just before play swallowed the fit.
+    if (this.map._animatingZoom) {
+      const storm = this.storm;
+      this.map.once('zoomend', () => {
+        if (this.storm === storm) this.frameTrack();
+      });
+      return;
+    }
+    const mapRect = this.map.getContainer().getBoundingClientRect();
+    const inset = { top: 72, right: 72, bottom: 72, left: 24 };
+    const area = document.querySelector('.map-live-area')?.getBoundingClientRect();
+    if (area?.width && area.height) {
+      inset.top = area.top - mapRect.top;
+      inset.right = mapRect.right - area.right;
+      inset.bottom = mapRect.bottom - area.bottom;
+      inset.left = area.left - mapRect.left;
+    }
+    const dock = this.controls && !this.controls.classList.contains('anim-controls-inline')
+      ? this.controls.getBoundingClientRect()
+      : null;
+    if (dock?.height) inset.bottom = Math.max(inset.bottom, mapRect.bottom - dock.top);
+    const margin = 16;
+    // A short phone screen under a tall dock can leave no room at all, and
+    // Leaflet turns a negative fit area into a NaN zoom. Keep a usable window.
+    const room = 120;
+    const fit = (a, b, span) => (span - a - b - 2 * margin >= room ? [a + margin, b + margin] : [margin, margin]);
+    const [top, bottom] = fit(Math.max(0, inset.top), Math.max(0, inset.bottom), mapRect.height);
+    const [left, right] = fit(Math.max(0, inset.left), Math.max(0, inset.right), mapRect.width);
+    this.map.fitBounds(L.latLngBounds(points.map(point => [point.lat, point.lon])), {
+      paddingTopLeft: [left, top],
+      paddingBottomRight: [right, bottom],
+      maxZoom: 7,
+      animate: !prefersReducedMotion(),
+    });
   }
 
   buildIcon(sizePx) {
@@ -446,6 +492,7 @@ export class TrackAnimator {
   restart() {
     this.elapsed = 0;
     this.paused = false;
+    this.frameTrack();
     const btn = this.controls?.querySelector('[data-act="toggle"]');
     if (btn) {
       btn.textContent = t('anim.pause');

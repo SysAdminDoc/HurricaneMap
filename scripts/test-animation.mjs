@@ -31,6 +31,7 @@ const makeElement = () => ({
   insertAdjacentHTML() {},
   remove() {},
   closest: () => null,
+  getBoundingClientRect: () => ({ top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }),
   querySelector: () => makeElement(),
   querySelectorAll: () => [],
   addEventListener() {},
@@ -76,6 +77,7 @@ globalThis.window = {
     circle: () => fakeLayer('circle'),
     divIcon: options => ({ options }),
     imageOverlay: () => fakeLayer('overlay'),
+    latLngBounds: points => ({ points }),
   },
   addEventListener() {},
   removeEventListener() {},
@@ -99,6 +101,9 @@ function fakeMap() {
     getBounds: () => ({ contains: () => true }),
     getZoom: () => 5,
     hasLayer: layer => onMap.has(layer),
+    getContainer: () => ({ getBoundingClientRect: () => ({ top: 0, left: 0, right: 1200, bottom: 800, width: 1200, height: 800 }) }),
+    fits: [],
+    fitBounds(bounds, options) { this.fits.push({ bounds, options }); },
   };
 }
 
@@ -155,6 +160,14 @@ const storm = id => ({ id, name: 'Test', year: 2005, basin: 'AL', track });
   const map = fakeMap();
   const animator = new TrackAnimator(map);
   await animator.play(storm('AL122005'));
+
+  // Play frames the whole track, first fix to last, so a storm that formed
+  // off screen doesn't play its first days out of sight.
+  assert.equal(map.fits.length, 1, 'play should fit the map to the track once');
+  const fitted = map.fits[0].bounds.points;
+  assert.deepEqual(fitted[0], [track[0].lat, track[0].lon], 'the fit starts at the first fix');
+  assert.deepEqual(fitted.at(-1), [track.at(-1).lat, track.at(-1).lon], 'the fit ends at the last fix');
+  assert.equal(map.fits[0].options.maxZoom, 7, 'a short track is not zoomed to street level');
 
   assert(animator.marker, 'playback should have put a marker on the map');
   assert(animator.windCircle, 'playback should have put a wind circle on the map');

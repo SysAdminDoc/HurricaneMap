@@ -6668,13 +6668,21 @@ body.side-panel-open .leaflet-top.leaflet-right {
     min-height: 44px;
   }
 
+  /* The radar checkbox is left out: its label is already the 44px target, and
+     a 44px native checkbox drew a checkmark half the dock's height. */
   .side-panel:not([hidden]) button,
   body.track-playback-active .anim-controls button,
-  body.track-playback-active .anim-controls input,
+  body.track-playback-active .anim-controls input:not([type="checkbox"]),
   body.track-playback-active .anim-controls select,
   body.track-playback-active .anim-radar-toggle {
     min-width: 44px;
     min-height: 44px;
+  }
+
+  /* The scrubber keeps its 44px touch height, but its painted track stays a
+     4px line instead of filling the whole height as a gray block. */
+  body.track-playback-active .anim-controls .anim-scrubber {
+    background: linear-gradient(var(--surface0), var(--surface0)) center / 100% 4px no-repeat;
   }
 
   .brand-mark {
@@ -8983,6 +8991,13 @@ body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-jumps
   body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar-toggle {
     min-height: 32px;
     justify-self: stretch;
+  }
+
+  /* The radar label is the checkbox's touch target, so it takes the full 44px
+     the row's buttons already set. An oversized native checkbox used to
+     stretch it there by accident. */
+  body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-radar-toggle {
+    min-height: 44px;
   }
 
   body.track-playback-active .anim-controls:not(.anim-controls-inline) .anim-hud {
