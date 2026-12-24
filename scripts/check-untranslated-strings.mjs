@@ -48,7 +48,6 @@ const SKIP_FILES = new Set(['i18n.js']);
 // being translated.
 const ALLOWED = new Map([
   ['Storm Events (NOAA)', "NOAA's dataset name"],
-  ['Peak rainfall (WPC)', 'WPC product name, kept with its abbreviation'],
   ['American Red Cross', 'organisation name'],
   ['Iowa State IEM NEXRAD archive', 'archive name'],
   ['Wikipedia', 'the site is called that in every locale, and the link goes to the localized edition'],

@@ -191,7 +191,6 @@ for (const relative of [
   '../src/settings.js',
   '../src/metrics.js',
   '../src/panel.js',
-  '../src/stats.js',
   '../src/compare-rows.js',
   '../src/export.js',
   '../src/report.js',

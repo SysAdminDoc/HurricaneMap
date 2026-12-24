@@ -20,7 +20,7 @@ import {
 } from './cone.js';
 import { hideGoesRealtimeContext, latestStormPoint, renderGoesRealtimeContext } from './goes-realtime.js';
 import { clearTropicalAlerts, renderTropicalAlerts } from './alerts.js';
-import { bearingDeg, compassLabel } from './metrics.js';
+import { bearingDeg, compassText } from './metrics.js';
 import { haversineKm } from './geodesy.js';
 import { loadUserPoint } from './user-point.js';
 import { clearPeakSurge, clearPeakSurgeCache, renderPeakSurge } from './peak-surge.js';
@@ -383,7 +383,7 @@ function distanceFromUser([stormLat, stormLon]) {
     const point = loadUserPoint();
     if (!Number.isFinite(point?.lat) || !Number.isFinite(point?.lon)) return '';
     const km = haversineKm(point.lat, point.lon, stormLat, stormLon);
-    const dir = compassLabel(bearingDeg(point.lat, point.lon, stormLat, stormLon));
+    const dir = compassText(bearingDeg(point.lat, point.lon, stormLat, stormLon));
     return ` · ${t('active.fromYou', formatDistance(km), dir)}`;
   } catch {
     return '';

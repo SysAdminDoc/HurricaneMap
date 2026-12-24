@@ -31,7 +31,7 @@ function isRetired(name, year) {
 // metadata.json  — generated data provenance, coverage, and source details.
 import { CATALOG_YEAR_RANGE } from './export-provenance.js';
 import { assertSupportedDataSchema } from './schema-contract.js';
-import { getDateLocale } from './i18n.js';
+import { getDateLocale, t } from './i18n.js';
 import { convertWindKnots, presentCategory, roundMetric } from './metric-presenters.js';
 import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from './network.js';
 
@@ -341,6 +341,9 @@ export function searchStorms(query, landfalls) {
 
 // Saffir-Simpson display helpers
 export function categoryLabel(cat) {
+  if (Number.isInteger(cat) && cat >= 1 && cat <= 5) return t('timeline.cat', cat);
+  if (cat === -1) return t('category.tsShort');
+  if (cat === 0) return t('category.tdShort');
   return presentCategory(cat);
 }
 

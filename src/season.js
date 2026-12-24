@@ -122,7 +122,7 @@ export async function refreshSeasonSummary({ yearMin, yearMax }) {
     const enso = getEnsoForYear(yearMin);
     if (enso) {
       const cls = enso.phase === 'El Nino' ? 'enso-nino' : enso.phase === 'La Nina' ? 'enso-nina' : 'enso-neutral';
-      ensoBadge = `<span class="enso-badge ${cls}" title="ONI ${enso.oni >= 0 ? '+' : ''}${enso.oni.toFixed(1)}">${escapeHtml(enso.phase)}</span>`;
+      ensoBadge = `<span class="enso-badge ${cls}" title="ONI ${enso.oni >= 0 ? '+' : ''}${enso.oni.toFixed(1)}">${escapeHtml(t(enso.phase === 'El Nino' ? 'season.ensoNino' : enso.phase === 'La Nina' ? 'season.ensoNina' : 'season.ensoNeutral'))}</span>`;
     }
   }
 
@@ -209,7 +209,7 @@ export async function refreshSeasonSummary({ yearMin, yearMax }) {
     if (deadliest) {
       const n = formatStormName(deadliest.storm.name);
       dHost.classList.remove('ss-loading');
-      dHost.innerHTML = `${escapeHtml(n)} ${deadliest.storm.year} <span class="ss-meta">${formatFatalityCount(deadliest.value)} dead</span>`;
+      dHost.innerHTML = `${escapeHtml(n)} ${deadliest.storm.year} <span class="ss-meta">${t('season.dead', formatFatalityCount(deadliest.value))}</span>`;
     } else {
       dHost.classList.remove('ss-loading');
       dHost.innerHTML = `<span class="ss-meta">${t('seasonal.noImpactRecords')}</span>`;

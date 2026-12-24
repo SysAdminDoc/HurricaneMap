@@ -7,7 +7,6 @@ import { renderDecadeTrends } from './decade-trends.js';
 import { computeClimateTrends } from './metrics.js';
 import { fetchSeasonalOutlook, renderOutlookBanner } from './seasonal-outlook.js';
 import { escapeHtml } from './html-utils.js';
-import { presentCategory } from './metric-presenters.js';
 import { exportLandfallsPerYear } from './export.js';
 import { FULL_COVERAGE_YEAR } from './timeline.js';
 import { summarizeImpactCoverage } from './impact-coverage.js';
@@ -48,22 +47,22 @@ function render() {
     .sort((a, b) => b.total - a.total);
 
   const maxTotal = stateRows[0]?.total || 1;
-  const stateBars = stateRows.map(r => bar(r.name, r.total, maxTotal, ` (${r.hu} hurricane)`)).join('');
+  const stateBars = stateRows.map(r => bar(r.name, r.total, maxTotal, ` (${r.hu === 1 ? t('stats.barHurricaneOne') : t('stats.barHurricanes', r.hu)})`)).join('');
 
   const decades = Object.entries(stats.by_decade)
     .map(([d, v]) => ({ decade: d, total: v.total, major: v.by_cat.slice(3).reduce((a, b) => a + b, 0) }))
     .sort((a, b) => parseInt(a.decade) - parseInt(b.decade));
   const maxDecade = Math.max(...decades.map(d => d.total));
-  const decadeBars = decades.map(d => bar(`${d.decade}s`, d.total, maxDecade, d.major ? ` (${d.major} major)` : '')).join('');
+  const decadeBars = decades.map(d => bar(t('stats.decadeLabel', d.decade), d.total, maxDecade, d.major ? ` (${t('stats.barMajor', d.major)})` : '')).join('');
 
   const cat = stats.by_category;
   const catRows = [
-    { label: `${presentCategory(-1, { style: 'short' })} / sub-hurricane`, count: cat.ts_or_below, color: '--cat-ts' },
-    { label: presentCategory(1, { style: 'long' }), count: cat.cat1, color: '--cat-1' },
-    { label: presentCategory(2, { style: 'long' }), count: cat.cat2, color: '--cat-2' },
-    { label: presentCategory(3, { style: 'long' }), count: cat.cat3, color: '--cat-3' },
-    { label: presentCategory(4, { style: 'long' }), count: cat.cat4, color: '--cat-4' },
-    { label: presentCategory(5, { style: 'long' }), count: cat.cat5, color: '--cat-5' },
+    { label: t('stats.tsOrWeaker'), count: cat.ts_or_below, color: '--cat-ts' },
+    { label: t('table.category.hurricane', 1), count: cat.cat1, color: '--cat-1' },
+    { label: t('table.category.hurricane', 2), count: cat.cat2, color: '--cat-2' },
+    { label: t('table.category.hurricane', 3), count: cat.cat3, color: '--cat-3' },
+    { label: t('table.category.hurricane', 4), count: cat.cat4, color: '--cat-4' },
+    { label: t('table.category.hurricane', 5), count: cat.cat5, color: '--cat-5' },
   ];
   const maxCat = Math.max(...catRows.map(r => r.count));
   const catBars = catRows.map(r => coloredBar(r.label, r.count, maxCat, r.color)).join('');

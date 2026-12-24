@@ -1,5 +1,5 @@
 import { categoryLabel, ensureStormsLoaded, formatTime, getAllStorms, getLandfalls, loadNearbyPasses } from './data.js';
-import { bearingDeg, compassLabel, passThroughCircle } from './metrics.js';
+import { bearingDeg, compassText, passThroughCircle } from './metrics.js';
 import { getMap } from './map.js';
 import { escapeHtml, formatStormName } from './html-utils.js';
 import { showPanel, hidePanel } from './panels.js';
@@ -98,7 +98,7 @@ async function performSearch(lat, lon, { show = true } = {}) {
       how: describePass(storm, pass),
       category: pass.category,
       distance_km: pass.distance_km,
-      bearing: compassLabel(bearingDeg(lat, lon, pass.track_point.lat, pass.track_point.lon)),
+      bearing: compassText(bearingDeg(lat, lon, pass.track_point.lat, pass.track_point.lon)),
       peak_wind: pass.peak_wind,
       when: pass.track_point.t,
     });

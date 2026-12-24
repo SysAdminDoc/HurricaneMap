@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import {
   getFatalityCount,
   getNominalDamageUsd,
@@ -151,6 +152,12 @@ export function bearingDeg(lat1, lon1, lat2, lon2) {
 }
 
 const COMPASS_8 = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+
+/** The compass label in the reader's language. */
+export function compassText(deg) {
+  const label = compassLabel(deg);
+  return label && t('compass.points').split(',')[COMPASS_8.indexOf(label)];
+}
 
 /** Eight-point compass label for a bearing in degrees. */
 export function compassLabel(deg) {

@@ -602,8 +602,8 @@ async function renderRainfallBlock(host, storm) {
   if (!rec) return;
   host.innerHTML = `
     <div class="panel-info-card">
-      <div class="info-card-label">Peak rainfall (WPC)</div>
-      <div class="info-card-value">${rec.peak_inches}" at ${escapeHtml(rec.station)}</div>
+      <div class="info-card-label">${t('panel.peakRainfall')}</div>
+      <div class="info-card-value">${escapeHtml(t('panel.peakRainfallValue', rec.peak_inches, rec.station))}</div>
       <div class="info-card-source">${t('panel.infoSource')} <a href="https://www.wpc.ncep.noaa.gov/tropical/rain/tcrainfall.html" target="_blank" rel="noopener">NOAA WPC TC Rainfall</a></div>
     </div>
   `;
