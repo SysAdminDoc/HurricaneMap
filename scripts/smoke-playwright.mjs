@@ -331,7 +331,7 @@ async function assertActiveBadgeInViewport(page, label) {
     const rect = badge.getBoundingClientRect();
     badge.hidden = wasHidden;
     return {
-      position: getComputedStyle(badge).position,
+      inLiveArea: Boolean(badge.closest('.map-live-area')),
       top: Math.round(rect.top),
       left: Math.round(rect.left),
       bottom: Math.round(rect.bottom),
@@ -342,7 +342,8 @@ async function assertActiveBadgeInViewport(page, label) {
     };
   });
   assert(box.width > 0 && box.height > 0, `${label}: active-storm badge has no box: ${JSON.stringify(box)}`);
-  assert(box.position === 'absolute', `${label}: active-storm badge is positioned ${box.position}, not absolute`);
+  // 6df38184 moved the badge into the one area every live card shares, so it is laid out there, not placed absolutely.
+  assert(box.inLiveArea, `${label}: active-storm badge is outside the shared live area: ${JSON.stringify(box)}`);
   assert(
     box.top >= 0 && box.left >= 0 && box.bottom <= box.viewport.height && box.right <= box.viewport.width,
     `${label}: active-storm badge lies outside the viewport: ${JSON.stringify(box)}`,
@@ -3479,6 +3480,9 @@ async function assertDeferredDataScope(context, baseUrl) {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await waitForAppReady(page);
       await page.click('#toggle-on-this-date');
+      // A September day always has a landfall to open; today may not.
+      await page.waitForSelector('[data-otd="month"]', { timeout: 15000 });
+      await page.selectOption('[data-otd="month"]', '9');
       await page.waitForSelector('.otd-link', { timeout: 15000 });
       await page.click('.otd-link');
       // The third argument is the options: passed second it is read as the page
@@ -3566,6 +3570,11 @@ async function assertReleasePinScope(context, baseUrl) {
       await viaOnThisDate.goto(`${baseUrl}/`, { waitUntil: 'domcontentloaded' });
       await waitForAppReady(viaOnThisDate);
       await viaOnThisDate.click('#toggle-on-this-date');
+      // Today's date can have no landfall within a week (all of late December
+      // does), and the panel then offers the next date instead of a list. A
+      // September day always has one.
+      await viaOnThisDate.waitForSelector('[data-otd="month"]', { timeout: 15000 });
+      await viaOnThisDate.selectOption('[data-otd="month"]', '9');
       await viaOnThisDate.waitForSelector('.otd-link', { timeout: 15000 });
       const stormId = await viaOnThisDate.getAttribute('.otd-link', 'data-storm-id');
       await viaOnThisDate.click('.otd-link');
@@ -5163,8 +5172,10 @@ async function assertFilterResetSurvivesAnUnreachableLayer(browser, baseUrl) {
     await page.locator('#show-sst').visible().waitFor({ timeout: 10_000 });
 
     // A layer the reader asks for and cannot have must not leave its control
-    // ticked: the box would claim a layer that will never arrive.
-    await page.check('#show-sst');
+    // ticked: the box would claim a layer that will never arrive. click(), not
+    // check(): the app can untick the box before check() looks, and then
+    // check() reports the very behaviour this asserts as a failed click.
+    await page.click('#show-sst');
     await page.waitForFunction(
       () => document.getElementById('show-sst')?.checked === false,
       null,
@@ -6451,6 +6462,7 @@ async function assertAdvisoryTooltipDomSafety(page) {
     const tooltips = [...document.querySelectorAll('.leaflet-tooltip')];
     const snapshot = {
       status: rendered.status,
+      points: tooltips.filter(tooltip => tooltip.textContent.includes('·')).length,
       text: tooltips.map(tooltip => tooltip.textContent || '').join(' '),
       dangerousElements: tooltips.reduce((total, tooltip) => total + tooltip.querySelectorAll('img,svg,script,iframe,object').length, 0),
       eventAttributes: tooltips.flatMap(tooltip => [...tooltip.querySelectorAll('*')].flatMap(element =>
@@ -6463,7 +6475,11 @@ async function assertAdvisoryTooltipDomSafety(page) {
     return snapshot;
   });
   assert(result.status === 'rendered', `advisory poison fixture did not render: ${JSON.stringify(result)}`);
-  assert(result.text.includes('<img src=x onerror='), `advisory tooltip did not preserve poisoned text as text: ${JSON.stringify(result)}`);
+  // The poison sits in the wind slot, which is formatted as a number since the
+  // wind unit setting, so a string there is dropped and prints as a dash. Both
+  // poisoned points must still have rendered, or the checks below prove nothing.
+  assert(result.points >= 2, `advisory poison fixture rendered ${result.points} forecast points: ${JSON.stringify(result)}`);
+  assert(!result.text.includes('onerror') || result.text.includes('<img src=x onerror='), `advisory tooltip printed part of the poisoned value: ${JSON.stringify(result)}`);
   assert(result.dangerousElements === 0, `advisory tooltip created executable elements: ${JSON.stringify(result)}`);
   assert(result.eventAttributes.length === 0 && !result.poisoned, `advisory tooltip created executable attributes: ${JSON.stringify(result)}`);
 }
@@ -6737,8 +6753,10 @@ try {
       `About did not state ${label} as covering ${range}: ${coverageText.slice(0, 400)}`,
     );
   }
+  // The season after the last one in the data is due early in the year after.
+  const lastSeason = JSON.parse(await readFile(path.join(root, 'data/metadata.json'), 'utf8')).coverage.year_range[1];
   assert(
-    /next revision is expected in 2027/.test(coverageText),
+    coverageText.includes(`The ${lastSeason + 1} season is due early in ${lastSeason + 2}.`),
     `About did not name when the next HURDAT2 revision is due: ${coverageText.slice(0, 300)}`,
   );
   await page.keyboard.press('Escape');
@@ -7031,7 +7049,9 @@ try {
       window.fetch = realFetch;
     }
   });
-  assert(operationalLayers.outlookResult.status === 'rendered' && operationalLayers.outlookResult.pointCount === 3, `outlook overlay did not render: ${JSON.stringify(operationalLayers)}`);
+  // The stub answers every basin file with the same one-area outlook, and since
+  // the Central Pacific file was retired the module asks for two: Atlantic and Pacific.
+  assert(operationalLayers.outlookResult.status === 'rendered' && operationalLayers.outlookResult.pointCount === 2, `outlook overlay did not render: ${JSON.stringify(operationalLayers)}`);
   assert(operationalLayers.grayX === 'rgb(147, 153, 178)', `near-zero outlook X was not gray: ${operationalLayers.grayX}`);
   assert(operationalLayers.marineResult.status === 'rendered' && operationalLayers.marineResult.polygonCount === 2, `marine warning overlay did not render: ${JSON.stringify(operationalLayers)}`);
   assert(operationalLayers.marinePaths >= 2 && /High/.test(operationalLayers.marineLegend), `marine warning rendering incomplete: ${JSON.stringify(operationalLayers)}`);
@@ -7279,14 +7299,17 @@ try {
     const header = document.querySelector('#panel-sticky-header')?.textContent || '';
     return /Katrina \(2005\)/i.test(header) && /AL122005/.test(header);
   }, null, { timeout: 15000 });
-  await page.waitForFunction(() => {
-    const impacts = document.querySelector('#storm-panel .impacts-block')?.textContent || '';
-    return /Est\. exposure/.test(document.querySelector('#storm-panel .stat-grid')?.textContent || '') &&
-      /Billion-dollar disaster/.test(impacts) && /201\.3/.test(impacts.replace(/ /g, ' ')) && /1,833 deaths/.test(impacts);
-  }, null, { timeout: 10000 });
+  // NCEI's cost is restated in the app's dollar year, which moves each year,
+  // so the row is held to that year rather than to one figure.
+  const { BASE_YEAR } = await import('../src/inflation.js');
+  const billionRow = new RegExp(`Billion-dollar disaster\\s*\\$\\d+\\.\\dB \\(${BASE_YEAR} USD · 1,833 deaths\\)`);
+  await page.waitForFunction(pattern => {
+    const impacts = (document.querySelector('#storm-panel .impacts-block')?.textContent || '').replace(/\s+/g, ' ');
+    return /Est\. exposure/.test(document.querySelector('#storm-panel .stat-grid')?.textContent || '') && new RegExp(pattern).test(impacts);
+  }, billionRow.source, { timeout: 10000 });
 
   const impactsText = await page.textContent('#storm-panel .impacts-block');
-  assert(/Billion-dollar disaster/.test(impactsText) && /\$201\.3B|\$201,297|201\.3/.test(impactsText.replace(/ /g, ' ')), `Katrina NCEI billion-dollar row did not render: ${impactsText}`);
+  assert(billionRow.test(impactsText.replace(/\s+/g, ' ')), `Katrina NCEI billion-dollar row did not render in ${BASE_YEAR} dollars: ${impactsText}`);
   assert(/1,833 deaths/.test(impactsText), `Katrina NCEI deaths did not render: ${impactsText}`);
 
   await page.check('#cone-retro-enabled');
@@ -7920,10 +7943,14 @@ try {
       label: canvas.getAttribute('aria-label') || '',
     };
   });
+  // A storm draws when it made a landfall and has two or more track points; a few 1860s storms have one.
+  const posterLandfallIds = new Set(JSON.parse(await readFile(path.join(root, 'data/landfalls.json'), 'utf8')).map(item => item.storm_id));
+  const drawableTracks = JSON.parse(await readFile(path.join(root, 'data/storms.json'), 'utf8'))
+    .filter(storm => posterLandfallIds.has(storm.id) && storm.track.filter(point => Number.isFinite(point?.lat) && Number.isFinite(point?.lon)).length > 1).length;
   assert(poster.width === 1800 && poster.height === 1200, `poster export resolution changed: ${JSON.stringify(poster)}`);
-  assert(poster.stormCount === 583 && poster.segmentCount > 10000, `poster did not honor the 583 drawable tracks in the unfiltered storm set: ${JSON.stringify(poster)}`);
+  assert(poster.stormCount === drawableTracks && poster.segmentCount > 10000, `poster did not honor the ${drawableTracks} drawable tracks in the unfiltered storm set: ${JSON.stringify(poster)}`);
   assert(poster.colorCount > 30, `poster canvas lacks rendered visual variation: ${JSON.stringify(poster)}`);
-  assert(/NOAA\/NHC HURDAT2/.test(poster.attribution) && /583 storms/.test(poster.label), `poster metadata is incomplete: ${JSON.stringify(poster)}`);
+  assert(/NOAA\/NHC HURDAT2/.test(poster.attribution) && poster.label.includes(`${drawableTracks} storms`), `poster metadata is incomplete: ${JSON.stringify(poster)}`);
   if (process.env.HM_POSTER_SCREENSHOT) {
     await page.locator('#poster-view').screenshot({ path: process.env.HM_POSTER_SCREENSHOT });
   }
@@ -8068,7 +8095,8 @@ try {
   const csv = exportCapture.csv;
   assert(exportCapture.anchors.length === 1 && exportCapture.anchors[0].attached === true, 'comparison export did not trigger an attached download anchor.');
   assert(csv.includes('Katrina (2005)') && csv.includes('Andrew (1992)'), 'comparison export did not include formatted storm headers.');
-  assert(csv.includes('Forward speed (km/h)'), 'comparison export is missing forward speed row.');
+  // e5e9e1b6 moved the unit from the label into each value, so the row is "Forward speed" in every wind unit.
+  assert(/(^|\n)"?Forward speed"?,[^\n]*\d/.test(csv), `comparison export is missing forward speed row: ${csv.split('\n').find(line => /forward/i.test(line)) || '(none)'}`);
   assert(!/undefined|NaN/.test(csv), 'comparison export contains undefined or NaN.');
   assert(/RI risk category,[^\n]*(low|medium|high)/i.test(csv), 'comparison export did not include RI risk categories.');
 
