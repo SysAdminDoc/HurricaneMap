@@ -22,6 +22,7 @@ import { nearCategoryLimit, windToCategory } from '../src/data.js';
 import { formatStormName } from '../src/html-utils.js';
 import { COASTAL_CITIES } from '../src/metrics.js';
 import { renderMethodsPage } from './methods-page.mjs';
+import { countySlug } from './county-pages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://sysadmindoc.github.io/HurricaneMap/';
@@ -452,11 +453,12 @@ ${items}
 `;
 }
 
-function renderSitemap(entries, revisionDate, indexes) {
+function renderSitemap(entries, revisionDate, indexes, counties) {
   const urls = [
     { loc: SITE, changefreq: 'monthly', priority: '1.0' },
     { loc: `${SITE}storms/`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${SITE}cities/`, changefreq: 'monthly', priority: '0.7' },
+    { loc: `${SITE}counties/`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${SITE}methods/`, changefreq: 'monthly', priority: '0.6' },
     { loc: `${SITE}seasons/`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${SITE}decades/`, changefreq: 'monthly', priority: '0.7' },
@@ -471,6 +473,7 @@ function renderSitemap(entries, revisionDate, indexes) {
     // Derived from COASTAL_CITIES rather than from a build result, so the
     // sitemap does not depend on the order the two page builders run in.
     ...COASTAL_CITIES.map(city => ({ loc: `${SITE}cities/${citySlug(city)}/`, changefreq: 'yearly', priority: '0.6' })),
+    ...counties.map(county => ({ loc: `${SITE}counties/${countySlug(county)}/`, changefreq: 'yearly', priority: '0.6' })),
     ...entries.map(entry => ({ loc: `${SITE}storms/${entry.slug}/`, changefreq: 'yearly', priority: '0.6' })),
   ];
   const body = urls.map(entry => `  <url>
@@ -719,12 +722,13 @@ export function buildIndexPages(entries, context) {
 }
 
 export async function buildStormPages({ write = true } = {}) {
-  const [stormsGz, landfallsRaw, metadataRaw, aomlRaw, revisionsRaw] = await Promise.all([
+  const [stormsGz, landfallsRaw, metadataRaw, aomlRaw, revisionsRaw, countiesRaw] = await Promise.all([
     readFile(path.join(root, 'data', 'storms.json.gz')),
     readFile(path.join(root, 'data', 'landfalls.json'), 'utf8'),
     readFile(path.join(root, 'data', 'metadata.json'), 'utf8'),
     readFile(path.join(root, 'data', 'aoml-landfalls.json'), 'utf8'),
     readFile(path.join(root, 'data', 'hurdat2-revisions.json'), 'utf8'),
+    readFile(path.join(root, 'data', 'coastal-counties.json'), 'utf8'),
   ]);
   const storms = JSON.parse(gunzipSync(stormsGz).toString('utf8'));
   const landfalls = JSON.parse(landfallsRaw);
@@ -788,7 +792,7 @@ export async function buildStormPages({ write = true } = {}) {
   const indexes = buildIndexPages(entries, context);
   files.push(...indexes.files);
   files.push({ path: path.join('methods', 'index.html'), body: renderMethodsPage({ aoml, storms, revisionDate, appVersion }) });
-  files.push({ path: 'sitemap.xml', body: renderSitemap(entries, revisionDate, indexes) });
+  files.push({ path: 'sitemap.xml', body: renderSitemap(entries, revisionDate, indexes, JSON.parse(countiesRaw).counties) });
 
   if (write) {
     for (const directory of [OUT_DIR, ...INDEX_DIRS]) {

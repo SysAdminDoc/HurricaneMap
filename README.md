@@ -313,6 +313,7 @@ HurricaneMap/
 │   ├── storms.json             # full track + metadata for every US-landfalling storm
 │   ├── nearby-passes.json      # tracks near the US of storms that never made landfall there
 │   ├── places.json             # ZIP code and town centers for the nearby search box (Census Gazetteer)
+│   ├── coastal-counties.json   # coastal county boundaries and population centers for the county pages
 │   ├── provisional-season.json # this season's storms from NHC's preliminary tracks, not in any total
 │   ├── stats.json              # pre-computed stats: by state, decade, category, cold spots
 │   ├── metadata.json           # generated source provenance, coverage, and output metadata
@@ -446,6 +447,7 @@ Hand-maintained seasonal snapshots are time-bounded rather than silently treated
 | Format spec | [Landsea, C. W., *Atlantic hurricane database uncertainty*, MWR 2013](https://doi.org/10.1175/MWR-D-12-00254.1) |
 | Archived radar (NEXRAD composites) | [Iowa State IEM NEXRAD mosaic archive](https://mesonet.agron.iastate.edu/docs/nexrad_mosaic/), fetched live (CORS-enabled), no preprocessing |
 | ZIP codes and towns for nearby search | [Census Bureau Gazetteer Files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html), 2025 ZCTAs and places. Rebuild `data/places.json` with `py -3.12 scripts/build_places.py`. Searched on the device, never sent anywhere |
+| County pages | Census Bureau [cartographic boundary files](https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html) (2024, 1:500,000) and [2020 centers of population](https://www.census.gov/geographies/reference-files/time-series/geo/centers-population.html). Rebuild `data/coastal-counties.json` with `py -3.12 scripts/build_coastal_counties.py` |
 | State boundaries | [PublicaMundi MappingAPI](https://github.com/PublicaMundi/MappingAPI) (US Census Bureau TIGER) |
 | Map tiles | [OpenStreetMap standard tiles](https://www.openstreetmap.org/), darkened by CSS in the dark theme |
 | Map library | [Leaflet 1.9](https://leafletjs.com/) |

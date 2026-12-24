@@ -230,6 +230,14 @@ DATASET_STATUSES = [
         "retirement_citation": None,
     },
     {
+        "id": "coastal-counties",
+        "label": "U.S. Census coastal county boundaries and centers of population for the county pages",
+        "paths": ["data/coastal-counties.json"],
+        "status": "active",
+        "end_date": None,
+        "retirement_citation": None,
+    },
+    {
         "id": "land-mask",
         "label": "Natural Earth North American coastline",
         "paths": ["data/land-mask.json"],

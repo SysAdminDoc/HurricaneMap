@@ -31,11 +31,13 @@ import {
   renderRedirectPage,
   stormSlug,
 } from './build-storm-pages.mjs';
+import { buildCountyFiles } from './county-pages.mjs';
 
 const byCodeUnit = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(root, 'cities');
+const COUNTY_DIR = path.join(root, 'counties');
 
 const RADIUS = `${Math.round(kmToMi(CITY_RADIUS_KM))} miles (${CITY_RADIUS_KM} km)`;
 
@@ -77,7 +79,7 @@ function formatInterval({ count, years }, recordYears) {
   return `About every ${years.toFixed(years < 10 ? 1 : 0)} years`;
 }
 
-function formatWind(value) {
+export function formatWind(value) {
   return presentWindWithKnots(value, { unit: 'mph', missing: 'Not recorded' });
 }
 
@@ -130,7 +132,7 @@ function summarySentence(city, passes, periods) {
   return `${storms}${rate}`;
 }
 
-function returnPeriodTable(city, periods) {
+export function returnPeriodTable(city, periods) {
   const rows = [
     ['Category 1 or stronger', periods.cat1],
     ['Category 3 or stronger', periods.cat3],
@@ -151,7 +153,7 @@ ${rows}
     </table>`;
 }
 
-function passTable(city, passes) {
+export function passTable(city, passes) {
   if (!passes.length) {
     return '    <p>No storm on record came that close.</p>';
   }
@@ -179,7 +181,7 @@ ${rows}
 // can be filtered to is the city's state and the years of the storms it shows,
 // so that is what the link does and what the link text says. The map only has
 // storms with a U.S. landfall, and a range with none in it would open empty.
-function mapLink(city, cityStorms, stateName) {
+export function mapLink(city, cityStorms, stateName) {
   const passes = cityStorms.filter(pass => pass.slug);
   const parts = [];
   if (passes.length) parts.push(`y=${passes[0].year}-${passes[passes.length - 1].year}`);
@@ -326,7 +328,7 @@ function renderIndexPage(entries, context) {
 <style>${PAGE_CSS}</style>
 </head>
 <body>
-<header><a href="../">HurricaneMap</a> <span aria-hidden="true">·</span> <a href="../storms/">All storms</a></header>
+<header><a href="../">HurricaneMap</a> <span aria-hidden="true">·</span> <a href="../storms/">All storms</a> <span aria-hidden="true">·</span> <a href="../counties/">By county</a></header>
 <main>
   <h1>Hurricane history by city</h1>
   <p>${escapeHtml(description)}</p>
@@ -341,11 +343,12 @@ ${items}
 }
 
 export async function buildCityPages({ write = true } = {}) {
-  const [stormsGz, nearbyRaw, landfallsRaw, metadataRaw] = await Promise.all([
+  const [stormsGz, nearbyRaw, landfallsRaw, metadataRaw, countiesRaw] = await Promise.all([
     readFile(path.join(root, 'data', 'storms.json.gz')),
     readFile(path.join(root, 'data', 'nearby-passes.json'), 'utf8'),
     readFile(path.join(root, 'data', 'landfalls.json'), 'utf8'),
     readFile(path.join(root, 'data', 'metadata.json'), 'utf8'),
+    readFile(path.join(root, 'data', 'coastal-counties.json'), 'utf8'),
   ]);
   const storms = [
     ...JSON.parse(gunzipSync(stormsGz).toString('utf8')),
@@ -353,9 +356,8 @@ export async function buildCityPages({ write = true } = {}) {
   ];
   const metadata = JSON.parse(metadataRaw);
   const lastYear = getCoverageYearRange(metadata)[1];
-  const knownStates = new Set(
-    JSON.parse(landfallsRaw).map(row => row.state).filter(Boolean),
-  );
+  const landfalls = JSON.parse(landfallsRaw);
+  const knownStates = new Set(landfalls.map(row => row.state).filter(Boolean));
 
   const revisionDate = (metadata.sources || [])
     .map(source => String(source.modified_utc || '').slice(0, 10))
@@ -395,8 +397,12 @@ export async function buildCityPages({ write = true } = {}) {
 
   files.push({ path: path.join('cities', 'index.html'), body: renderIndexPage(entries, context) });
 
+  const counties = buildCountyFiles({ countyData: JSON.parse(countiesRaw), storms, landfalls, lastYear, context });
+  files.push(...counties.files);
+
   if (write) {
     await rm(OUT_DIR, { recursive: true, force: true });
+    await rm(COUNTY_DIR, { recursive: true, force: true });
     for (const file of files) {
       const target = path.join(root, file.path);
       await mkdir(path.dirname(target), { recursive: true });
@@ -410,11 +416,11 @@ export async function buildCityPages({ write = true } = {}) {
     digest.update(file.path.replace(/\\/g, '/'));
     digest.update(file.body);
   }
-  return { files, entries, bytes, revisionDate, checksum: digest.digest('hex') };
+  return { files, entries, counties: counties.entries, bytes, revisionDate, checksum: digest.digest('hex') };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = await buildCityPages({ write: true });
   const kb = (result.bytes / 1024).toFixed(1);
-  console.log(`city pages ok (${result.entries.length} cities, ${result.files.length} files, ${kb} KB, HURDAT2 revision ${result.revisionDate}, checksum ${result.checksum.slice(0, 12)})`);
+  console.log(`city pages ok (${result.entries.length} cities, ${result.counties.length} counties, ${result.files.length} files, ${kb} KB, HURDAT2 revision ${result.revisionDate}, checksum ${result.checksum.slice(0, 12)})`);
 }

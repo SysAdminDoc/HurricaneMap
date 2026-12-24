@@ -143,6 +143,7 @@ assert.equal(scriptless, storms.length + 1 + deleted.length, 'every storm page a
 const sitemap = bySlug.get('sitemap.xml');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 const seasonCount = new Set(storms.map(storm => storm.year)).size;
+const countyCount = JSON.parse(await readFile(path.join(root, 'data', 'coastal-counties.json'), 'utf8')).counties.length;
 const decadeCount = new Set(storms.map(storm => decadeSlug(storm.year))).size;
 const stateCount = new Set(
   JSON.parse(await readFile(path.join(root, 'data', 'landfalls.json'), 'utf8'))
@@ -151,8 +152,8 @@ const stateCount = new Set(
 ).size;
 assert.equal(
   locations.length,
-  storms.length + COASTAL_CITIES.length + seasonCount + decadeCount + stateCount + 9,
-  'sitemap must list the site, the four listings, the catalog, the conformance report, the methods page, every storm, city, season, decade and state',
+  storms.length + COASTAL_CITIES.length + countyCount + seasonCount + decadeCount + stateCount + 10,
+  'sitemap must list the site, the five listings, the catalog, the conformance report, the methods page, every storm, city, county, season, decade and state',
 );
 assert.ok(
   locations.includes('https://sysadmindoc.github.io/HurricaneMap/docs/VPAT.html'),

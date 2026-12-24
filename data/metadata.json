@@ -226,6 +226,16 @@
       "retirement_citation": null
     },
     {
+      "id": "coastal-counties",
+      "label": "U.S. Census coastal county boundaries and centers of population for the county pages",
+      "paths": [
+        "data/coastal-counties.json"
+      ],
+      "status": "active",
+      "end_date": null,
+      "retirement_citation": null
+    },
+    {
       "id": "land-mask",
       "label": "Natural Earth North American coastline",
       "paths": [

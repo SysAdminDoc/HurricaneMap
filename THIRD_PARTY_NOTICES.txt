@@ -59,3 +59,8 @@ Bundled data
 U.S. Census Bureau 2025 Gazetteer Files, ZCTAs and places (data/places.json)
 Public domain, a work of the U.S. Government.
 Source: https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html
+
+U.S. Census Bureau 2024 cartographic boundary file, counties, and 2020 centers
+of population by county (data/coastal-counties.json)
+Public domain, a work of the U.S. Government.
+Source: https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html
