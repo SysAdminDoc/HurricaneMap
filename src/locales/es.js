@@ -364,7 +364,7 @@ export default {
   'advisoryReplay.noDiscussion': 'No hay discusión archivada para este aviso.',
   'advisoryReplay.legendForecast': 'Pronóstico preliminar tal como se emitió',
   'advisoryReplay.legendActual': 'Mejor trayectoria final (HURDAT2)',
-  'advisoryReplay.verified': 'Verificado en {0} plazos · error medio de trayectoria {1}',
+  'advisoryReplay.verified': 'Verificado en {0} plazos · error medio de trayectoria {1}.',
   'advisoryReplay.unverified': 'Ningún punto de la mejor trayectoria coincide con los tiempos de verificación de este pronóstico.',
   'advisoryReplay.longest': 'A las {0} h el centro pronosticado estaba a {1} de donde realmente estuvo la tormenta.',
   'advisoryReplay.initial': 'inicial',

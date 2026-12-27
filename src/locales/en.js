@@ -364,7 +364,7 @@ export default {
   'advisoryReplay.noDiscussion': 'No archived discussion for this advisory.',
   'advisoryReplay.legendForecast': 'Preliminary forecast as issued',
   'advisoryReplay.legendActual': 'Final best track (HURDAT2)',
-  'advisoryReplay.verified': 'Verified at {0} leads · mean track error {1}',
+  'advisoryReplay.verified': 'Verified at {0} leads · mean track error {1}.',
   'advisoryReplay.unverified': 'No best-track point falls on this forecast’s verification times.',
   'advisoryReplay.longest': 'At {0} h the forecast center was {1} from where the storm actually was.',
   'advisoryReplay.initial': 'initial',

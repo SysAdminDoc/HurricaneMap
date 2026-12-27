@@ -361,7 +361,7 @@ export default {
   'advisoryReplay.noDiscussion': 'Pa gen diskisyon achive pou avi sa a.',
   'advisoryReplay.legendForecast': 'Previzyon preliminè jan yo te bay li',
   'advisoryReplay.legendActual': 'Trajektò final (HURDAT2)',
-  'advisoryReplay.verified': 'Verifye sou {0} dele · erè trajektò mwayen {1}',
+  'advisoryReplay.verified': 'Verifye sou {0} dele · erè trajektò mwayen {1}.',
   'advisoryReplay.unverified': 'Pa gen pwen trajektò final ki tonbe sou lè verifikasyon previzyon sa a.',
   'advisoryReplay.longest': 'Nan {0} è, sant previzyon an te {1} lwen kote tanpèt la te ye vre.',
   'advisoryReplay.initial': 'inisyal',
