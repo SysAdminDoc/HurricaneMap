@@ -231,7 +231,7 @@ DATASET_STATUSES = [
     },
     {
         "id": "coastal-counties",
-        "label": "U.S. Census coastal county boundaries and centers of population for the county pages",
+        "label": "U.S. Census county boundaries near landfalls and centers of population for the county pages",
         "paths": ["data/coastal-counties.json"],
         "status": "active",
         "end_date": None,

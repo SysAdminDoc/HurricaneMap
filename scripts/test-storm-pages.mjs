@@ -15,6 +15,7 @@ import {
   categoryLabel,
   citySlug,
   decadeSlug,
+  SITE,
   stateSlug,
   stormSlug,
 } from './build-storm-pages.mjs';
@@ -145,7 +146,10 @@ assert.equal(scriptless, storms.length + 1 + deleted.length, 'every storm page a
 const sitemap = bySlug.get('sitemap.xml');
 const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 const seasonCount = new Set(storms.map(storm => storm.year)).size;
-const countyCount = JSON.parse(await readFile(path.join(root, 'data', 'coastal-counties.json'), 'utf8')).counties.length;
+// Only the counties a storm reached get a page; the end of the city block
+// checks these are exactly the pages built.
+const sitemapCounties = locations.filter(loc => loc.startsWith(`${SITE}counties/`) && loc !== `${SITE}counties/`);
+const countyCount = sitemapCounties.length;
 const decadeCount = new Set(storms.map(storm => decadeSlug(storm.year))).size;
 const stateCount = new Set(
   JSON.parse(await readFile(path.join(root, 'data', 'landfalls.json'), 'utf8'))
@@ -515,6 +519,18 @@ for (const file of cityFirst.files) {
 }
 
 const cityPages = new Map(cityFirst.files.map(file => [file.path.replace(/\\/g, '/'), file.body]));
+const countyPagePaths = [...cityPages.keys()].filter(key => /^counties\/[^/]+\/index\.html$/.test(key));
+assert.deepEqual(
+  sitemapCounties.map(loc => `${loc.slice(SITE.length)}index.html`).sort(),
+  countyPagePaths.sort(),
+  'the sitemap must list exactly the county pages the city build writes',
+);
+// Every municipio and Virgin Islands district has a page, an inland county a
+// storm passed has one, and a county no storm came near has none.
+assert.equal(countyPagePaths.filter(key => key.endsWith('-municipio-pr/index.html')).length, 78, 'every Puerto Rico municipio needs a page');
+assert.equal(countyPagePaths.filter(key => key.endsWith('-vi/index.html')).length, 3, 'every Virgin Islands district needs a page');
+assert.match(cityPages.get('counties/eddy-county-nm/index.html') || '', /Counts start in 1949/, 'Eddy County, NM needs a page that says its counts start in 1949');
+assert(!cityPages.has('counties/king-county-wa/index.html'), 'King County, WA has no storm on record and needs no page');
 const escapeRe = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const descriptions = new Map();
 for (const city of COASTAL_CITIES) {

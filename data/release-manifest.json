@@ -71,8 +71,8 @@
     },
     {
       "path": "data/coastal-counties.json",
-      "bytes": 45119,
-      "sha256": "7177776510055c4daea9d02aefab505a22866b339d85e5d5315c06aba066ae91",
+      "bytes": 878999,
+      "sha256": "67c3f5ce0dc07ba62b66c48dc13b7825644558a1f78ba1fb80c7a6452448c548",
       "source_url": "https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",
       "source_date": "2026-12-24",
       "generated_at_utc": "2026-12-24T00:00:00Z",
@@ -99,7 +99,7 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "daff556c7193c30e60bdc802484bfd5f252e2da42b5280e90fddb63e6188501e",
+      "sha256": "f44c4a790c39b1659e4e37d070d432acf773e015fbe0f65b98d6baec1e356cc0",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
       "source_date": "2026-12-24",
       "generated_at_utc": "2026-12-24T00:00:00Z",
@@ -197,8 +197,8 @@
     },
     {
       "path": "data/metadata.json",
-      "bytes": 9735,
-      "sha256": "cc8de70458b219540422d0ea387b89f96f5b31464d134c48c5640ca9401ca5ab",
+      "bytes": 9742,
+      "sha256": "41fce24577369908e26273495b794fb2b0c866de19c2cad133d7a022fb9ea82b",
       "source_url": "https://www.nhc.noaa.gov/data/hurdat/",
       "source_date": "2026-12-24",
       "generated_at_utc": "2026-12-24T00:00:00Z",
