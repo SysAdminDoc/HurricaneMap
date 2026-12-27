@@ -74,7 +74,7 @@
       "bytes": 878999,
       "sha256": "67c3f5ce0dc07ba62b66c48dc13b7825644558a1f78ba1fb80c7a6452448c548",
       "source_url": "https://www.census.gov/geographies/mapping-files/time-series/geo/carto-boundary-file.html",
-      "source_date": "2026-12-24",
+      "source_date": "2026-12-27",
       "generated_at_utc": "2026-12-24T00:00:00Z",
       "schema_version": 1
     },
@@ -99,9 +99,9 @@
     {
       "path": "data/distribution.json",
       "bytes": 551,
-      "sha256": "f44c4a790c39b1659e4e37d070d432acf773e015fbe0f65b98d6baec1e356cc0",
+      "sha256": "dd7ae2da54ee7cc1689e25a2deb7d9e496f9c19f751f48f154023bca169387bb",
       "source_url": "https://github.com/SysAdminDoc/HurricaneMap",
-      "source_date": "2026-12-24",
+      "source_date": "2026-12-27",
       "generated_at_utc": "2026-12-24T00:00:00Z",
       "schema_version": 1
     },

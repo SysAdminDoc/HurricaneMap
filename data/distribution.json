@@ -10,8 +10,8 @@
   },
   "payload": {
     "file_count": 3625,
-    "bytes": 555264067,
-    "mandatory_bytes": 6878760,
+    "bytes": 555270896,
+    "mandatory_bytes": 6885589,
     "mandatory_file_count": 177,
     "source_bundle_bytes": 12467540,
     "source_bundle_file_count": 3,
