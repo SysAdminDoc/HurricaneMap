@@ -19,7 +19,8 @@ import {
 } from './metrics.js';
 import { formatWind, formatWindWithKnots, getSetting } from './settings.js';
 import { escapeHtml, formatStormName } from './html-utils.js';
-import { t } from './i18n.js';
+import { getLocale, t } from './i18n.js';
+import { currentDataRelease, HURRICANEMAP_URL, reportIssueUrl } from './citation.js';
 import {
   ensureExposureDensitiesLoaded,
   estimatePopulationExposure,
@@ -369,6 +370,7 @@ function render(storm, landfall, allStorms, advisoryReplay = null, renderSeq = s
           ${tornadoUrl ? `<a class="action-btn" href="${escapeHtml(tornadoUrl)}" title="${escapeHtml(t('links.tornadoHint', tornadoHint?.states, tornadoHint?.from, tornadoHint?.to))}" target="_blank" rel="noopener">Storm Events (NOAA)</a>` : ''}
           ${reconUrl ? `<a class="action-btn" href="${escapeHtml(reconUrl)}" target="_blank" rel="noopener">${t('links.reconArchive')}</a>` : ''}
         </div>
+        <div class="info-card-source"><a href="${escapeHtml(reportIssueUrl({ page: `${HURRICANEMAP_URL}#v=1&storm=${storm.id}`, subject: storm.id, release: currentDataRelease(), language: getLocale() }))}" target="_blank" rel="noopener">${escapeHtml(t('panel.reportError'))}</a></div>
 
         <div class="export-row">
           <span class="export-label">${t('panel.exportTrack')}:</span>

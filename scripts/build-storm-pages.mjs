@@ -17,7 +17,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildCitation } from '../src/citation.js';
+import { buildCitation, dataReleaseLabel, reportIssueUrl } from '../src/citation.js';
 import { categoryUncertainty, decodeNearbyPasses, getCoverageYearRange, windToCategory } from '../src/data.js';
 import { formatStormName } from '../src/html-utils.js';
 import { COASTAL_CITIES } from '../src/metrics.js';
@@ -254,6 +254,12 @@ function revisionNote(storm, landfalls, revisions) {
 }
 
 /** A page that moved. It needs no script, and says where it went if the refresh is off. */
+/** The footer line that opens a prefilled issue about this page. The pages are in English. */
+export function reportErrorLine({ url, subject, revisionDate, appVersion }) {
+  const href = reportIssueUrl({ page: url, subject, release: dataReleaseLabel(appVersion, revisionDate), language: 'en' });
+  return `  <p><a href="${escapeHtml(href)}">Report an error on this page</a></p>\n`;
+}
+
 export function renderRedirectPage({ title, reason, target, label }) {
   return `<!doctype html>
 <html lang="en">
@@ -433,7 +439,7 @@ ${[...new Set(landfalls.map(row => row.state).filter(Boolean))].sort()
 <footer>
   <p>Source: NOAA HURDAT2 best track, revision ${escapeHtml(revisionDate)}. Generated for HurricaneMap ${escapeHtml(appVersion)}.</p>
   <p>Positions before the aircraft and satellite eras are reanalysed estimates and carry real uncertainty.</p>
-</footer>
+${reportErrorLine({ url: `${SITE}storms/${stormSlug(storm)}/`, subject: storm.id, revisionDate, appVersion })}</footer>
 </body>
 </html>
 `;
@@ -571,7 +577,7 @@ function indexJsonLd({ url, title, summary, rows, revisionDate, depth }) {
   };
 }
 
-function renderCollectionPage({ url, title, summary, intro, rows, links, revisionDate, appVersion, depth }) {
+function renderCollectionPage({ url, title, summary, intro, rows, links, revisionDate, appVersion, depth, subject = '' }) {
   const up = '../'.repeat(depth);
   return `<!doctype html>
 <html lang="en">
@@ -596,7 +602,7 @@ function renderCollectionPage({ url, title, summary, intro, rows, links, revisio
 ${stormList(rows, depth)}
 ${links.length ? `  <nav class="index-links" aria-label="Related indexes">\n${links.map(link => `    <a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a>`).join('\n')}\n  </nav>` : ''}
 </main>
-<footer><p>Source: NOAA HURDAT2 best track, revision ${escapeHtml(revisionDate)}. Generated for HurricaneMap ${escapeHtml(appVersion)}.</p></footer>
+<footer><p>Source: NOAA HURDAT2 best track, revision ${escapeHtml(revisionDate)}. Generated for HurricaneMap ${escapeHtml(appVersion)}.</p>${subject ? `\n${reportErrorLine({ url, subject, revisionDate, appVersion })}` : ''}</footer>
 </body>
 </html>
 `;
@@ -650,6 +656,7 @@ export function buildIndexPages(entries, context) {
         revisionDate,
         appVersion,
         depth: 2,
+        subject: `${year} season`,
       }),
     });
   }
@@ -697,6 +704,7 @@ export function buildIndexPages(entries, context) {
         revisionDate,
         appVersion,
         depth: 2,
+        subject: state,
       }),
     });
   }

@@ -916,6 +916,7 @@ export default {
   // Declaraciones de desastre de FEMA
   'panel.femaTitle': 'Contexto federal del desastre',
   'panel.femaSource': 'Fuente FEMA',
+  'panel.reportError': 'Informar de un error en los datos o en la traducción',
   'panel.femaLoading': 'Comprobando las declaraciones de desastre de FEMA…',
   'panel.femaUnavailable': 'Las declaraciones de FEMA no están disponibles ahora.',
   'panel.femaUnavailableHelp': 'No se puede confirmar una declaración hasta que responda la fuente. {0}',

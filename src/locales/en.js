@@ -919,6 +919,7 @@ export default {
   // FEMA disaster declarations
   'panel.femaTitle': 'Federal disaster context',
   'panel.femaSource': 'FEMA source',
+  'panel.reportError': 'Report a data or translation error',
   'panel.femaLoading': 'Checking FEMA disaster declarations…',
   'panel.femaUnavailable': 'FEMA declarations are unavailable right now.',
   'panel.femaUnavailableHelp': 'No declaration can be confirmed until the source responds. {0}',

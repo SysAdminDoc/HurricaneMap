@@ -894,6 +894,7 @@ export default {
   // Deklarasyon katastwòf FEMA
   'panel.femaTitle': 'Kontèks federal katastwòf la',
   'panel.femaSource': 'Sous FEMA',
+  'panel.reportError': 'Siyale yon erè nan done yo oswa nan tradiksyon an',
   'panel.femaLoading': 'Ap tcheke deklarasyon katastwòf FEMA…',
   'panel.femaUnavailable': 'Deklarasyon FEMA yo pa disponib kounye a.',
   'panel.femaUnavailableHelp': 'Nou pa ka konfime yon deklarasyon jouk sous la reponn. {0}',

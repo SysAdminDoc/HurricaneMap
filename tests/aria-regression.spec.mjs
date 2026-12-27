@@ -1738,6 +1738,21 @@ test('a first visit through a storm link opens the storm, keeps focus there, and
   await expect(page.locator('.onb-overlay')).toBeVisible();
 });
 
+test('the storm panel links to a prefilled data-error issue in the reader\'s language', async ({ page }) => {
+  const github = [];
+  page.on('request', request => { if (new URL(request.url()).hostname.endsWith('github.com')) github.push(request.url()); });
+  await prepareLocalizedPage(page, 'es', {}, { hash: '#v=1&storm=AL092022' });
+  const link = page.locator('#storm-panel a', { hasText: 'Informar de un error en los datos o en la traducción' });
+  await expect(link).toHaveCount(1);
+  const url = new URL(await link.getAttribute('href'));
+  expect(`${url.origin}${url.pathname}`).toBe('https://github.com/SysAdminDoc/HurricaneMap/issues/new');
+  expect([...url.searchParams.keys()]).toEqual(['template', 'page', 'subject', 'release', 'language']);
+  expect(Object.fromEntries(url.searchParams)).toMatchObject({
+    template: 'data-error.yml', page: 'https://sysadmindoc.github.io/HurricaneMap/#v=1&storm=AL092022', subject: 'AL092022', language: 'es',
+  });
+  expect(github, 'the link loads nothing until it is followed').toEqual([]);
+});
+
 test('the main search sends ZIP codes and towns to nearby search, after storm matches', async ({ page }) => {
   const placeRequests = [];
   page.on('request', request => { if (request.url().endsWith('/data/places.json')) placeRequests.push(request.url()); });

@@ -3,6 +3,28 @@ import { getDataReleaseCitationMetadata } from './export-provenance.js';
 
 const CITATION_SCHEMA_VERSION = 1;
 export const HURRICANEMAP_URL = 'https://sysadmindoc.github.io/HurricaneMap/';
+export const REPORT_ISSUE_URL = 'https://github.com/SysAdminDoc/HurricaneMap/issues/new';
+
+/** The data release a page was built from, as a reader would quote it. */
+export function dataReleaseLabel(appVersion, revisionDate) {
+  return `HurricaneMap ${appVersion}, HURDAT2 revision ${revisionDate}`;
+}
+
+/** The release this copy of the app carries, in the same words the pages use. */
+export function currentDataRelease() {
+  const release = getDataReleaseCitationMetadata();
+  return dataReleaseLabel(release.app_version, [...release.revision_dates].sort().at(-1));
+}
+
+/**
+ * A new issue on the data-error form, filled in with where the reader was and
+ * nothing else: the page, the storm or place, the data release and the
+ * language. It is a plain link, so nothing loads until someone follows it.
+ */
+export function reportIssueUrl({ page, subject = '', release, language = 'en' }) {
+  const params = new URLSearchParams({ template: 'data-error.yml', page, subject, release, language });
+  return `${REPORT_ISSUE_URL}?${params}`;
+}
 
 function normalizeAccessDate(value) {
   if (value instanceof Date) {

@@ -1,0 +1,52 @@
+name: Data or translation error
+description: A number, date or place on a HurricaneMap page disagrees with a source, or a translation reads wrong.
+title: "Data error: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for checking the atlas against the record. The link you followed filled in the first four fields. Change them if they're wrong.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page with the error.
+    validations:
+      required: true
+  - type: input
+    id: subject
+    attributes:
+      label: Storm or place
+      description: A storm ID such as AL122005, or a city, county or state.
+  - type: input
+    id: release
+    attributes:
+      label: Data release
+      description: The release named at the foot of the page.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: en, es or ht.
+  - type: dropdown
+    id: source
+    attributes:
+      label: Which source disagrees?
+      options:
+        - NHC tropical cyclone report
+        - HURDAT2 best track
+        - AOML's list of U.S. hurricanes
+        - NOAA Storm Events or damage figures
+        - Census Bureau county or place data
+        - A local or state record (newspaper, agency, archive)
+        - The Spanish or Haitian Creole translation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong, and what should it say?
+      description: Link the source if you can, with the page or table it's in.
+    validations:
+      required: true

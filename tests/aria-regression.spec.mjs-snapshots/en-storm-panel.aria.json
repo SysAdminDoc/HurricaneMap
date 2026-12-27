@@ -461,6 +461,11 @@
             "name": "Recon archive",
             "url": "https://www.nhc.noaa.gov/archive/recon/2005/"
           },
+          {
+            "role": "link",
+            "name": "Report a data or translation error",
+            "url": "https://github.com/SysAdminDoc/HurricaneMap/issues/new?template=data-error.yml&page=https%3A%2F%2Fsysadmindoc.github.io%2FHurricaneMap%2F%23v%3D1%26storm%3DAL122005&subject=AL122005&release=HurricaneMap+1.12.0%2C+HURDAT2+revision+2026-09-29&language=en"
+          },
           "Export track:",
           {
             "role": "button",

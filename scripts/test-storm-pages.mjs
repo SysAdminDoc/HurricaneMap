@@ -104,6 +104,25 @@ assert.match(katrinaPage, /<link rel="canonical" href="https:\/\/sysadmindoc\.gi
 assert.match(katrinaPage, /property="og:title"/);
 assert.match(katrinaPage, /name="twitter:card"/);
 assert.match(katrinaPage, /#v=1&amp;storm=AL122005/, 'the page must link into the map at this storm');
+// Storm, season and state pages each open a prefilled data-error issue that
+// carries the page, the storm or place, the release and the language, and
+// nothing else. The city and county pages are checked with the city build.
+const reportParams = (page, label) => {
+  const href = /<a href="([^"]+)">Report an error on this page<\/a>/.exec(page)?.[1];
+  assert(href, `${label} has no report link`);
+  const url = new URL(href.replace(/&amp;/g, '&'));
+  assert.equal(`${url.origin}${url.pathname}`, 'https://github.com/SysAdminDoc/HurricaneMap/issues/new', label);
+  const params = Object.fromEntries(url.searchParams);
+  assert.match(params.release, /^HurricaneMap \d+\.\d+\.\d+, HURDAT2 revision \d{4}-\d{2}-\d{2}$/, label);
+  return { ...params, release: 'R' };
+};
+for (const [file, slug, subject] of [
+  ['storms/katrina-2005/index.html', 'storms/katrina-2005/', 'AL122005'],
+  ['seasons/2017/index.html', 'seasons/2017/', '2017 season'],
+  ['states/florida/index.html', 'states/florida/', 'Florida'],
+]) {
+  assert.deepEqual(reportParams(bySlug.get(file), file), { template: 'data-error.yml', page: `${SITE}${slug}`, subject, release: 'R', language: 'en' });
+}
 assert.match(katrinaPage, /NOAA HURDAT2 best track, revision \d{4}-\d{2}-\d{2}/, 'the page must state the HURDAT2 revision');
 assert.match(katrinaPage, /@software\{hurricanemap_/, 'the page must carry a BibTeX citation');
 // A storm page cites the storm, not just the release. The old form asserted
@@ -531,6 +550,9 @@ assert.equal(countyPagePaths.filter(key => key.endsWith('-municipio-pr/index.htm
 assert.equal(countyPagePaths.filter(key => key.endsWith('-vi/index.html')).length, 3, 'every Virgin Islands district needs a page');
 assert.match(cityPages.get('counties/eddy-county-nm/index.html') || '', /Counts start in 1949/, 'Eddy County, NM needs a page that says its counts start in 1949');
 assert(!cityPages.has('counties/king-county-wa/index.html'), 'King County, WA has no storm on record and needs no page');
+for (const [slug, subject] of [['cities/miami-fl/', 'Miami, FL'], ['counties/san-juan-municipio-pr/', 'San Juan Municipio, PR']]) {
+  assert.deepEqual(reportParams(cityPages.get(`${slug}index.html`), slug), { template: 'data-error.yml', page: `${SITE}${slug}`, subject, release: 'R', language: 'en' });
+}
 const escapeRe = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const descriptions = new Map();
 for (const city of COASTAL_CITIES) {

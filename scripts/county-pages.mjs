@@ -16,6 +16,7 @@ import {
   escapeHtml,
   escapeJsonLd,
   formatUtc,
+  reportErrorLine,
   stormSlug,
 } from './build-storm-pages.mjs';
 
@@ -293,7 +294,7 @@ ${passTable(county, passes)}
 <footer>
   <p>Source: NOAA HURDAT2 best track, revision ${escapeHtml(revisionDate)}. County boundaries and centers of population from the U.S. Census Bureau. Generated for HurricaneMap ${escapeHtml(appVersion)}.</p>
   <p>Distances are measured to the nearest point on the interpolated best track, which is itself an estimate. <a href="../../methods/">Why numbers differ from other sources</a>.</p>
-</footer>
+${reportErrorLine({ url, subject: county.name, revisionDate, appVersion })}</footer>
 </body>
 </html>
 `;
