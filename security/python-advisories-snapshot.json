@@ -1,0 +1,1476 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-27T10:08:15Z",
+  "expires_at_utc": "2027-03-27T10:08:15Z",
+  "source": "https://api.github.com/repos/<repository>/security-advisories?state=published",
+  "repositories": {
+    "jupyter/notebook": [
+      {
+        "ghsa_id": "GHSA-rch3-82jr-f9w9",
+        "severity": "high",
+        "published_at": "2026-04-30T12:49:00Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "notebook",
+            "range": ">=7.0.0,<= 7.5.5",
+            "patched": "7.5.6"
+          },
+          {
+            "name": "jupyterlab",
+            "range": "<=4.5.6",
+            "patched": "4.5.7"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-v7vq-3x77-87vg",
+        "severity": "medium",
+        "published_at": "2022-06-14T15:47:48Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "notebook",
+            "range": "<6.4.12",
+            "patched": null
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-m87f-39q9-6f55",
+        "severity": "high",
+        "published_at": "2022-03-22T21:45:37Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "notebook",
+            "range": "<6.4.10",
+            "patched": "6.4.10"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-hwvq-6gjx-j797",
+        "severity": "critical",
+        "published_at": "2021-08-09T20:11:44Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "notebook",
+            "range": "<6.4.1, <5.7.11",
+            "patched": "5.7.11, 6.4.1"
+          }
+        ]
+      }
+    ],
+    "jupyterlab/jupyterlab": [
+      {
+        "ghsa_id": "GHSA-f74x-hgwm-2849",
+        "severity": "high",
+        "published_at": "2026-12-04T14:07:42Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 3.0.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-w3jj-j4c7-fxhj",
+        "severity": "high",
+        "published_at": "2026-12-04T13:25:50Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 3.0.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-629w-8cx8-mwcf",
+        "severity": "low",
+        "published_at": "2026-12-04T15:02:32Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 0.35.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-mv93-4788-vq8f",
+        "severity": "medium",
+        "published_at": "2026-12-04T14:51:04Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.0.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-wjrj-337v-c7f7",
+        "severity": "medium",
+        "published_at": "2026-12-04T14:57:22Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 0.35.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-54j3-mrh5-8564",
+        "severity": "high",
+        "published_at": "2026-12-04T11:54:00Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.0.0a25, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b2",
+            "patched": "4.7.0b3"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b2",
+            "patched": "7.7.0b3"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-7mxp-rxgc-hxp8",
+        "severity": "high",
+        "published_at": "2026-12-04T13:54:59Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.0.0a29, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b2",
+            "patched": "7.7.0b3"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-qcpv-rmvf-89r5",
+        "severity": "high",
+        "published_at": "2026-12-07T11:59:58Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.1.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.1.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-7f3q-4xm7-hwc8",
+        "severity": "high",
+        "published_at": "2026-12-04T13:38:33Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.4.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.4.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-5ww6-jv8j-qg83",
+        "severity": "high",
+        "published_at": "2026-12-04T12:52:10Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.5.7, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.5.6, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-x6gv-jwhv-j8w6",
+        "severity": "high",
+        "published_at": "2026-12-04T12:00:32Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 0.25.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-2v7v-5fcf-3c6m",
+        "severity": "high",
+        "published_at": "2026-12-04T12:30:38Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 0.24.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-qm7h-2957-7cc3",
+        "severity": "high",
+        "published_at": "2026-12-04T13:49:20Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 0.19.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.0.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-3hvx-gjq6-v8qw",
+        "severity": "high",
+        "published_at": "2026-12-04T14:16:17Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.5.7, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.5.6, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-q69v-j5mh-8mqg",
+        "severity": "low",
+        "published_at": "2026-12-04T15:17:46Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": "<=4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "notebook",
+            "range": ">=7.0.0, <=7.6.5",
+            "patched": "7.6.6"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-mrp8-89fh-4g5j",
+        "severity": "high",
+        "published_at": "2026-12-04T14:12:24Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.5.0, <= 4.6.6",
+            "patched": "4.6.7"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.7.0a0, <= 4.7.0b3",
+            "patched": "4.7.0rc0"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.5.0, <= 7.6.5",
+            "patched": "7.6.6"
+          },
+          {
+            "name": "notebook",
+            "range": ">= 7.7.0a0, <= 7.7.0b3",
+            "patched": "7.7.0rc0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-3325-v43h-43rv",
+        "severity": "medium",
+        "published_at": "2026-09-22T08:37:30Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">=4.6.0, <=4.6.3",
+            "patched": "4.6.4"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">=4.0.0, <=4.5.10",
+            "patched": "4.5.11"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-6966-vjj6-99xv",
+        "severity": "high",
+        "published_at": "2026-09-22T08:21:26Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">=4.6.0, <=4.6.3",
+            "patched": "4.6.4"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">=4.5.0, <=4.5.10",
+            "patched": "4.5.11"
+          },
+          {
+            "name": "notebook",
+            "range": ">=7.6.0, <=7.6.2",
+            "patched": "7.6.3"
+          },
+          {
+            "name": "jupyterlite-core",
+            "range": ">=0.7.0, <=0.8.3",
+            "patched": "0.8.4"
+          },
+          {
+            "name": "notebook",
+            "range": ">=7.5.0, <=7.5.7",
+            "patched": "7.5.8"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-jwrc-gm9j-263p",
+        "severity": "medium",
+        "published_at": "2026-09-22T08:34:07Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">=4.6.0, <=4.6.3",
+            "patched": "4.6.4"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">=4.5.7, <=4.5.10",
+            "patched": "4.5.11"
+          },
+          {
+            "name": "notebook",
+            "range": ">=7.5.6, <=7.6.2",
+            "patched": "7.6.3"
+          },
+          {
+            "name": "jupyterlite-core",
+            "range": ">=0.7.5, <=0.8.3",
+            "patched": "0.8.4"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-3jqq-pw4j-pqcj",
+        "severity": "medium",
+        "published_at": "2026-09-22T08:40:45Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">=4.6.0, <=4.6.3",
+            "patched": "4.6.4"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">=3.0.0, <=4.5.10",
+            "patched": "4.5.11"
+          },
+          {
+            "name": "jupyterlite-core",
+            "range": "<=0.8.3",
+            "patched": "0.8.4"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-whvh-wf3x-g77j",
+        "severity": "low",
+        "published_at": "2026-07-21T13:06:54Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.6.0,<=4.6.1",
+            "patched": "4.6.2"
+          },
+          {
+            "name": "jupyterlab",
+            "range": "<=4.5.9",
+            "patched": "4.5.10"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-pppj-hq3g-57pj",
+        "severity": "high",
+        "published_at": "2026-07-21T13:15:28Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">=4.6.0,<=4.6.1",
+            "patched": "4.6.2"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">=3.3.0,<=4.5.9",
+            "patched": "4.5.10"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-h5v5-8746-g7mm",
+        "severity": "medium",
+        "published_at": "2026-07-21T13:11:07Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">=4.6.0,<= 4.6.1",
+            "patched": "4.6.2"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">=4.1.0,<= 4.5.9",
+            "patched": "4.5.10"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-89vp-jrxv-24w8",
+        "severity": "medium",
+        "published_at": "2026-07-21T13:12:36Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.6.0,<=4.6.1",
+            "patched": "4.6.2"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.5.0,<=4.5.10",
+            "patched": "4.5.10"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-gx64-gj6p-pc4c",
+        "severity": "high",
+        "published_at": "2026-07-21T13:14:24Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">= 4.6.0,<=4.6.1",
+            "patched": "4.6.2"
+          },
+          {
+            "name": "jupyterlab",
+            "range": "<=4.5.9",
+            "patched": "4.5.10"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-37w4-hwhx-4rc4",
+        "severity": "high",
+        "published_at": "2026-04-30T12:08:00Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">=4.0.0,<=4.5.6",
+            "patched": "4.5.7"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-mqcg-5x36-vfcg",
+        "severity": "high",
+        "published_at": "2026-04-30T12:25:05Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": "<= 4.5.6",
+            "patched": "4.5.7"
+          },
+          {
+            "name": "notebook",
+            "range": ">=7.0.0,<= 7.5.5",
+            "patched": "7.5.6"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-vvfj-2jqx-52jm",
+        "severity": "low",
+        "published_at": "2025-09-26T08:32:15Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": "<=4.4.7",
+            "patched": "4.4.8"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-9q39-rmj3-p4r2",
+        "severity": "high",
+        "published_at": "2024-08-28T16:07:08Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": "<=3.6.7",
+            "patched": "3.6.8"
+          },
+          {
+            "name": "notebook",
+            "range": ">=7.0.0,<=7.2.1",
+            "patched": "7.2.2"
+          },
+          {
+            "name": "jupyterlab",
+            "range": ">=4.0.0,<=4.2.4",
+            "patched": "4.2.5"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-4m77-cmpx-vjc4",
+        "severity": "medium",
+        "published_at": "2024-01-19T19:39:42Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">=4.0.0, <=4.0.10",
+            "patched": "4.0.11"
+          },
+          {
+            "name": "notebook",
+            "range": ">=7.0.0, <=7.0.6",
+            "patched": "7.0.7"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-44cc-43rp-5947",
+        "severity": "high",
+        "published_at": "2024-01-19T19:39:32Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": ">=4.0.0,<=4.0.10",
+            "patched": "4.0.11"
+          },
+          {
+            "name": "jupyterlab",
+            "range": "<=3.6.6",
+            "patched": "3.6.7"
+          },
+          {
+            "name": "notebook",
+            "range": ">=7.0.0, <=7.0.6",
+            "patched": "7.0.7"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-4952-p58q-6crx",
+        "severity": "high",
+        "published_at": "2021-08-09T20:12:08Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyterlab",
+            "range": "all published version at the time the CVE was received.",
+            "patched": "3.1.4, 3.0.17, 2.3.2, 2.2.10, 1.2.21"
+          }
+        ]
+      }
+    ],
+    "jupyter-server/jupyter_server": [
+      {
+        "ghsa_id": "GHSA-354v-3q48-cv69",
+        "severity": "high",
+        "published_at": "2026-09-10T13:07:40Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter-server",
+            "range": ">= 2.0.0, < 2.6.0",
+            "patched": "2.6.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-p6gg-pvcp-hw66",
+        "severity": "high",
+        "published_at": "2026-12-18T14:34:08Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter-server",
+            "range": "< 2.21.3",
+            "patched": "2.21.3"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-c3mw-737p-c7g2",
+        "severity": "high",
+        "published_at": "2026-08-28T07:30:44Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter_server",
+            "range": "<= 2.20.0",
+            "patched": "2.21.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-fcw5-x6j4-ccmp",
+        "severity": "high",
+        "published_at": "2026-06-17T12:38:28Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter-server",
+            "range": "<=2.19.0",
+            "patched": "2.20"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-24qx-w28j-9m6p",
+        "severity": "medium",
+        "published_at": "2026-05-05T13:06:58Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter-server",
+            "range": "<=2.17.0",
+            "patched": "2.18.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-5789-5fc7-67v3",
+        "severity": "high",
+        "published_at": "2026-05-05T13:42:10Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter-server",
+            "range": "<=2.17.0",
+            "patched": "2.18.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-5mrq-x3x5-8v8f",
+        "severity": "medium",
+        "published_at": "2026-05-05T13:16:27Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter-server",
+            "range": "<=2.17.0",
+            "patched": "2.18.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-qh7q-6qm3-653w",
+        "severity": "medium",
+        "published_at": "2026-05-05T13:11:10Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter_server",
+            "range": "<=2.17.0",
+            "patched": "2.18.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-hrw6-wg82-cm62",
+        "severity": "high",
+        "published_at": "2024-06-06T15:05:14Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter_server",
+            "range": "<=2.14.0",
+            "patched": "2.14.1"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-h56g-gq9v-vc8r",
+        "severity": "low",
+        "published_at": "2023-12-04T16:43:50Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter-server",
+            "range": "< 2.11.2",
+            "patched": "2.11.2"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-64x5-55rw-9974",
+        "severity": "medium",
+        "published_at": "2023-08-28T15:16:03Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter-server",
+            "range": "< 2.7.2",
+            "patched": "2.7.2"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-r726-vmfq-j9j3",
+        "severity": "medium",
+        "published_at": "2023-08-28T15:15:50Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter-server",
+            "range": "< 2.7.2",
+            "patched": "2.7.2"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-q874-g24w-4q9g",
+        "severity": "medium",
+        "published_at": "2022-06-14T15:47:40Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter_server",
+            "range": "<1.17.0",
+            "patched": "1.17.1, 2.0.0a1"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-p737-p57g-4cpr",
+        "severity": "high",
+        "published_at": "2022-03-22T21:45:07Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter_server",
+            "range": "<1.15.3",
+            "patched": "1.15.4"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-9f66-54xg-pc2c",
+        "severity": "medium",
+        "published_at": "2020-12-16T22:12:30Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "jupyter_server",
+            "range": "< 1.1.0",
+            "patched": "1.1.1"
+          }
+        ]
+      }
+    ],
+    "jupyter/nbconvert": [
+      {
+        "ghsa_id": "GHSA-2jj5-w3xv-pmqg",
+        "severity": "medium",
+        "published_at": "2026-12-15T11:06:30Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "nbconvert",
+            "range": "< 7.18.0",
+            "patched": "7.18.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-rqhv-8q8m-8cx5",
+        "severity": "medium",
+        "published_at": "2026-12-15T10:55:30Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "nbconvert",
+            "range": "< 7.18.0",
+            "patched": "7.18.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-5j5r-362v-cxq3",
+        "severity": "high",
+        "published_at": "2026-12-11T14:16:55Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "nbconvert",
+            "range": "<7.18.0",
+            "patched": "7.18.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-pjvx-prjx-h659",
+        "severity": "high",
+        "published_at": "2026-10-12T09:23:20Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "nbconvert",
+            "range": ">= 5.4, <= 7.17.1",
+            "patched": "7.17.2"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-4c99-qj7h-p3vg",
+        "severity": "medium",
+        "published_at": "2026-04-20T16:19:10Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "nbconvert",
+            "range": ">= 6.5,<7.17.1",
+            "patched": "7.17.1"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-7jqv-fw35-gmx9",
+        "severity": "medium",
+        "published_at": "2026-04-20T16:19:25Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "nbconvert",
+            "range": ">= 6.5,<7.17.1",
+            "patched": "7.17.1"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-xm59-rqc7-hhvf",
+        "severity": "high",
+        "published_at": "2026-02-10T11:33:15Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "nbconvert",
+            "range": "<=7.16.6",
+            "patched": "7.17.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-9jmq-rx5f-8jwq",
+        "severity": "high",
+        "published_at": "2022-08-10T05:50:01Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "nbconvert",
+            "range": "<=6.5.1",
+            "patched": "6.5.1"
+          }
+        ]
+      }
+    ],
+    "tornadoweb/tornado": [
+      {
+        "ghsa_id": "GHSA-qg25-9j46-q7p4",
+        "severity": "medium",
+        "published_at": "2026-12-02T19:39:01Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<=6.6.1",
+            "patched": "6.6.2"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-f7gj-7hhr-3588",
+        "severity": "medium",
+        "published_at": "2026-12-02T19:38:39Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": ">= 1.2.0, <= 6.6.1",
+            "patched": "6.6.2"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-hgp3-38vh-pv72",
+        "severity": "low",
+        "published_at": "2026-12-02T19:38:51Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<=6.6.1",
+            "patched": "6.6.2"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-p3r8-9mfh-25p7",
+        "severity": "medium",
+        "published_at": "2026-11-09T22:21:59Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<=6.6.0",
+            "patched": "6.6.1"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-v8g8-cp5j-42fg",
+        "severity": "low",
+        "published_at": "2026-10-22T13:17:10Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<6.6",
+            "patched": "6.6.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-r4j5-9xpp-3985",
+        "severity": "medium",
+        "published_at": "2026-10-22T13:17:00Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<6.6",
+            "patched": "6.6.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-c6v4-qj2h-f748",
+        "severity": "low",
+        "published_at": "2026-10-22T13:16:52Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<6.6",
+            "patched": "6.6.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-pw9p-v7r6-gx4p",
+        "severity": "low",
+        "published_at": "2026-10-22T13:16:43Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "< 6.6",
+            "patched": "6.6.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-pcg2-g6cj-q92c",
+        "severity": "medium",
+        "published_at": "2026-10-22T13:16:33Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "< 6.6",
+            "patched": "6.6.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-3hv7-mjh2-fv65",
+        "severity": "medium",
+        "published_at": "2026-09-14T19:45:33Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<= 6.5.8",
+            "patched": "6.5.9"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-8423-8fgw-73vq",
+        "severity": "medium",
+        "published_at": "2026-08-07T03:14:34Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<= 6.5.7",
+            "patched": "6.5.8"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-mpf4-983q-p7j4",
+        "severity": "high",
+        "published_at": "2026-08-07T03:14:10Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": ">= 0, <= 6.5.7",
+            "patched": "6.5.8"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-pw6j-qg29-8w7f",
+        "severity": "medium",
+        "published_at": "2026-06-08T18:23:23Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<= 6.5.6",
+            "patched": "6.5.7"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-cx3h-4qpv-8hc9",
+        "severity": "medium",
+        "published_at": "2026-05-27T15:45:52Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<6.5.6",
+            "patched": "6.5.6"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-mgf9-4vpg-hj56",
+        "severity": "high",
+        "published_at": "2026-05-27T15:45:45Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<6.5.6",
+            "patched": "6.5.6"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-3x9g-8vmp-wqvf",
+        "severity": "high",
+        "published_at": "2026-05-27T15:46:00Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<6.5.6",
+            "patched": "6.5.6"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-c2m8-h5v5-343r",
+        "severity": "high",
+        "published_at": "2026-09-14T19:35:35Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<=v6.5.8",
+            "patched": "6.5.9"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-78cv-mqj4-43f7",
+        "severity": "medium",
+        "published_at": "2026-03-10T21:35:18Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<= 6.5.4",
+            "patched": "6.5.5"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-qjxf-f2mg-c6mc",
+        "severity": "high",
+        "published_at": "2026-03-10T21:35:00Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<=6.5.4",
+            "patched": "6.5.5"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-jhmp-mqwm-3gq8",
+        "severity": "high",
+        "published_at": "2025-12-11T14:08:22Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<6.5.3",
+            "patched": "6.5.3"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-c98p-7wgm-6p64",
+        "severity": "high",
+        "published_at": "2025-12-11T14:08:42Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<6.5.3",
+            "patched": "6.5.3"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-pr2v-jx2c-wg9f",
+        "severity": "medium",
+        "published_at": "2025-12-11T14:08:53Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<6.5.3",
+            "patched": "6.5.3"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-7cx3-6m66-7c5m",
+        "severity": "high",
+        "published_at": "2025-05-15T20:52:04Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<=6.4.2",
+            "patched": "6.5.0"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-8w49-h785-mj3c",
+        "severity": "high",
+        "published_at": "2024-11-22T03:09:40Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<= 6.4.1",
+            "patched": "6.4.2"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-w235-7p84-xx57",
+        "severity": "medium",
+        "published_at": "2024-06-06T18:46:23Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<= 6.4.0",
+            "patched": "6.4.1"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-753j-mpmx-qq6g",
+        "severity": "medium",
+        "published_at": "2024-06-06T18:45:58Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<= 6.4.0",
+            "patched": "6.4.1"
+          }
+        ]
+      },
+      {
+        "ghsa_id": "GHSA-qppv-j76h-2rpx",
+        "severity": "medium",
+        "published_at": "2023-08-12T18:39:08Z",
+        "withdrawn_at": null,
+        "vulnerabilities": [
+          {
+            "name": "tornado",
+            "range": "<= 6.3.2",
+            "patched": "6.3.3"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -37,6 +37,7 @@ export const GATE_SCRIPTS = Object.freeze([
   'test:coverage-claims',
   'check:licenses',
   'check:security',
+  'check:python-advisories',
   // Asks NHC whether it has replaced a source file. With no network it reports
   // SKIP, so an offline run still finishes.
   'check:hurdat2',
@@ -124,6 +125,7 @@ export const GATE_SCRIPTS = Object.freeze([
   'test:landfall-attribution',
   'test:notebook',
   'test:dependency-security',
+  'test:python-advisories',
   'test:layer-registry',
   'test:shared-probe',
   'test:panel-impacts',
