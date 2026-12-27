@@ -75,10 +75,13 @@ function cityShortName(city) {
 }
 
 // Count, average, 90% range and 30-year chance. One storm is a count and not an
-// average, and no storms at all is no basis for either.
+// average. No storms at all gives no average either, only the bounds the 90%
+// range sets.
 function periodCells(period, recordYears) {
-  const { average, low, high, chance } = presentReturnPeriod(period);
-  if (!period.count) return [`None in ${recordYears} years`, 'No estimate', 'No estimate', 'No estimate'];
+  const { average, low, high, chance, chanceMax } = presentReturnPeriod(period);
+  if (!period.count) {
+    return [`None in ${recordYears} years`, 'No average from no storms', `At most about once in ${low} years (90% bound)`, `At most about ${chanceMax}% (90% bound)`];
+  }
   return [
     `${period.count} ${period.count === 1 ? 'storm' : 'storms'} in ${recordYears} years`,
     period.count === 1 ? 'No average from one storm' : `About every ${average} years`,

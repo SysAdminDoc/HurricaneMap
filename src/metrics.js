@@ -329,11 +329,20 @@ function poissonRateAt(p, count) {
  *
  * `years` is the average interval. `low` to `high` is its exact 90% Poisson
  * range, 2T/chi2(0.95, 2k + 2) to 2T/chi2(0.05, 2k), and `chance30` is the
- * chance of at least one in 30 years, 1 - e^(-30k/T). All are null when there
- * were no storms: a record with none in it can't rule one out.
+ * chance of at least one in 30 years, 1 - e^(-30k/T).
+ *
+ * A record with no storms gives no average and can't rule one out, but it does
+ * bound them: `low` is still the shortest interval the 90% range allows, and
+ * `chance30Max` the highest 30-year chance. None in 175 years is at most about
+ * one in 58 years, and at most about 40% in 30.
  */
 export function computeReturnPeriod(count, recordYears) {
-  if (!count) return { count: 0, years: null, low: null, high: null, chance30: null };
+  if (!count) {
+    const rate = poissonRateAt(0.05, 0);
+    return {
+      count: 0, years: null, low: recordYears / rate, high: null, chance30: null, chance30Max: 1 - Math.exp((-30 * rate) / recordYears),
+    };
+  }
   return {
     count,
     years: recordYears / count,

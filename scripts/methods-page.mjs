@@ -7,12 +7,13 @@ import { CITY_RADIUS_KM, computeReturnPeriod, kmToMi } from '../src/metrics.js';
 import { RECORD_ERAS } from '../src/timeline.js';
 
 const EXAMPLE = presentReturnPeriod(computeReturnPeriod(8, 175));
+const ZERO = presentReturnPeriod(computeReturnPeriod(0, 175));
 
 // How the city and county pages get their averages, ranges and chances.
 const RETURN_PERIOD_SECTION = `  <h2 id="return-periods">How often is a count, not a forecast</h2>
   <p>City and county pages, and the storm panel on the map, count the hurricanes whose center passed within ${Math.round(kmToMi(CITY_RADIUS_KM))} miles (${CITY_RADIUS_KM} km), then divide the years on record by that count. Eight hurricanes in 175 years is one about every ${EXAMPLE.average} years. Most storms that reach Hawaii and the western states come from the East Pacific, whose record starts in 1949, so places there count from 1949.</p>
-  <p>That average is only as good as the number of storms behind it. The 90% range shows how far off it could be if hurricanes arrive at random at a steady rate. For k storms in T years it runs from 2T/χ²(0.95, 2k + 2) to 2T/χ²(0.05, 2k) years, where χ²(p, n) is the chi-square value with n degrees of freedom that a share p of outcomes fall below. For eight storms in 175 years that is ${EXAMPLE.low} to ${EXAMPLE.high} years. One storm can't give an average, so its row leaves that out.</p>
-  <p>The chance of at least one in 30 years, about the length of a mortgage, is 1 − e<sup>−30k/T</sup>. For the same eight storms it is ${EXAMPLE.chance}%. It doesn't account for a changing climate or for storms the early record missed.</p>
+  <p>That average is only as good as the number of storms behind it. The 90% range shows how far off it could be if hurricanes arrive at random at a steady rate. For k storms in T years it runs from 2T/χ²(0.95, 2k + 2) to 2T/χ²(0.05, 2k) years, where χ²(p, n) is the chi-square value with n degrees of freedom that a share p of outcomes fall below. For eight storms in 175 years that is ${EXAMPLE.low} to ${EXAMPLE.high} years. One storm can't give an average, so its row leaves that out. No storms can't either, but the range still has an end: with none in 175 years, a storm that strong comes at most about once in ${ZERO.low} years, a 90% bound worked out as 2T/χ²(0.95, 2).</p>
+  <p>The chance of at least one in 30 years, about the length of a mortgage, is 1 − e<sup>−30k/T</sup>. For the same eight storms it is ${EXAMPLE.chance}%, and with none it is at most about ${ZERO.chanceMax}%. It doesn't account for a changing climate or for storms the early record missed.</p>
   <p>The National Hurricane Center publishes its own return periods, and they won't match these. They come from a 1987 computer model called HURISK, use storms through 2010 and count passes within 50 nautical miles (58 miles). See <a href="https://www.nhc.noaa.gov/climo/">NHC's climatology page</a>.</p>
 `;
 

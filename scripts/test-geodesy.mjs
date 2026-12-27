@@ -116,8 +116,13 @@ for (const [count, low, high, chance30, shown] of [
   const { average, low: from, high: to, chance } = presentReturnPeriod(period);
   assert.deepEqual([average, from, to, chance], shown, `${count} storms as a reader sees them`);
 }
-// No storm gives no average, and 0% would be a claim the record can't make.
-assert.deepEqual(computeReturnPeriod(0, 175), { count: 0, years: null, low: null, high: null, chance30: null });
+// No storm gives no average, and 0% would be a claim the record can't make,
+// but none in 175 years still bounds them at 90%: at most once in 58 years, at
+// most 40% in 30.
+const none = computeReturnPeriod(0, 175);
+assert.deepEqual([none.count, none.years, none.high, none.chance30], [0, null, null, null]);
+assert(Math.abs(none.low - 175 / 2.995732) < 1e-4 && Math.abs(none.chance30Max - 0.401638) < 1e-5, JSON.stringify(none));
+assert.deepEqual([presentReturnPeriod(none).low, presentReturnPeriod(none).chanceMax], ['58', '40']);
 // A chance that rounds to certain is not certain.
 assert.equal(presentReturnPeriod(computeReturnPeriod(40, 175)).chance, '>99');
 assert.equal(presentReturnPeriod(computeReturnPeriod(40, 175)).high, '5.8');

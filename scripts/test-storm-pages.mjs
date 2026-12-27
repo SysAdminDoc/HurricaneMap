@@ -654,7 +654,7 @@ assert.match(corpusChristi, /within 31 miles \(50 km\) of Corpus Christi, TX, 18
 const returnPeriodRow = (page, label) => [...page.split(`<td>${label}</td>`)[1].split('</tr>')[0]
   .matchAll(/<td>([^<]*)<\/td>/g)].map(match => match[1]);
 assert.deepEqual(returnPeriodRow(corpusChristi, 'Category 3 or stronger'), ['3 storms in 175 years', 'About every 58 years', '23 to 214 years', '40%']);
-assert.deepEqual(returnPeriodRow(corpusChristi, 'Category 5'), ['None in 175 years', 'No estimate', 'No estimate', 'No estimate']);
+assert.deepEqual(returnPeriodRow(corpusChristi, 'Category 5'), ['None in 175 years', 'No average from no storms', 'At most about once in 58 years (90% bound)', 'At most about 40% (90% bound)']);
 assert.match(cityPages.get('cities/honolulu-hi/index.html'), /1949 to 2025 \(77 years\)/);
 
 // A sampled city whose record is well known, so the page is checked against
