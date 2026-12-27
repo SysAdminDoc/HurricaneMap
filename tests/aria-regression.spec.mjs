@@ -1681,12 +1681,25 @@ test.describe('offline diagnostics with the service worker on', () => {
       const name = new URL(request.url()).pathname.split('/').pop();
       if (name in counts && !request.serviceWorker()) counts[name] += 1;
     });
-    // Waits out the worker's install, activation and the feed checks that run
-    // after boot: those events used to fetch both files once each.
+    // Waits out the worker's registration, activation, integrity check and the
+    // feed checks that run after boot: those events used to fetch both files
+    // once each. Registration is deferred, about 3.7 s into a reload here and
+    // later on a loaded machine, and an event arriving while Settings is open
+    // refreshes it, as it should. So wait until this page load has registered
+    // and checked the worker, then for a second with none of the events.
     const settle = async () => {
+      await page.waitForFunction(async () => {
+        const { getServiceWorkerDiagnostics } = await import('/src/sw-updates.js');
+        const state = getServiceWorkerDiagnostics();
+        return state.registration === 'registered' && state.offlineIntegrity !== 'unverified';
+      }, null, { timeout: 20_000 });
       await page.evaluate(async () => {
-        await navigator.serviceWorker.ready;
-        await new Promise(resolve => setTimeout(resolve, 1500));
+        const types = ['hm-service-worker:change', 'hm-storage:change', 'hm-optional-feed:change', 'hm-locale:change'];
+        let last = performance.now();
+        const mark = () => { last = performance.now(); };
+        for (const type of types) document.addEventListener(type, mark);
+        while (performance.now() - last < 1000) await new Promise(resolve => setTimeout(resolve, 250));
+        for (const type of types) document.removeEventListener(type, mark);
       });
     };
     const openSettings = async () => {
@@ -1707,9 +1720,14 @@ test.describe('offline diagnostics with the service worker on', () => {
       expect(counts, `${visit}: requests before Settings opens`).toEqual({ 'metadata.json': 1, 'coverage.json': 1 });
       await openSettings();
       expect(counts, `${visit}: requests once Settings is open`).toEqual({ 'metadata.json': 2, 'coverage.json': 2 });
+      // A locale change stays out of the burst: it makes the feed module
+      // republish its states over the next frames, so it rightly costs a
+      // second refresh whenever one of those lands a frame later.
       await page.evaluate(() => {
-        for (const type of ['hm-service-worker:change', 'hm-storage:change', 'hm-optional-feed:change', 'hm-locale:change']) {
-          document.dispatchEvent(new CustomEvent(type));
+        for (let round = 0; round < 3; round++) {
+          for (const type of ['hm-service-worker:change', 'hm-storage:change', 'hm-optional-feed:change']) {
+            document.dispatchEvent(new CustomEvent(type));
+          }
         }
       });
       await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 500)));
@@ -1728,6 +1746,9 @@ test('the first-visit tour starts on the bare address', async ({ page }) => {
 test('a first visit through a storm link opens the storm, keeps focus there, and gets no tour', async ({ page }) => {
   await prepareLocalizedPage(page, 'en', { onboarded: false }, { hash: '#v=1&storm=AL092022' });
   await expect(page.locator('#storm-panel')).toContainText('Ian');
+  // Focus reaches the panel heading a frame or more after the text renders,
+  // later still on a loaded machine.
+  await expect.poll(() => page.evaluate(() => Boolean(document.activeElement?.closest('#storm-panel'))), { message: 'focus reaches the storm panel' }).toBe(true);
   // The tour used to start 700 ms after boot; give it well past that.
   await page.waitForTimeout(1500);
   await expect(page.locator('.onb-overlay')).toHaveCount(0);
