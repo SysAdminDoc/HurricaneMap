@@ -76,6 +76,9 @@ test.afterAll(async () => {
 
 for (const [label, route] of PAGES) {
   test(`${label} passes WCAG 2.2 AA in light and dark, at 390 and 1366 px`, async ({ page }) => {
+    // The county index lists over 2,000 counties, and four axe passes over it
+    // take most of the default 30 seconds on an idle machine.
+    test.slow(route === 'counties/');
     for (const colorScheme of SCHEMES) {
       for (const viewport of VIEWPORTS) {
         await page.emulateMedia({ colorScheme });
