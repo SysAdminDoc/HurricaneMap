@@ -13,6 +13,7 @@ export function wireApplicationShell({
   filterController,
   load,
   onLandfallClick,
+  onPlace,
   getVisibleLandfalls,
   getOpenStormId,
   openGlossary,
@@ -33,10 +34,7 @@ export function wireApplicationShell({
     results: els.searchResults,
     historyActions: els.searchHistoryActions,
     onSelect: onLandfallClick,
-    onPlace: async place => {
-      const { searchNearPlace } = await load.spatialSearch();
-      searchNearPlace(place);
-    },
+    onPlace,
   });
 
   els.toggleStatsBtn.addEventListener('click', async () => {

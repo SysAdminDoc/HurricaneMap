@@ -325,6 +325,7 @@ async function boot() {
       spatialSearch: loadSpatialSearch,
     },
     onLandfallClick,
+    onPlace: place => loadSpatialSearch().then(({ searchNearPlace }) => searchNearPlace(place)),
     getVisibleLandfalls: () => currentVisibleLandfalls,
     getOpenStormId: () => openStormId,
     openGlossary: openGlossaryLazy,
