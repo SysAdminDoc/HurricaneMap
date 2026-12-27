@@ -370,7 +370,6 @@ function render(storm, landfall, allStorms, advisoryReplay = null, renderSeq = s
           ${tornadoUrl ? `<a class="action-btn" href="${escapeHtml(tornadoUrl)}" title="${escapeHtml(t('links.tornadoHint', tornadoHint?.states, tornadoHint?.from, tornadoHint?.to))}" target="_blank" rel="noopener">Storm Events (NOAA)</a>` : ''}
           ${reconUrl ? `<a class="action-btn" href="${escapeHtml(reconUrl)}" target="_blank" rel="noopener">${t('links.reconArchive')}</a>` : ''}
         </div>
-        <div class="info-card-source"><a href="${escapeHtml(reportIssueUrl({ page: `${HURRICANEMAP_URL}#v=1&storm=${storm.id}`, subject: storm.id, release: currentDataRelease(), language: getLocale() }))}" target="_blank" rel="noopener">${escapeHtml(t('panel.reportError'))}</a></div>
 
         <div class="export-row">
           <span class="export-label">${t('panel.exportTrack')}:</span>
@@ -381,6 +380,7 @@ function render(storm, landfall, allStorms, advisoryReplay = null, renderSeq = s
           <button class="export-btn" data-export="svg_map" title="${escapeHtml(t('panel.exportSvgMapTitle'))}">${t('panel.exportSvgMap')}</button>
           <button class="export-btn share-btn" id="share-btn" title="${escapeHtml(t('panel.shareViewTitle'))}"><span class="share-icon">🔗</span> ${t('panel.shareView')}</button>
         </div>
+        <div class="info-card-source"><a href="${escapeHtml(reportIssueUrl({ page: `${HURRICANEMAP_URL}#v=1&storm=${storm.id}`, subject: storm.id, release: currentDataRelease(), language: getLocale() }))}" target="_blank" rel="noopener">${escapeHtml(t('panel.reportError'))}</a></div>
         <section class="video-export-control" aria-labelledby="video-export-title" aria-describedby="video-export-description">
           <h3 id="video-export-title">${t('panel.videoExport')}</h3>
           <p id="video-export-description">${t('panel.videoExportDescription')}</p>
