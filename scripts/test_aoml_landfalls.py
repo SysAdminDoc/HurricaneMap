@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
 
 from build_aoml_landfalls import (
-    OUTPUT_PATH, SOURCE_PATH, before_landfall_rows, check_payload, parse_records, reconcile_with_hurdat2,
+    ORIGINAL_URL, OUTPUT_PATH, SOURCE_PATH, STATE_SOURCE_PATH, before_landfall_rows, build_payload, check_payload,
+    parse_records, read_saved_copies, reconcile_with_hurdat2,
 )
 from preprocess_hurdat2 import hold_to_rating, infer_landfall_candidates
 
@@ -283,4 +288,38 @@ hold_to_rating(offshore, 4)
 hold_to_rating(offshore, None)
 assert offshore == {"wind": 110, "category": 3}
 
-print("AOML landfall contracts ok (parser, metrics, marker filtering, C guard, and the crossing rule)")
+
+# AOML refuses scripted downloads, so the pages come as a browser saved them:
+# named after their titles, cited by their own address and the day they were
+# saved, and built into the same rows.
+with tempfile.TemporaryDirectory() as folder:
+    folder = Path(folder)
+    detailed_copy = folder / "Detailed List of UD hurricane landfalls.html"
+    state_copy = folder / "US hurricane landfalls.html"
+    detailed_copy.write_bytes(SOURCE_PATH.read_bytes())
+    state_copy.write_bytes(STATE_SOURCE_PATH.read_bytes())
+    saved_at = datetime(2027, 3, 2, 15, 0, tzinfo=timezone.utc).timestamp()
+    for copy in (detailed_copy, state_copy):
+        os.utime(copy, (saved_at, saved_at))
+    saved = read_saved_copies(folder)
+    provenance = {path: {"url": copy["url"], "saved_date": copy["saved_date"]} for path, copy in saved.items()}
+    built = build_payload(saved[SOURCE_PATH]["raw"], saved[STATE_SOURCE_PATH]["raw"], payload["generated_at_utc"], provenance)
+    assert (built["source"]["url"], built["source"]["saved_date"]) == (ORIGINAL_URL, "2027-03-02"), built["source"]
+    assert built["source"]["sha256"] == payload["source"]["sha256"]
+    assert built["state_reference"]["source"]["saved_date"] == "2027-03-02"
+    assert built["records"] == payload["records"]
+
+    state_copy.unlink()
+    try:
+        read_saved_copies(folder)
+        raise AssertionError("a missing page has to stop the build")
+    except FileNotFoundError as exc:
+        assert "AOML's list of all U.S. hurricanes" in str(exc), exc
+    (folder / "All_U.S._Hurricanes.html").write_bytes(b"<html><head><title>403 Forbidden</title></head></html>")
+    try:
+        read_saved_copies(folder)
+        raise AssertionError("a wrong page has to stop the build")
+    except ValueError as exc:
+        assert "All_U.S._Hurricanes.html" in str(exc), exc
+
+print("AOML landfall contracts ok (parser, metrics, marker filtering, C guard, the crossing rule, and saved copies)")

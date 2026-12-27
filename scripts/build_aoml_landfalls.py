@@ -4,7 +4,8 @@
 The AOML page is a human-oriented HTML table rather than an API.  This builder
 keeps the exact source bytes beside the normalized JSON so a release can be
 revalidated without network access.  Network access is only used with the
-explicit ``--fetch`` flag.
+explicit ``--fetch`` flag.  AOML refuses scripted downloads, so ``--source-dir``
+takes the two pages as a browser saved them instead.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import html
 import json
 import math
 import re
+import shutil
 import urllib.request
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -37,6 +39,14 @@ STATE_ORIGINAL_URL = "https://www.aoml.noaa.gov/hrd/hurdat/All_U.S._Hurricanes.h
 STATE_SOURCE_URL = f"https://web.archive.org/web/20261014113457/{STATE_ORIGINAL_URL}"
 STATE_SOURCE_PATH = DATA / "aoml-all-us-hurricanes.html"
 OUTPUT_PATH = DATA / "aoml-landfalls.json"
+# A browser names a saved page after its title, so that is how a saved copy is
+# recognized. A file named after the address is held to the same title.
+PAGES = (
+    {"label": "AOML's detailed landfall table", "path": SOURCE_PATH, "original_url": ORIGINAL_URL,
+     "title": "Detailed List of UD hurricane landfalls"},
+    {"label": "AOML's list of all U.S. hurricanes", "path": STATE_SOURCE_PATH, "original_url": STATE_ORIGINAL_URL,
+     "title": "US hurricane landfalls"},
+)
 ENCODING = "iso-8859-1"
 MATCH_TIME_HOURS = 12
 MATCH_DISTANCE_KM = 125
@@ -149,6 +159,74 @@ def load_sources(fetch: bool = False) -> tuple[bytes, bytes]:
         if not path.is_file():
             raise FileNotFoundError(f"{path.relative_to(ROOT)} is missing; rerun with --fetch")
     return tuple(path.read_bytes() for _, path in pages)
+
+
+def page_title(raw: bytes) -> str:
+    match = re.search(rb"<title>(.*?)</title>", raw, flags=re.IGNORECASE | re.DOTALL)
+    return " ".join(match.group(1).decode(ENCODING).split()) if match else ""
+
+
+def read_saved_copies(source_dir: Path) -> dict[Path, dict]:
+    """Each page's bytes and saved date, from the copies a browser saved in source_dir."""
+    if not source_dir.is_dir():
+        raise FileNotFoundError(f"--source-dir {source_dir} is not a folder")
+    found: dict[Path, dict] = {}
+    for file in sorted(source_dir.iterdir()):
+        if file.suffix.lower() not in {".html", ".htm"} or not file.is_file():
+            continue
+        raw = file.read_bytes()
+        title = page_title(raw)
+        page = next((page for page in PAGES if page["title"] == title), None)
+        named = next((page for page in PAGES if file.name == page["original_url"].rsplit("/", 1)[1]), None)
+        if page is None and named is None:
+            continue
+        if page is None:
+            raise ValueError(f"{file.name} is not {named['label']}: its title is {title!r}, not {named['title']!r}")
+        if page["path"] in found:
+            raise ValueError(f"{found[page['path']]['file'].name} and {file.name} are both {page['label']}; keep one")
+        saved = datetime.fromtimestamp(file.stat().st_mtime, timezone.utc).date().isoformat()
+        found[page["path"]] = {"file": file, "raw": raw, "url": page["original_url"], "saved_date": saved}
+    for page in PAGES:
+        if page["path"] not in found:
+            raise FileNotFoundError(
+                f"no saved copy of {page['label']} in {source_dir}: open {page['original_url']} in a browser "
+                f"and save it as HTML only (its title is {page['title']!r})"
+            )
+    detailed, state = found[SOURCE_PATH], found[STATE_SOURCE_PATH]
+    try:
+        ranges = source_metadata(detailed["raw"].decode(ENCODING), detailed["raw"])["coverage_year_ranges"]
+        if not parse_records(detailed["raw"].decode(ENCODING)):
+            raise ValueError("it has no landfall rows")
+    except ValueError as exc:
+        raise ValueError(f"{detailed['file'].name} is not a usable copy of {PAGES[0]['label']}: {exc}") from exc
+    try:
+        build_state_reference(state["raw"], ranges)
+    except ValueError as exc:
+        raise ValueError(f"{state['file'].name} is not a usable copy of {PAGES[1]['label']}: {exc}") from exc
+    return found
+
+
+def saved_provenance(payload: dict | None) -> dict[Path, dict]:
+    """The address and saved date an earlier --source-dir build recorded, for files still holding those bytes."""
+    provenance: dict[Path, dict] = {}
+    if not payload:
+        return provenance
+    for path, source in ((SOURCE_PATH, payload.get("source") or {}), (STATE_SOURCE_PATH, (payload.get("state_reference") or {}).get("source") or {})):
+        if source.get("saved_date") and path.is_file() and sha256_bytes(path.read_bytes()) == source.get("sha256"):
+            provenance[path] = {"url": source["url"], "saved_date": source["saved_date"]}
+    return provenance
+
+
+def with_provenance(source: dict, provenance: dict | None) -> dict:
+    """A saved copy cites the page it was saved from and the day, in place of the archive capture."""
+    if not provenance:
+        return source
+    out = {}
+    for key, value in source.items():
+        out[key] = provenance["url"] if key == "url" else value
+        if key == "source_date":
+            out["saved_date"] = provenance["saved_date"]
+    return out
 
 
 def parse_number(value: str, *, integer: bool = False):
@@ -408,7 +486,7 @@ def parse_state_ratings(value: str) -> list[dict]:
     return ratings
 
 
-def build_state_reference(raw: bytes, coverage_year_ranges: list[list[int]]) -> dict:
+def build_state_reference(raw: bytes, coverage_year_ranges: list[list[int]], provenance: dict | None = None) -> dict:
     """AOML's rating per state for the years its detailed table leaves out."""
     text = raw.decode(ENCODING)
     revision, source_date = page_revision(text)
@@ -435,7 +513,7 @@ def build_state_reference(raw: bytes, coverage_year_ranges: list[list[int]]) -> 
     if {row["year"] for row in records} | set(years_without) != set(range(first_year, last_year + 1)):
         raise ValueError(f"AOML state table does not cover every year from {first_year} to {last_year}")
     return {
-        "source": {
+        "source": with_provenance({
             "url": STATE_SOURCE_URL,
             "original_url": STATE_ORIGINAL_URL,
             "local_path": STATE_SOURCE_PATH.relative_to(ROOT).as_posix(),
@@ -444,7 +522,7 @@ def build_state_reference(raw: bytes, coverage_year_ranges: list[list[int]]) -> 
             "sha256": sha256_bytes(raw),
             "bytes": len(raw),
             "encoding": "ISO-8859-1",
-        },
+        }, provenance),
         "year_range": [first_year, last_year],
         "years_without_hurricane": years_without,
         "records": records,
@@ -661,12 +739,13 @@ def build_validation(records: list[dict], state_reference: dict) -> dict:
     }
 
 
-def build_payload(raw: bytes, state_raw: bytes, generated_at: str) -> dict:
+def build_payload(raw: bytes, state_raw: bytes, generated_at: str, provenance: dict[Path, dict] | None = None) -> dict:
+    provenance = provenance or {}
     text = raw.decode(ENCODING)
-    source = source_metadata(text, raw)
+    source = with_provenance(source_metadata(text, raw), provenance.get(SOURCE_PATH))
     records = parse_records(text)
     reconcile_with_hurdat2(records, hurdat2_landfalls())
-    state_reference = build_state_reference(state_raw, source["coverage_year_ranges"])
+    state_reference = build_state_reference(state_raw, source["coverage_year_ranges"], provenance.get(STATE_SOURCE_PATH))
     return {
         "schema_version": 1,
         "generated_at_utc": generated_at,
@@ -692,7 +771,7 @@ def build_payload(raw: bytes, state_raw: bytes, generated_at: str) -> dict:
 
 
 def check_payload(payload: dict) -> None:
-    expected = build_payload(*load_sources(), payload.get("generated_at_utc", ""))
+    expected = build_payload(*load_sources(), payload.get("generated_at_utc", ""), saved_provenance(payload))
     for key in ("schema_version", "source", "methodology", "records", "state_reference", "validation"):
         if payload.get(key) != expected[key]:
             raise ValueError(f"{OUTPUT_PATH.relative_to(ROOT)} is stale in {key}; rebuild from the checked-in AOML source")
@@ -711,7 +790,10 @@ def main() -> int:
     parser.add_argument("--fetch", action="store_true", help="download both AOML pages before building/checking")
     parser.add_argument("--check", action="store_true", help="verify the checked-in source and normalized JSON without writing")
     parser.add_argument("--generated-at", help="explicit UTC generation timestamp, for example 2026-08-03T00:00:00Z")
+    parser.add_argument("--source-dir", type=Path, help="build from both AOML pages as a browser saved them in this folder")
     args = parser.parse_args()
+    if args.source_dir and (args.fetch or args.check):
+        parser.error("--source-dir builds from saved copies; it does not go with --fetch or --check")
 
     if args.check:
         if args.fetch:
@@ -721,7 +803,17 @@ def main() -> int:
         print(f"AOML source/artifact ok ({len(payload['records'])} rows, {payload['source']['revision']})")
     else:
         generated_at = normalize_generated_at(args.generated_at)
-        payload = build_payload(*load_sources(fetch=args.fetch), generated_at)
+        previous = json.loads(OUTPUT_PATH.read_text(encoding="utf-8")) if OUTPUT_PATH.is_file() else None
+        provenance = saved_provenance(previous)
+        if args.source_dir:
+            saved = read_saved_copies(args.source_dir)
+            for path, copy in saved.items():
+                shutil.copyfile(copy["file"], path)
+                print(f"copied {copy['file'].name} (saved {copy['saved_date']}, sha256 {sha256_bytes(copy['raw'])[:12]}) to {path.relative_to(ROOT)}")
+            provenance = {path: {"url": copy["url"], "saved_date": copy["saved_date"]} for path, copy in saved.items()}
+        elif args.fetch:
+            provenance = {}
+        payload = build_payload(*load_sources(fetch=args.fetch), generated_at, provenance)
         OUTPUT_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8", newline="\n")
         validation = payload["validation"]
         detected = validation["detected"]
