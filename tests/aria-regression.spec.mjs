@@ -68,7 +68,7 @@ test.afterAll(async () => {
   await new Promise(resolve => server.close(resolve));
 });
 
-async function prepareLocalizedPage(page, locale, settings = {}) {
+async function prepareLocalizedPage(page, locale, settings = {}, { hash = '' } = {}) {
   await page.route('https://**/*', route => {
     const url = new URL(route.request().url());
     if (url.hostname === 'www.nhc.noaa.gov' && url.pathname === '/CurrentStorms.json') {
@@ -104,7 +104,7 @@ async function prepareLocalizedPage(page, locale, settings = {}) {
       ...overrides,
     }));
   }, { language: locale, fixedNow: FIXED_NOW, overrides: settings });
-  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${baseUrl}/${hash}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => {
     const loading = document.querySelector('#loading');
     return loading?.style.display === 'none' && /\d/.test(document.querySelector('#visible-count')?.textContent || '');
@@ -1717,4 +1717,23 @@ test.describe('offline diagnostics with the service worker on', () => {
       await page.evaluate(() => document.querySelector('#settings-menu').hidePopover());
     }
   });
+});
+
+test('the first-visit tour starts on the bare address', async ({ page }) => {
+  await prepareLocalizedPage(page, 'en', { onboarded: false });
+  await expect(page.locator('.onb-overlay')).toBeVisible();
+  await expect(page.locator('.onb-next')).toBeFocused();
+});
+
+test('a first visit through a storm link opens the storm, keeps focus there, and gets no tour', async ({ page }) => {
+  await prepareLocalizedPage(page, 'en', { onboarded: false }, { hash: '#v=1&storm=AL092022' });
+  await expect(page.locator('#storm-panel')).toContainText('Ian');
+  // The tour used to start 700 ms after boot; give it well past that.
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.onb-overlay')).toHaveCount(0);
+  expect(await page.evaluate(() => Boolean(document.activeElement?.closest('#storm-panel'))), 'focus stays in the storm panel').toBe(true);
+  // Replaying the tour from Settings still works on such a visit.
+  await page.evaluate(() => document.querySelector('#settings-menu').showPopover());
+  await page.locator('#replay-tour').click();
+  await expect(page.locator('.onb-overlay')).toBeVisible();
 });

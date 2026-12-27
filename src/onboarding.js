@@ -5,6 +5,7 @@
 import { getSeasonCount } from './data.js';
 import { getSetting, setSetting } from './settings.js';
 import { t } from './i18n.js';
+import { decodeHashState, launcherActionFromHash } from './url-state.js';
 
 function getSteps() {
   return [
@@ -39,8 +40,17 @@ function getSteps() {
   ];
 }
 
-export function maybeStartOnboarding({ force = false } = {}) {
-  if (!force && getSetting('onboarded')) return;
+// A first visit through a link to a storm, a panel, a comparison or a saved
+// view came for that view. The tour used to open over it and take its focus;
+// it waits for a visit to the bare address instead.
+export function arrivedOnView(hash) {
+  if (launcherActionFromHash(hash)) return true;
+  const decoded = decodeHashState(hash);
+  return Boolean(decoded && Object.keys(decoded).some(key => key !== 'v'));
+}
+
+export function maybeStartOnboarding({ force = false, arrivalHash = '' } = {}) {
+  if (!force && (getSetting('onboarded') || arrivedOnView(arrivalHash))) return;
   // Defer one frame so the DOM is laid out and getBoundingClientRect is real.
   requestAnimationFrame(() => start());
 }

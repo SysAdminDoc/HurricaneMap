@@ -294,7 +294,8 @@ async function boot() {
   syncYearBoundsFromData();
   filterController.populateStateFilter(getStats()?.by_state);
   // Capture PWA launcher tokens before applyFilters() canonicalizes the hash.
-  const startupLauncherAction = panelIntentFromHash(location.hash);
+  const arrivalHash = location.hash;
+  const startupLauncherAction = panelIntentFromHash(arrivalHash);
   // Restore filters from URL hash BEFORE first render so the user's
   // permalink reproduces what they shared.
   const restored = applyHashToFilters(filters, location.hash, {
@@ -460,7 +461,7 @@ async function boot() {
   });
 
   // First-run tour is delayed until the map, filters, and timeline are stable.
-  setTimeout(() => maybeStartOnboardingLazy(), 700);
+  setTimeout(() => maybeStartOnboardingLazy({ arrivalHash }), 700);
 }
 
 function restoreExtendedView(decoded) {
