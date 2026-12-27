@@ -2,6 +2,11 @@
 
 All notable changes to HurricaneMap.
 
+## Unreleased
+
+### Changed
+- `npm run test:visual` stops and says why when Windows font smoothing is off. Without it, Chromium draws every glyph differently, so each screenshot used to fail on its text, and updating the screenshots wrote ones no other machine matched.
+
 ## v1.12.0: NHC's September tracks, Keys landfalls and county pages (2026-12-24)
 
 ### Changed

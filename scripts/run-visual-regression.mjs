@@ -12,10 +12,26 @@ export function visualSkipMessage(platform = process.platform) {
   return `visual regression skipped on ${platform}: checked-in baselines are Windows/Chromium-specific; run npm run test:visual on Windows (see README.md).`;
 }
 
+// Chromium follows the Windows "Smooth edges of screen fonts" setting. With it
+// off, every glyph is drawn hinted and snapped to the pixel grid, so each
+// baseline fails on text alone and --update-snapshots writes baselines that no
+// machine with the default setting matches.
+function fontSmoothingIsOff() {
+  const query = spawnSync('reg', ['query', 'HKCU\\Control Panel\\Desktop', '/v', 'FontSmoothing'], { encoding: 'utf8' });
+  return /FontSmoothing\s+REG_SZ\s+0\s*$/m.test(query.stdout || '');
+}
+
 function run() {
   if (shouldSkipVisualRegression()) {
     console.log(visualSkipMessage());
     return 0;
+  }
+  if (fontSmoothingIsOff()) {
+    console.error('visual regression cannot run: Windows font smoothing is off (HKCU\\Control Panel\\Desktop FontSmoothing = 0). '
+      + 'The baselines were captured with it on, and without it Chromium draws every glyph differently, so each snapshot would fail on its text '
+      + 'and --update-snapshots would write baselines no other machine matches. Turn on "Smooth edges of screen fonts" '
+      + '(System Properties > Advanced > Performance > Settings) and run again.');
+    return 1;
   }
 
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
