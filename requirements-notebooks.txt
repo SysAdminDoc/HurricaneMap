@@ -2,11 +2,11 @@ numpy==2.5.1
 pandas==3.0.5
 matplotlib==3.11.1
 pillow==13.0.0
-notebook==7.6.3
+notebook==7.6.6
 nbclient==0.10.2
 nbformat==5.10.4
 ipykernel==7.3.0
-jupyter-server>=2.21.0
-jupyterlab>=4.6.4
-nbconvert>=7.17.2
-tornado>=6.6.1
+jupyter-server>=2.21.3
+jupyterlab>=4.6.7
+nbconvert>=7.18.0
+tornado>=6.6.2
