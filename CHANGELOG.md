@@ -7,6 +7,9 @@ All notable changes to HurricaneMap.
 ### Security
 - The notebook environment installs Jupyter Notebook 7.6.6 and requires at least jupyterlab 4.6.7, jupyter-server 2.21.3, nbconvert 7.18.0 and tornado 6.6.2. Each of those releases fixes a security advisory published in December 2026 (GHSA-f74x-hgwm-2849, GHSA-p6gg-pvcp-hw66, GHSA-5j5r-362v-cxq3, GHSA-qg25-9j46-q7p4).
 
+### Fixed
+- The offline diagnostics in Settings no longer download `metadata.json` and `coverage.json` while Settings is closed. Every service-worker, storage, feed and language event used to refresh them, which came to 22 requests for each file on a first visit and 36 on a reload. They now load when Settings opens and refresh at most once a frame while it stays open.
+
 ### Changed
 - `npm run test:visual` stops and says why when Windows font smoothing is off. Without it, Chromium draws every glyph differently, so each screenshot used to fail on its text, and updating the screenshots wrote ones no other machine matched.
 

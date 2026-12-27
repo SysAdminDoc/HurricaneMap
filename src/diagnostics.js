@@ -276,6 +276,21 @@ export async function renderOfflineDiagnostics(host) {
 export function initOfflineDiagnostics(host = document.getElementById('offline-diagnostics')) {
   if (!host) return;
   const refresh = () => renderOfflineDiagnostics(host);
+  // Each render fetches metadata.json and coverage.json, and the worker,
+  // storage, feed and locale events fire in bursts during boot: rendering on
+  // every one cost 22 requests for each file on a first visit, for a panel
+  // inside a closed popover. Render only while Settings is open, at most once
+  // a frame, and catch up when it opens.
+  const menu = host.closest('[popover]');
+  const isOpen = () => !menu || menu.matches(':popover-open');
+  let frame = 0;
+  const scheduleRefresh = () => {
+    if (frame || !isOpen()) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (isOpen()) refresh();
+    });
+  };
   host.addEventListener('click', async event => {
     const repairButton = event.target.closest('[data-diagnostics-repair]');
     if (repairButton) {
@@ -296,9 +311,10 @@ export function initOfflineDiagnostics(host = document.getElementById('offline-d
       downloadBundle(await collectOfflineDiagnostics());
     }
   });
-  document.addEventListener('hm-service-worker:change', refresh);
-  document.addEventListener('hm-storage:change', refresh);
-  document.addEventListener('hm-optional-feed:change', refresh);
-  document.addEventListener('hm-locale:change', refresh);
-  refresh();
+  document.addEventListener('hm-service-worker:change', scheduleRefresh);
+  document.addEventListener('hm-storage:change', scheduleRefresh);
+  document.addEventListener('hm-optional-feed:change', scheduleRefresh);
+  document.addEventListener('hm-locale:change', scheduleRefresh);
+  menu?.addEventListener('toggle', scheduleRefresh);
+  scheduleRefresh();
 }

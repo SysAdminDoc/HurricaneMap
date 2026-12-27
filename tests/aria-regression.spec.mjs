@@ -1671,3 +1671,50 @@ test('category colours stand out from the ground in dark high contrast', async (
   });
   expect(found).toEqual([]);
 });
+
+test.describe('offline diagnostics with the service worker on', () => {
+  test.use({ serviceWorkers: 'allow' });
+
+  test('closed Settings fetches no diagnostics; opening it fetches each file once', async ({ page }) => {
+    const counts = { 'metadata.json': 0, 'coverage.json': 0 };
+    page.on('request', request => {
+      const name = new URL(request.url()).pathname.split('/').pop();
+      if (name in counts && !request.serviceWorker()) counts[name] += 1;
+    });
+    // Waits out the worker's install, activation and the feed checks that run
+    // after boot: those events used to fetch both files once each.
+    const settle = async () => {
+      await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+        await new Promise(resolve => setTimeout(resolve, 1500));
+      });
+    };
+    const openSettings = async () => {
+      await page.evaluate(() => document.querySelector('#settings-menu').showPopover());
+      await page.waitForFunction(() => document.querySelector('#offline-diagnostics')?.dataset.ready === 'true');
+      await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 500)));
+    };
+
+    for (const visit of ['first visit', 'reload']) {
+      for (const name of Object.keys(counts)) counts[name] = 0;
+      if (visit === 'first visit') await prepareLocalizedPage(page, 'en');
+      else {
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => document.querySelector('#loading')?.style.display === 'none');
+      }
+      await settle();
+      // The boot loader reads each file once; diagnostics adds nothing.
+      expect(counts, `${visit}: requests before Settings opens`).toEqual({ 'metadata.json': 1, 'coverage.json': 1 });
+      await openSettings();
+      expect(counts, `${visit}: requests once Settings is open`).toEqual({ 'metadata.json': 2, 'coverage.json': 2 });
+      await page.evaluate(() => {
+        for (const type of ['hm-service-worker:change', 'hm-storage:change', 'hm-optional-feed:change', 'hm-locale:change']) {
+          document.dispatchEvent(new CustomEvent(type));
+        }
+      });
+      await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 500)));
+      expect(counts, `${visit}: a burst of events refreshes once`).toEqual({ 'metadata.json': 3, 'coverage.json': 3 });
+      await page.evaluate(() => document.querySelector('#settings-menu').hidePopover());
+    }
+  });
+});
