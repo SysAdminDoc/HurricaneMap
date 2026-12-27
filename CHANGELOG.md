@@ -9,6 +9,7 @@ All notable changes to HurricaneMap.
 
 ### Fixed
 - The offline diagnostics in Settings no longer download `metadata.json` and `coverage.json` while Settings is closed. Every service-worker, storage, feed and language event used to refresh them, which came to 22 requests for each file on a first visit and 36 on a reload. They now load when Settings opens and refresh at most once a frame while it stays open.
+- The radar archive scraper (`scripts/scrape_radar.py`) no longer records a rate-limited request as a missing frame. IEM now answers bursts with HTTP 429, and the scraper used to treat any error as a gap and step back to an older frame or none. It now waits, on every worker, for as long as `Retry-After` asks and at least two seconds, retries 429s, server errors and dropped connections, counts only a 404 as missing, and exits with status 1, naming the status, when the retries run out.
 
 ### Changed
 - `npm run test:visual` stops and says why when Windows font smoothing is off. Without it, Chromium draws every glyph differently, so each screenshot used to fail on its text, and updating the screenshots wrote ones no other machine matched.

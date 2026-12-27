@@ -527,6 +527,8 @@ Scraper flags:
 | `--concurrency N` | 8 | Parallel HTTP fetches |
 | `--dry-run` | off | Print task count + estimated MB without downloading |
 
+IEM limits request bursts with HTTP 429. The scraper pauses every worker when one is limited, for as long as the `Retry-After` header asks and never less than two seconds, doubling the wait on each retry, and retries server errors and dropped connections the same way. Only a 404 counts as a missing frame. If the retries run out, it saves the manifest for the frames it did download and exits with status 1, naming the status it kept getting. Rerun it later, or with a lower `--concurrency`.
+
 ## Manual HURDAT2 Refresh
 
 Check for NOAA HURDAT2 updates locally, then apply and rebuild when a newer source file is available:

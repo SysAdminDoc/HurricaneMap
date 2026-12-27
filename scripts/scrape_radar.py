@@ -36,6 +36,13 @@ Flags:
   --concurrency N     Parallel HTTP fetches (default 8).
   --dry-run           Print task count + estimated MB, don't download.
 
+Rate limits: IEM answers bursts with HTTP 429 and asks for a back-off of at
+least two seconds. A 429, a 5xx or a dropped connection pauses every worker
+(Retry-After when the server sends one, never under 2 s, doubling per retry)
+and the request is tried again. Only a 404 counts as a missing frame. When the
+retries run out the run stops with a non-zero exit naming the status, after
+saving the manifest for the frames it did download.
+
 Estimated sizes at native (--cadence 360):
   All covered storms:     ~330 MB   (~1700 frames)
   --hurricane-only:       ~195 MB   (~990 frames)
@@ -46,8 +53,10 @@ Estimated sizes at native (--cadence 360):
 from __future__ import annotations
 
 import argparse
+import email.utils
 import json
 import sys
+import threading
 import time
 import urllib.request
 import urllib.error
@@ -77,6 +86,82 @@ REGIONS = [
 
 USER_AGENT = "Mozilla/5.0"
 
+MIN_BACKOFF_S = 2.0
+MAX_BACKOFF_S = 120.0
+MAX_RETRIES = 6
+
+
+class FetchStopped(RuntimeError):
+    """A request kept failing with a rate limit, a server error or no connection."""
+
+
+class SharedBackoff:
+    """One pause for every worker: a 429 seen by one thread holds them all."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._resume_at = 0.0
+
+    def wait(self):
+        while True:
+            with self._lock:
+                delay = self._resume_at - time.monotonic()
+            if delay <= 0:
+                return
+            time.sleep(delay)
+
+    def pause(self, seconds: float):
+        with self._lock:
+            self._resume_at = max(self._resume_at, time.monotonic() + seconds)
+
+
+BACKOFF = SharedBackoff()
+
+
+def retry_after_seconds(value) -> Optional[float]:
+    if not value:
+        return None
+    value = value.strip()
+    if value.isdigit():
+        return float(value)
+    try:
+        when = email.utils.parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return max(0.0, (when - datetime.now(timezone.utc)).total_seconds())
+
+
+def fetch(url: str, method: str = "GET", timeout: int = 60) -> Optional[bytes]:
+    """Return the body, or None for a 404. Retries 429, 5xx and network errors
+    with the shared back-off and raises FetchStopped once MAX_RETRIES is spent;
+    any other HTTP error raises too, because it is not a missing frame."""
+    last = ""
+    for attempt in range(MAX_RETRIES + 1):
+        BACKOFF.wait()
+        req = urllib.request.Request(url, method=method, headers={"User-Agent": USER_AGENT})
+        retry_after = None
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read() if method == "GET" else b""
+        except urllib.error.HTTPError as err:
+            if err.code == 404:
+                return None
+            if err.code != 429 and err.code < 500:
+                raise FetchStopped(f"HTTP {err.code} from {url}") from err
+            last = f"HTTP {err.code}" + (" (rate limited)" if err.code == 429 else "")
+            retry_after = retry_after_seconds(err.headers.get("Retry-After"))
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as err:
+            last = f"no connection ({getattr(err, 'reason', err)})"
+        if attempt == MAX_RETRIES:
+            break
+        delay = min(MAX_BACKOFF_S, MIN_BACKOFF_S * 2 ** attempt)
+        if retry_after is not None:
+            delay = max(delay, min(retry_after, MAX_BACKOFF_S))
+        BACKOFF.pause(delay)
+    raise FetchStopped(f"{last} from {url} after {MAX_RETRIES} retries")
+
 
 def region_for_point(lat: float, lon: float, year: int):
     """Return the (folder, product) for the radar region that covers this point,
@@ -102,12 +187,7 @@ def build_url(region: str, product: str, dt: datetime) -> str:
 
 
 def head_ok(url: str, timeout: int = 15) -> bool:
-    req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": USER_AGENT})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return 200 <= r.status < 300
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError):
-        return False
+    return fetch(url, method="HEAD", timeout=timeout) is not None
 
 
 def find_nearest(region: str, product: str, target: datetime, max_min: int = 60) -> Optional[datetime]:
@@ -125,16 +205,11 @@ def find_nearest(region: str, product: str, target: datetime, max_min: int = 60)
 
 
 def download(url: str, dest: Path, timeout: int = 60) -> bool:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            data = r.read()
-        if len(data) < 200:
-            return False
-        dest.write_bytes(data)
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError):
+    data = fetch(url, timeout=timeout)
+    if data is None or len(data) < 200:
         return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(data)
     add_transparency_inplace(dest)
     return True
 
@@ -375,12 +450,24 @@ def main():
     completed = 0
     skipped = 0
     missing = 0
+    stopped = None
     started = time.time()
 
     with ThreadPoolExecutor(max_workers=args.concurrency) as ex:
         futures = [ex.submit(scrape_one, t, args.force) for t in targets]
         for fut in as_completed(futures):
-            res = fut.result()
+            if fut.cancelled():
+                continue
+            try:
+                res = fut.result()
+            except FetchStopped as err:
+                # Frames already written stay in the manifest (validate-data
+                # refuses a PNG it does not name); nothing is recorded as missing.
+                if stopped is None:
+                    stopped = err
+                    for pending in futures:
+                        pending.cancel()
+                continue
             if res.get("missing"):
                 missing += 1
                 continue
@@ -420,6 +507,9 @@ def main():
     print(f"\nFinished. Downloaded={completed}  Skipped={skipped}  Missing={missing}", file=sys.stderr)
     print(f"On disk: {total_size / 1024 / 1024:.1f} MB across {len(pngs)} files", file=sys.stderr)
     print(f"Manifest: {MANIFEST}", file=sys.stderr)
+    if stopped is not None:
+        print(f"\nStopped: {stopped}. Rerun later, or with a lower --concurrency.", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

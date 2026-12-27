@@ -93,6 +93,7 @@
     "test:saved-views": "node scripts/test-saved-views.mjs",
     "test:search-history": "node scripts/test-search-history.mjs",
     "test:impact-scraper": "node scripts/python.mjs scripts/test-impact-scraper.py",
+    "test:radar-scraper": "node scripts/python.mjs scripts/test-scrape-radar.py",
     "test:impact-utils": "node scripts/test-impact-utils.mjs",
     "test:impact-coverage": "node scripts/test-impact-coverage.mjs",
     "test:report-export": "node scripts/test-report-export.mjs",

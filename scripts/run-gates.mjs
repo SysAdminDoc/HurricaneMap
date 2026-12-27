@@ -88,6 +88,7 @@ export const GATE_SCRIPTS = Object.freeze([
   'test:platform-enhancements',
   'test:search-history',
   'test:impact-scraper',
+  'test:radar-scraper',
   'test:impact-utils',
   'test:impact-coverage',
   'test:report-export',
