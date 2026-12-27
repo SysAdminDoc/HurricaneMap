@@ -1,10 +1,13 @@
 // Statistics panel: state hot/cold spots, decade trends, category mix.
 import { t } from './i18n.js';
-import { getStats, getAllStorms, getImpactsFor, ensureStormsLoaded } from './data.js';
+import {
+  getStats, getAllStorms, getImpactsFor, ensureStormsLoaded, ensureOptionalData, getCoverageYearRange, getEnsoForYear, getLandfalls,
+} from './data.js';
 import { hidePanel, showPanel } from './panels.js';
 import { renderClimatologyChart } from './climatology.js';
 import { renderDecadeTrends } from './decade-trends.js';
-import { computeClimateTrends } from './metrics.js';
+import { computeClimateTrends, computeEnsoLandfallRates, ENSO_FIRST_SEASON } from './metrics.js';
+import { presentNumber } from './metric-presenters.js';
 import { fetchSeasonalOutlook, renderOutlookBanner } from './seasonal-outlook.js';
 import { escapeHtml } from './html-utils.js';
 import { exportLandfallsPerYear } from './export.js';
@@ -112,6 +115,11 @@ function render() {
           <h3>${t('stats.landfallsByDecade')}</h3>
           ${decadeBars}
         </section>
+
+        <section class="stats-section stats-section--enso">
+          <h3>${t('stats.ensoHeading')}</h3>
+          <div id="enso-landfalls"><span class="panel-muted">${t('panel.loading')}</span></div>
+        </section>
       </div>
 
       <div class="stats-panel-column stats-panel-column--charts">
@@ -161,6 +169,15 @@ function render() {
     });
   }
 
+  const ensoHost = document.getElementById('enso-landfalls');
+  if (ensoHost) {
+    ensureOptionalData().then(() => {
+      if (ensoHost.isConnected) ensoHost.innerHTML = renderEnsoRates();
+    }).catch(() => {
+      if (ensoHost.isConnected) ensoHost.textContent = t('stats.ensoUnavailable');
+    });
+  }
+
   const impactHost = document.getElementById('impact-coverage-summary');
   if (impactHost) {
     ensureStormsLoaded().then(() => {
@@ -207,6 +224,30 @@ function renderImpactCoverage(coverage) {
         </table>
       </div>
     </details>`;
+}
+
+const ENSO_PHASES = [['El Nino', 'season.ensoNino'], ['Neutral', 'season.ensoNeutral'], ['La Nina', 'season.ensoNina']];
+
+// Storms making U.S. landfall per season in each phase, through the last
+// season HURDAT2 covers. Each phase names how many seasons stand behind it.
+function renderEnsoRates() {
+  const lastYear = getCoverageYearRange()[1];
+  const rates = new Map(computeEnsoLandfallRates(getLandfalls(), year => getEnsoForYear(year)?.phase ?? null, ENSO_FIRST_SEASON, lastYear)
+    .map(row => [row.phase, row]));
+  if (!rates.size) return `<p class="panel-muted">${t('stats.ensoUnavailable')}</p>`;
+  const max = Math.max(...[...rates.values()].map(row => row.perSeason)) || 1;
+  const rows = ENSO_PHASES.filter(([phase]) => rates.has(phase)).map(([phase, key]) => {
+    const row = rates.get(phase);
+    const detail = t('stats.ensoDetail', row.storms, row.seasons, presentNumber(row.low, 1), presentNumber(row.high, 1));
+    return `<div class="bar-row">
+      <span class="label">${t(key)}</span>
+      <span class="bar"><span class="fill" style="width:${Math.round((row.perSeason / max) * 100)}%"></span></span>
+      <span class="count">${presentNumber(row.perSeason, 1)}</span>
+    </div>
+    <p class="stats-note">${detail}</p>`;
+  }).join('');
+  return `${rows}
+    <p class="stats-note">${t('stats.ensoNote', ENSO_FIRST_SEASON, lastYear)} <a href="methods/#enso">${t('panel.returnPeriodHow')}</a></p>`;
 }
 
 function bar(label, count, max, suffix = '') {

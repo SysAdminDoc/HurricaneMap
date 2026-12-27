@@ -3,7 +3,7 @@
 import { AOML_STATE_CODES, PAGE_CSS, SITE, categoryLabel, displayName, escapeHtml, formatUtc, stormSlug } from './build-storm-pages.mjs';
 import { LANDFALL_WIND_UNCERTAINTY } from '../src/data.js';
 import { presentReturnPeriod } from '../src/metric-presenters.js';
-import { CITY_RADIUS_KM, computeReturnPeriod, kmToMi } from '../src/metrics.js';
+import { CITY_RADIUS_KM, computeReturnPeriod, ENSO_FIRST_SEASON, kmToMi } from '../src/metrics.js';
 import { RECORD_ERAS } from '../src/timeline.js';
 
 const EXAMPLE = presentReturnPeriod(computeReturnPeriod(8, 175));
@@ -15,6 +15,12 @@ const RETURN_PERIOD_SECTION = `  <h2 id="return-periods">How often is a count, n
   <p>That average is only as good as the number of storms behind it. The 90% range shows how far off it could be if hurricanes arrive at random at a steady rate. For k storms in T years it runs from 2T/χ²(0.95, 2k + 2) to 2T/χ²(0.05, 2k) years, where χ²(p, n) is the chi-square value with n degrees of freedom that a share p of outcomes fall below. For eight storms in 175 years that is ${EXAMPLE.low} to ${EXAMPLE.high} years. One storm can't give an average, so its row leaves that out. No storms can't either, but the range still has an end: with none in 175 years, a storm that strong comes at most about once in ${ZERO.low} years, a 90% bound worked out as 2T/χ²(0.95, 2).</p>
   <p>The chance of at least one in 30 years, about the length of a mortgage, is 1 − e<sup>−30k/T</sup>. For the same eight storms it is ${EXAMPLE.chance}%, and with none it is at most about ${ZERO.chanceMax}%. It doesn't account for a changing climate or for storms the early record missed.</p>
   <p>The National Hurricane Center publishes its own return periods, and they won't match these. They come from a 1987 computer model called HURISK, use storms through 2010 and count passes within 50 nautical miles (58 miles). See <a href="https://www.nhc.noaa.gov/climo/">NHC's climatology page</a>.</p>
+`;
+
+// The statistics panel's comparison of landfalls by El Niño phase.
+const ENSO_SECTION = `  <h2 id="enso">Landfalls and El Niño</h2>
+  <p>The statistics panel counts the storms that made a U.S. landfall in each season from ${ENSO_FIRST_SEASON}, when NOAA's Oceanic Niño Index begins, to the last season HURDAT2 covers, and averages them over the seasons in each phase. A storm counts once in its season however many landfalls it made. A season's phase comes from the index for August to October, the peak of the Atlantic season: El Niño at +0.5 °C or above, La Niña at −0.5 °C or below, and neutral between. The range is the same 90% range as the return periods above.</p>
+  <p>The counts show an association, not a cause. Atlantic water temperatures, wind shear and the record itself also change from season to season, and a few dozen seasons in each phase can't separate them.</p>
 `;
 
 // The same years the timeline and the trend chart shade.
@@ -148,6 +154,7 @@ ${correctedRows}
 
 ${RECORD_ERAS_SECTION}
 ${RETURN_PERIOD_SECTION}
+${ENSO_SECTION}
   <h2 id="rounding">Winds are rounded to 5 knots</h2>
   <p>HURDAT2 gives wind in steps of 5 knots (about 6 mph), and the real uncertainty is larger than that. A storm listed at 95 knots is a Category 2, and one at 100 knots is a Category 3. The two may have been equally strong.</p>
   <p>In 2010 the hurricane specialists at the National Hurricane Center were asked how far off the winds they record are. For storms coming ashore in the United States, their answers averaged ${LANDFALL_WIND_UNCERTAINTY.tropicalStorm} knots for tropical storms, ${LANDFALL_WIND_UNCERTAINTY.category1And2} knots for Category 1 and 2 hurricanes and ${LANDFALL_WIND_UNCERTAINTY.major} knots for major hurricanes. The figures are in Table 2 of <a href="https://www.nhc.noaa.gov/pdf/landsea-franklin-mwr2013.pdf">Landsea and Franklin (2013)</a>, who call them ballpark estimates. Eleven people answered.</p>

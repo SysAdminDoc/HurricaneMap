@@ -13,6 +13,7 @@ import {
   COASTAL_CITIES,
   closestApproach,
   computeCityReturnPeriods,
+  computeEnsoLandfallRates,
   computeReturnPeriod,
   passThroughCircle,
 } from '../src/metrics.js';
@@ -123,6 +124,18 @@ const none = computeReturnPeriod(0, 175);
 assert.deepEqual([none.count, none.years, none.high, none.chance30], [0, null, null, null]);
 assert(Math.abs(none.low - 175 / 2.995732) < 1e-4 && Math.abs(none.chance30Max - 0.401638) < 1e-5, JSON.stringify(none));
 assert.deepEqual([presentReturnPeriod(none).low, presentReturnPeriod(none).chanceMax], ['58', '40']);
+// Landfalls by ENSO phase: a storm counts once in its season however many
+// landfalls it made, a season with no phase is left out, and the range is the
+// return periods' 90% range turned into a rate.
+const ensoRates = computeEnsoLandfallRates(
+  [{ year: 2000, storm_id: 'A' }, { year: 2000, storm_id: 'A' }, { year: 2000, storm_id: 'B' }, { year: 2001, storm_id: 'C' }, { year: 2003, storm_id: 'D' }, { year: 1999, storm_id: 'E' }],
+  year => ({ 2000: 'El Nino', 2001: 'La Nina', 2002: 'La Nina' })[year] ?? null,
+  2000,
+  2003,
+);
+assert.deepEqual(ensoRates.map(row => [row.phase, row.seasons, row.storms, row.perSeason]), [['El Nino', 1, 2, 2], ['La Nina', 2, 1, 0.5]]);
+const asPeriod = computeReturnPeriod(1, 2);
+assert(Math.abs(ensoRates[1].low - 1 / asPeriod.high) < 1e-9 && Math.abs(ensoRates[1].high - 1 / asPeriod.low) < 1e-9, JSON.stringify(ensoRates[1]));
 // A chance that rounds to certain is not certain.
 assert.equal(presentReturnPeriod(computeReturnPeriod(40, 175)).chance, '>99');
 assert.equal(presentReturnPeriod(computeReturnPeriod(40, 175)).high, '5.8');

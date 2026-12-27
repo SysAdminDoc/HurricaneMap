@@ -352,6 +352,37 @@ export function computeReturnPeriod(count, recordYears) {
   };
 }
 
+/** The ONI record behind data/enso.json starts with the 1950 season. */
+export const ENSO_FIRST_SEASON = 1950;
+
+/**
+ * Storms making U.S. landfall per season in each ENSO phase, firstYear to
+ * lastYear. A storm counts once in its season however many landfalls it made,
+ * because the range assumes storms arrive independently, and `low` to `high`
+ * is the exact 90% Poisson range of the rate. `phaseOf(year)` names a season's
+ * phase, or gives null to leave the season out.
+ */
+export function computeEnsoLandfallRates(landfalls, phaseOf, firstYear, lastYear) {
+  const rows = new Map();
+  for (let year = firstYear; year <= lastYear; year += 1) {
+    const phase = phaseOf(year);
+    if (!phase) continue;
+    if (!rows.has(phase)) rows.set(phase, { seasons: 0, storms: new Set() });
+    rows.get(phase).seasons += 1;
+  }
+  for (const landfall of landfalls) {
+    if (landfall.year >= firstYear && landfall.year <= lastYear) rows.get(phaseOf(landfall.year))?.storms.add(landfall.storm_id);
+  }
+  return [...rows].map(([phase, { seasons, storms }]) => ({
+    phase,
+    seasons,
+    storms: storms.size,
+    perSeason: storms.size / seasons,
+    low: storms.size ? poissonRateAt(0.95, storms.size - 1) / seasons : 0,
+    high: poissonRateAt(0.05, storms.size) / seasons,
+  }));
+}
+
 /**
  * How often hurricanes have passed within CITY_RADIUS_KM of a city.
  *
