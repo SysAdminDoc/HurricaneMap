@@ -11,10 +11,18 @@ import { t } from './i18n.js';
 import { clearSearchHighlights, highlightSearchMatches } from './search-highlight.js';
 import { clearHistory, getHistory } from './search-history.js';
 import { buildSparkline } from './sparkline.js';
+import { findPlaces, loadPlaces } from './place-lookup.js';
 
-export function initSearchController({ input, results, historyActions, onSelect }) {
+const MAX_PLACE_ROWS = 3;
+const ZIP_PATTERN = /^\d{5}(?:-\d{4})?$/;
+
+export function initSearchController({ input, results, historyActions, onSelect, onPlace }) {
   if (!input || !results || typeof onSelect !== 'function') return () => {};
   let activeIndex = -1;
+  // ZIP codes and towns typed here go to nearby search. The place list is
+  // 1.5 MB, so it loads only once a query has no storm match or is a ZIP.
+  let places = [];
+  let lookup = 0;
 
   // The control that clears the recents lives outside the listbox on purpose:
   // a listbox owns options, and a button among them is neither an option a
@@ -38,7 +46,7 @@ export function initSearchController({ input, results, historyActions, onSelect 
     }
   };
 
-  const getOptions = () => [...results.querySelectorAll('li[data-storm-id]')];
+  const getOptions = () => [...results.querySelectorAll('li[data-storm-id], li[data-place]')];
 
   const updateActiveOption = (nextIndex) => {
     const options = getOptions();
@@ -48,7 +56,7 @@ export function initSearchController({ input, results, historyActions, onSelect 
       const active = index === activeIndex;
       option.classList.toggle('is-active', active);
       option.setAttribute('aria-selected', String(active));
-      if (!option.id) option.id = `search-option-${option.dataset.stormId}-${index}`;
+      if (!option.id) option.id = `search-option-${option.dataset.stormId || 'place'}-${index}`;
       if (active) {
         input.setAttribute('aria-activedescendant', option.id);
         option.scrollIntoView({ block: 'nearest' });
@@ -72,6 +80,12 @@ export function initSearchController({ input, results, historyActions, onSelect 
   const wireResultClicks = () => {
     for (const option of getOptions()) {
       option.addEventListener('click', () => {
+        if (option.hasAttribute('data-place')) {
+          onPlace?.(places[Number(option.dataset.place)]);
+          setOpen(false);
+          input.value = '';
+          return;
+        }
         const landfalls = getLandfalls();
         const landfall = landfalls.find(item =>
           item.storm_id === option.dataset.stormId &&
@@ -91,6 +105,26 @@ export function initSearchController({ input, results, historyActions, onSelect 
       <span class="search-result-spark-host" data-storm-id="${stormId}" aria-hidden="true"></span>
       <span class="search-result-text"><strong>${escapeHtml(landfall.year)}</strong> ${escapeHtml(formatStormName(landfall.name))} <span class="search-result-meta">· ${escapeHtml(categoryLabel(landfall.category))} ${escapeHtml(landfall.state || '')}</span></span>
     </li>`;
+  };
+
+  const renderPlaceRow = (place, index) => `<li data-place="${index}" role="option" tabindex="-1">
+      <span class="search-result-spark-host" aria-hidden="true">📍</span>
+      <span class="search-result-text"><strong>${escapeHtml(t('search.nearPlace', place.label))}</strong> <span class="search-result-meta">· ${escapeHtml(t(ZIP_PATTERN.test(place.label) ? 'search.nearZipNote' : 'search.nearTownNote'))}</span></span>
+    </li>`;
+
+  const showMatches = (query, exact, fuzzy) => {
+    results.classList.remove('search-results--empty');
+    setOpen(true);
+    showHistoryActions(false);
+    results.innerHTML = exact.map(renderRow).join('') +
+      places.map(renderPlaceRow).join('') +
+      (fuzzy.length
+        ? `<li class="search-section-label" aria-hidden="true">${t('search.suggest')}</li>${fuzzy.map(renderRow).join('')}`
+        : '');
+    highlightSearchMatches(results, query);
+    updateActiveOption(0);
+    backfillSparklines();
+    wireResultClicks();
   };
 
   const showHistory = () => {
@@ -147,6 +181,8 @@ export function initSearchController({ input, results, historyActions, onSelect 
   });
   input.addEventListener('input', () => {
     const query = input.value;
+    const generation = ++lookup;
+    places = [];
     if (!query.trim()) {
       if (!showHistory()) {
         setOpen(false);
@@ -158,21 +194,24 @@ export function initSearchController({ input, results, historyActions, onSelect 
     const fuzzy = exact.length < 5
       ? fuzzyAugment(query, getLandfalls(), exact, { limit: 5 })
       : [];
-    if (!exact.length && !fuzzy.length) {
-      showEmpty(query);
-      return;
+    const wantsPlaces = typeof onPlace === 'function' && (!exact.length || ZIP_PATTERN.test(query.trim()));
+    if (exact.length || fuzzy.length) showMatches(query, exact, fuzzy);
+    else if (!wantsPlaces) showEmpty(query);
+    else {
+      // Closed rather than left showing the last query's rows while the list loads.
+      setOpen(false);
+      results.innerHTML = '';
     }
-    results.classList.remove('search-results--empty');
-    setOpen(true);
-    showHistoryActions(false);
-    results.innerHTML = exact.map(renderRow).join('') +
-      (fuzzy.length
-        ? `<li class="search-section-label" aria-hidden="true">${t('search.suggest')}</li>${fuzzy.map(renderRow).join('')}`
-        : '');
-    highlightSearchMatches(results, query);
-    updateActiveOption(0);
-    backfillSparklines();
-    wireResultClicks();
+    if (!wantsPlaces) return;
+    loadPlaces()
+      .then(index => findPlaces(query, index).slice(0, MAX_PLACE_ROWS))
+      .catch(() => [])
+      .then(found => {
+        if (generation !== lookup) return;
+        places = found;
+        if (places.length) showMatches(query, exact, fuzzy);
+        else if (!exact.length && !fuzzy.length) showEmpty(query);
+      });
   });
   clearButton?.addEventListener('mousedown', event => {
     // Without this the input blurs first, and the pointer sequence races the

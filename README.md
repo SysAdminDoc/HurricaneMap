@@ -117,7 +117,7 @@ That runs every release gate through `scripts/run-gates.mjs` and reports every o
 - **⚠️ 2026 cone standard: coastal + inland watches/warnings**: matching the NHC's 2026 operational cone graphic, active storms overlay tropical-storm/hurricane watch and warning zones (including inland zones, CONUS/HI/PR/USVI) from `api.weather.gov`, with the official pink/blue diagonal hatch where a Hurricane Watch overlaps a Tropical Storm Warning, and an on-map legend.
 - **👥 Population density**: toggle the SEDAC GPWv4 1km gridded-population overlay to see how many people live in each storm's path / surge zone.
 - **Pages you can link to**: every storm, season, decade and state has a static page, and so do 24 coastal cities and Florida's 35 coastal counties, each listing its landfalls, the storms that passed close and how often each category comes around. A [methods page](https://sysadmindoc.github.io/HurricaneMap/methods/) explains where the numbers come from and where they differ from NOAA's list.
-- Search by name OR year. Filter by year range, Saffir-Simpson category, or state. Nearby search takes a ZIP code or town name and works offline.
+- Search by name OR year. Filter by year range, Saffir-Simpson category, or state. Nearby search takes a ZIP code or town name and works offline, and typing one into the main search box offers it there too.
 
 ## What's new in v1.12.0 (2026-12-24)
 

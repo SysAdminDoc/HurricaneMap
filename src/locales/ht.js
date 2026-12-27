@@ -1194,8 +1194,11 @@ export default {
   'search.clearRecent': 'Efase rechèch resan yo',
   'search.recentCleared': 'Rechèch resan yo efase.',
   'search.noMatch': 'Pa gen siklòn ki koresponn ak "{0}"',
-  'search.help': 'Chèche pa non, eta oswa ane, tankou Andrew, Florida oswa 2005.',
+  'search.help': 'Chèche pa non, eta, ane, kòd postal oswa vil, tankou Andrew, Florida, 2005 oswa 33040.',
   'search.suggest': 'Èske ou te vle di…',
+  'search.nearPlace': 'Siklòn tou pre {0}',
+  'search.nearZipNote': 'Otou sant kòd postal la, pa yon adrès lari',
+  'search.nearTownNote': 'Otou sant vil la, pa yon adrès lari',
 
   // Tropical watches/warnings (2026 NHC cone standard)
   'alerts.legendTitle': 'Alèt kotyè ak enteryè',

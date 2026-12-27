@@ -33,6 +33,10 @@ export function wireApplicationShell({
     results: els.searchResults,
     historyActions: els.searchHistoryActions,
     onSelect: onLandfallClick,
+    onPlace: async place => {
+      const { searchNearPlace } = await load.spatialSearch();
+      searchNearPlace(place);
+    },
   });
 
   els.toggleStatsBtn.addEventListener('click', async () => {

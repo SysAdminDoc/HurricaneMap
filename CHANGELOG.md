@@ -14,6 +14,7 @@ All notable changes to HurricaneMap.
 - The radar archive scraper (`scripts/scrape_radar.py`) no longer records a rate-limited request as a missing frame. IEM now answers bursts with HTTP 429, and the scraper used to treat any error as a gap and step back to an older frame or none. It now waits, on every worker, for as long as `Retry-After` asks and at least two seconds, retries 429s, server errors and dropped connections, counts only a 404 as missing, and exits with status 1, naming the status, when the retries run out.
 
 ### Changed
+- Typing a ZIP code or town into the main search box now offers "Storms near …", which opens nearby search around that place. It used to answer "No storm matches". Storm names still come first, and the place list loads only when a search matches no storm or is a ZIP code.
 - `npm run test:visual` stops and says why when Windows font smoothing is off. Without it, Chromium draws every glyph differently, so each screenshot used to fail on its text, and updating the screenshots wrote ones no other machine matched.
 
 ## v1.12.0: NHC's September tracks, Keys landfalls and county pages (2026-12-24)

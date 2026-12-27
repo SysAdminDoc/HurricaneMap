@@ -1219,8 +1219,11 @@ export default {
   'search.clearRecent': 'Clear recent searches',
   'search.recentCleared': 'Recent searches cleared.',
   'search.noMatch': 'No storm matches "{0}"',
-  'search.help': 'Search by storm name, state, or year, such as Andrew, Florida, or 2005.',
+  'search.help': 'Search by storm name, state, year, ZIP code or town, such as Andrew, Florida, 2005 or 33040.',
   'search.suggest': 'Did you mean…',
+  'search.nearPlace': 'Storms near {0}',
+  'search.nearZipNote': 'Around the center of the ZIP code, not a street address',
+  'search.nearTownNote': 'Around the town center, not a street address',
 
   // Tropical watches/warnings (2026 NHC cone standard)
   'alerts.legendTitle': 'Coastal & inland alerts',

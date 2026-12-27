@@ -1737,3 +1737,38 @@ test('a first visit through a storm link opens the storm, keeps focus there, and
   await page.locator('#replay-tour').click();
   await expect(page.locator('.onb-overlay')).toBeVisible();
 });
+
+test('the main search sends ZIP codes and towns to nearby search, after storm matches', async ({ page }) => {
+  const placeRequests = [];
+  page.on('request', request => { if (request.url().endsWith('/data/places.json')) placeRequests.push(request.url()); });
+  const expected = {
+    en: ['Storms near 33040', 'Storms near Key West, FL'],
+    es: ['Huracanes cerca de 33040', 'Huracanes cerca de Key West, FL'],
+    ht: ['Siklòn tou pre 33040', 'Siklòn tou pre Key West, FL'],
+  };
+  for (const locale of locales) {
+    await prepareLocalizedPage(page, locale);
+    if (await page.getAttribute('#toggle-filters', 'aria-expanded') !== 'true') await page.click('#toggle-filters');
+    const search = page.locator('#search-input');
+    const options = page.locator('#search-results [role="option"]');
+    if (locale === 'en') {
+      // A storm name loads no place list and offers no place.
+      await search.fill('Andrew');
+      await expect(options.first()).toHaveAttribute('data-storm-id', /.+/);
+      await expect(page.locator('#search-results [data-place]')).toHaveCount(0);
+      expect(placeRequests, 'a storm match does not load places.json').toEqual([]);
+      await search.fill('zzqx');
+      await expect(page.locator('#search-results .search-empty')).toContainText('No storm matches "zzqx"');
+    }
+    await search.fill('Key West');
+    await expect(page.locator('#search-results [data-place]').first()).toContainText(expected[locale][1]);
+    await search.fill('33040');
+    const place = page.locator('#search-results [data-place]');
+    await expect(place).toHaveCount(1);
+    await expect(place).toContainText(expected[locale][0]);
+    await expect(place).toContainText({ en: 'not a street address', es: 'no de una dirección', ht: 'pa yon adrès lari' }[locale]);
+    await place.click();
+    await expect(page.locator('#spatial-results h2')).toContainText('33040');
+    await expect(page.locator('#toggle-spatial-search')).toHaveAttribute('aria-pressed', 'true');
+  }
+});

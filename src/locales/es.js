@@ -1216,8 +1216,11 @@ export default {
   'search.clearRecent': 'Borrar búsquedas recientes',
   'search.recentCleared': 'Búsquedas recientes borradas.',
   'search.noMatch': 'Ninguna tormenta coincide con "{0}"',
-  'search.help': 'Busca por nombre, estado o año, por ejemplo Andrew, Florida o 2005.',
+  'search.help': 'Busca por nombre, estado, año, código postal o ciudad, por ejemplo Andrew, Florida, 2005 o 33040.',
   'search.suggest': 'Quizás quisiste decir…',
+  'search.nearPlace': 'Huracanes cerca de {0}',
+  'search.nearZipNote': 'Alrededor del centro del código postal, no de una dirección',
+  'search.nearTownNote': 'Alrededor del centro de la ciudad, no de una dirección',
 
   // Tropical watches/warnings (2026 NHC cone standard)
   'alerts.legendTitle': 'Alertas costeras e interiores',

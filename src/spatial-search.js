@@ -258,6 +258,13 @@ function wirePlaceForm(spBody) {
   });
 }
 
+/** Nearby search centred on a ZIP code or town chosen in the main search box. */
+export function searchNearPlace(place) {
+  if (!place) return;
+  if (!active) toggleSpatialMode();
+  goToPlace(place);
+}
+
 /** Empty-state prompt shown when spatial mode is armed but nothing searched. */
 function renderPrompt() {
   const spBody = ensurePanel();
